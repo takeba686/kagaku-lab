@@ -20,10 +20,12 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow delete: if me(uid);
       allow create, update: if me(uid)
-        && request.resource.data.keys().hasOnly(['name','wk','base','wx','xp','t_riron','t_muki','t_yuki','lab','eq','ion','org','route','th'])
+        && request.resource.data.keys().hasOnly(['name','wk','pw','px','base','wx','xp','t_riron','t_muki','t_yuki','lab','eq','ion','org','route','th'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 12
         && request.resource.data.wk is string && request.resource.data.wk.size() == 10
+        && request.resource.data.get('pw', '') is string && request.resource.data.get('pw', '').size() <= 10
+        && request.resource.data.get('px', 0) is int && request.resource.data.get('px', 0) >= 0 && request.resource.data.get('px', 0) <= 10000000
         && num('base', 10000000) && num('wx', 10000000) && num('xp', 10000000)
         && num('t_riron', 300) && num('t_muki', 300) && num('t_yuki', 300)
         && num('lab', 1000) && num('eq', 1000) && num('ion', 1000) && num('org', 1000) && num('route', 1000) && num('th', 1000);

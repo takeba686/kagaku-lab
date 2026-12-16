@@ -526,8 +526,8 @@ show(`<header class="hud"><div class="w"><button id="bk">← 戻る</button></di
 $('#bk').onclick=home;on('[data-x]',b=>{const x=ALL[b.dataset.x];start(x.t=='t'?'データから推理':'論述',[x],()=>0)})}
 function askT(x){let k=0,good=0;const step=()=>{const s=x.s[k],o=mix(s.o);frame(`<p class="tag">思考問題　${k+1} / ${x.s.length}</p><h2 style="font-size:24px;margin:4px 0 12px">${x.n}</h2><div class="case"><p>${F(x.bg)}</p>${x.d.length?`<ul>${x.d.map(d=>`<li>${F(d)}</li>`).join('')}</ul>`:''}</div>${k?`<p class="tag">ここまでの答え：${x.s.slice(0,k).map(p=>F(p.o[0])).join(' ／ ')}</p>`:''}<p class="q" id="qq">${F(s.q)}</p><div class="opts">${o.map((t,i)=>`<button data-o="${i}">${F(t)}</button>`).join('')}</div>`);
 if(k)$('#qq').scrollIntoView({block:'center'});
-on('[data-o]',b=>{const ok=o[b.dataset.o]==s.o[0];mark(o,s.o[0],b);if(ok)good++;const last=++k==x.s.length;if(last){const g=G.score;record(x,good==x.s.length);if(good==x.s.length){G.score=g+50;S.xp+=40;save()}$('#sc').textContent=G.score+'点'}
-sheet(ok,ok?'正解':'不正解',ok?'':`正解は「${F(s.o[0])}」`,s.m,()=>{if(last){G.i++;next()}else step()})})};step()}
+on('[data-o]',b=>{const ok=o[b.dataset.o]==s.o[0];mark(o,s.o[0],b);if(ok)good++;const last=++k==x.s.length;if(last){const g=G.score;record(x,good==x.s.length);if(good==x.s.length){G.score=g+50}$('#sc').textContent=G.score+'点'}
+sheet(ok,ok?'正解'+(last&&good==x.s.length?`　クリア +${G.pt}pt`:''):'不正解',ok?'':`正解は「${F(s.o[0])}」`,s.m,()=>{if(last){G.i++;next()}else step()})})};step()}
 function askE(x){frame(`<p class="tag">論述</p><p class="q">${F(x.q)}</p><textarea id="es" aria-label="自分の解答" placeholder="ここに書く（紙に書いてもOK）"></textarea><button class="go" id="ok">解答例を見る</button><div id="an"></div>`);
 $('#ok').onclick=()=>{$('#ok').remove();$('#an').innerHTML=`<div class="case"><b>解答例</b><p>${F(x.a)}</p></div><p><b>自分の解答に入っていたポイント</b></p><div class="pt">${x.p.map((p,i)=>`<label><input type="checkbox" id="p${i}"><span>${F(p)}</span></label>`).join('')}</div><button class="go" id="gr">採点する</button>`;$('#an').scrollIntoView({block:'start'});
 $('#gr').onclick=()=>{const c=x.p.filter((p,i)=>$('#p'+i).checked).length,ok=c==x.p.length;$('#gr').disabled=true;judge(x,ok,`${x.p.length}点中 ${c}点`,ok?'必要な要素がそろっています。':'抜けたポイントを入れて、もう一度書いてみよう。')}}}
@@ -537,8 +537,8 @@ function start(name,list,again){if(!list.length)return home();G={name,list,again
 const hud=(p,r)=>`<header class="hud"><div class="w"><button id="bk" aria-label="やめて戻る">やめる</button><div class="bar"><i style="width:${p}%"></i></div><b id="sc">${r}</b></div></header>`;
 function frame(body){show(hud(G.i/G.list.length*100,G.score+'点')+`<div class="w play">${body}</div>`);$('#bk').onclick=home}
 function next(){if(G.i>=G.list.length)return result();const x=G.list[G.i];({r:askR,c:askC,k:askK,t:askT,e:askE})[x.t](x)}
-function record(x,ok){put(x,ok?Math.min(3,(box(x)||0)+1):0);if(ok){G.combo++;G.ok++;const p=10+Math.min(G.combo-1,5)*2;G.score+=p;S.xp+=p}else{G.combo=0;G.miss.push(x)}save()}
-function judge(x,ok,ans,note){record(x,ok);$('#sc').textContent=G.score+'点';sheet(ok,ok?(G.combo>1?`正解　${G.combo}連続`:'正解'):'不正解',ans,note,()=>{G.i++;next()})}
+function record(x,ok){const was=box(x);put(x,ok?Math.min(3,(box(x)||0)+1):0);if(ok){G.combo++;G.ok++;const p=10+Math.min(G.combo-1,5)*2;G.score+=p;S.xp+=G.pt=LABPT(was,{combo:G.combo,mul:{t:5,e:2}[x.t]||1})}else{G.combo=0;G.miss.push(x)}save()}
+function judge(x,ok,ans,note){record(x,ok);$('#sc').textContent=G.score+'点';sheet(ok,ok?(G.combo>1?`正解　${G.combo}連続`:'正解')+`　+${G.pt}pt`:'不正解',ans,note,()=>{G.i++;next()})}
 function sheet(ok,h,ans,note,f){const d=document.createElement('section');d.className='sheet'+(ok?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${h}</h3><p class="a">${ans}</p><p>${F(note||'')}</p><button class="go" id="nx">次へ</button></div>`;app.append(d);$('#nx').onclick=f;$('#nx').focus({preventScroll:true})}
 function askK(x){const o=mix(x.o);frame(`<p class="tag">${G.i+1}問目　${CH[x.ci][0]}</p><p class="q">${F(x.q)}</p><div class="opts">${o.map((t,i)=>`<button data-o="${i}">${F(t)}</button>`).join('')}</div>`);
 on('[data-o]',b=>{const ok=o[b.dataset.o]==x.o[0];mark(o,x.o[0],b);judge(x,ok,ok?'':`正解は「${F(x.o[0])}」`,x.m)})}
@@ -569,7 +569,7 @@ if($('#rt'))$('#rt').onclick=()=>start(g.name,mix(g.miss),g.again);$('#ag').oncl
 function timeStart(){const q=mix([...COL,...K]);let i=0,ok=0,end=Date.now()+60000,lock=0;G={miss:[]};
 show(hud(100,'60秒')+'<div class="w play" id="tq"></div>');$('#bk').onclick=home;
 const ask=()=>{lock=0;const x=q[i++%q.length],o=x.t=='c'?colOpts(x):mix(x.o),a=x.t=='c'?x.c:x.o[0];$('#tq').innerHTML=`<p class="tag">${ok}問正解</p><p class="q">${x.t=='c'?F(x.n)+'　'+KIND[x.k]:F(x.q)}</p><div class="${x.t=='c'?'sw':'opts'}">${o.map((t,j)=>`<button data-o="${j}">${x.t=='c'?tube(t,x.k)+t+'色':F(t)}</button>`).join('')}</div>`;
-on('[data-o]',b=>{if(lock)return;lock=1;const y=o[b.dataset.o]==a;mark(o,a,b);if(y){ok++;S.xp+=5;put(x,Math.min(3,(box(x)||0)+1))}else{put(x,0);G.miss.push(x)}save();setTimeout(()=>{if($('#tq')&&Date.now()<end)ask()},y?250:1100)})};ask();
+on('[data-o]',b=>{if(lock)return;lock=1;const y=o[b.dataset.o]==a;mark(o,a,b);if(y){ok++;S.xp+=[5,3,2,1][box(x)||0];put(x,Math.min(3,(box(x)||0)+1))}else{put(x,0);G.miss.push(x)}save();setTimeout(()=>{if($('#tq')&&Date.now()<end)ask()},y?250:1100)})};ask();
 clearInterval(timer);timer=setInterval(()=>{const l=Math.max(0,end-Date.now());$('#sc').textContent=Math.ceil(l/1000)+'秒';$('.hud i').style.width=l/600+'%';if(!l){clearInterval(timer);const nb=ok>S.best;if(nb){S.best=ok;save()}const ms=G.miss;
 show(`<header class="res"><div class="w"><p>60秒アタック</p><h2>${ok}問</h2><p>${nb?'自己ベスト更新':'自己ベスト '+S.best+'問'}</p></div></header><div class="w" style="max-width:680px;padding-top:20px"><div class="two"><button class="go" id="ag">もう一度挑戦</button>${ms.length?`<button class="sub" id="rt">間違えた${ms.length}問を解き直す</button>`:''}<button class="sub" id="hm">棚に戻る</button></div></div>`);$('#ag').onclick=timeStart;$('#hm').onclick=home;if(ms.length)$('#rt').onclick=()=>start('解き直し',ms,()=>pick([...COL,...K],10))}},200)}
 
@@ -596,7 +596,7 @@ $('#bk').onclick=home;const lf=()=>{$('#lf').textContent=`残り${left}回（少
 on('[data-r]',b=>{const k=b.dataset.r;b.disabled=true;left-=k=='fl'?2:1;lf();const r=rx[k];let t,svg;if(!r){t=k=='fl'?'特徴的な炎色は見られない':'入試で問われる沈殿は生じない';svg=tube(k=='fl'?'淡青':k=='cr'?'黄':base,k=='fl'?'f':'s')}else{const c=r[1]=='無'?'無色':r[1]+'色';t=r[0]=='f'?`${c}の炎`:r[0]=='p'?`${c}の${k=='sa'&&id=='Fe^3+'?'濁り':'沈殿'}`:`いったん沈殿し、${c}の溶液になる`;svg=tube(r[1],r[0],'drop')}
 $('#tb').innerHTML=svg;$('#lg').insertAdjacentHTML('beforeend',`<li><b>${F(RG.find(q=>q[0]==k)[1])}</b>${t}</li>`);$('#lg').scrollTop=9999;$('.bench').scrollIntoView({block:'nearest'})});
 on('[data-i]',b=>{sel=b.dataset.i;app.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',e==b));$('#ok').disabled=false});
-$('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);G.score+=p;if(ok){G.ok++;S.xp+=p>>1;save()}$('#sc').textContent=G.score+'点';
+$('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);G.score+=p;if(ok){G.ok++;S.xp+=p>>2;save()}$('#sc').textContent=G.score+'点';
 const used=Object.entries(rx).filter(([k,r])=>r[2]&&k!='am1'&&k!='sb').map(([k,r])=>RG.find(q=>q[0]==k)[1]+'：'+r[2].replace(' となって溶ける','')).join('　');
 sheet(ok,ok?`正解　+${p}点`:'不正解',`正体は <b>${F(id)}</b>`,why+(used?'　'+used:''),()=>{G.i++;ionAsk()})}}
 home();connect();

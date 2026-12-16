@@ -536,9 +536,9 @@ function start(name,list,again){if(!list.length)return home();G={name,list,again
 const hud=(p,r)=>`<header class="hud"><div class="w"><button id="bk" aria-label="やめて戻る">やめる</button><div class="bar"><i style="width:${p}%"></i></div><b id="sc">${r}</b></div></header>`;
 function frame(body){show(hud(G.i/G.list.length*100,G.score+'点')+`<div class="w play">${body}</div>`);$('#bk').onclick=home}
 function next(){if(G.i>=G.list.length)return result();const x=G.list[G.i];x.t=='r'?askR(x):askK(x)}
-function record(x,ok,rec,half){S.box[x.id]=ok?Math.min(3,(box(x)||0)+1):0;if(ok){G.combo++;G.ok++;const p=(half?5:10)+Math.min(G.combo-1,5)*2;G.score+=p;S.xp+=p}else{G.combo=0;G.miss.push({x,...rec})}save()}
+function record(x,ok,rec,half){const was=box(x);S.box[x.id]=ok?Math.min(3,(box(x)||0)+1):0;if(ok){G.combo++;G.ok++;const p=(half?5:10)+Math.min(G.combo-1,5)*2;G.score+=p;S.xp+=G.pt=LABPT(was,{combo:G.combo,half,mul:kind(x)=='s'?2:1,min:kind(x)=='n'?5:0})}else{G.combo=0;G.miss.push({x,...rec})}save()}
 const okT=()=>G.combo>1?`正解　${G.combo}連続`:'正解';
-function judge(x,ok,ans,note,rec,half){record(x,ok,rec,half);$('#sc').textContent=G.score+'点';sheet(ok,ok?okT():'不正解',ans,note,()=>{G.i++;next()})}
+function judge(x,ok,ans,note,rec,half){record(x,ok,rec,half);$('#sc').textContent=G.score+'点';sheet(ok,ok?okT()+`　+${G.pt}pt`:'不正解',ans,note,()=>{G.i++;next()})}
 function sheet(ok,h,ans,note,f){const d=document.createElement('section');d.className='sheet'+(ok?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${h}</h3><p class="a">${ans}</p><p>${F(note||'')}</p><button class="go" id="nx">次へ</button></div>`;app.append(d);$('#nx').onclick=f;$('#nx').focus({preventScroll:true})}
 const KIN={k:'暗記',n:'暗算',s:'思考'};
 function mark(o,a,b){app.querySelectorAll('[data-o]').forEach((e,i)=>{e.disabled=true;e.style.opacity=1;if(o[i]==a)e.classList.add('y')});if(o[b.dataset.o]!=a)b.classList.add('n')}
@@ -569,7 +569,7 @@ function result(){const n=G.list.length,g=G;fin(g.name,`${g.ok} / ${n}`,`${g.sco
 function timeStart(){const e=GE.filter(x=>x.k=='k'),q=mix([...K,...e,...e]);let i=0,ok=0;const end=Date.now()+60000;G={miss:[]};
 show(hud(100,'60秒')+'<div class="w play" id="tq"></div>');$('#bk').onclick=home;
 const ask1=()=>{let lock=0;const x=q[i++%q.length],v=x.t=='g'?roll(x):x,o=mix(v.o);$('#tq').innerHTML=`<p class="tag">${ok}問正解</p><p class="q">${F(v.q)}</p>${opts(o)}`;
-on('[data-o]',b=>{if(lock)return;lock=1;const y=o[b.dataset.o]==v.o[0];mark(o,v.o[0],b);if(y){ok++;S.xp+=5;S.box[x.id]=Math.min(3,(box(x)||0)+1)}else{S.box[x.id]=0;G.miss.push({x,q:F(v.q),a:F(v.o[0])})}save();setTimeout(()=>{if($('#tq')&&Date.now()<end)ask1()},y?250:1200)})};ask1();
+on('[data-o]',b=>{if(lock)return;lock=1;const y=o[b.dataset.o]==v.o[0];mark(o,v.o[0],b);if(y){ok++;S.xp+=[5,3,2,1][box(x)||0];S.box[x.id]=Math.min(3,(box(x)||0)+1)}else{S.box[x.id]=0;G.miss.push({x,q:F(v.q),a:F(v.o[0])})}save();setTimeout(()=>{if($('#tq')&&Date.now()<end)ask1()},y?250:1200)})};ask1();
 clearInterval(timer);timer=setInterval(()=>{const l=Math.max(0,end-Date.now());$('#sc').textContent=Math.ceil(l/1000)+'秒';$('.hud i').style.width=l/600+'%';if(!l){clearInterval(timer);const nb=ok>S.best,ms=G.miss;if(nb){S.best=ok;save()}
 fin('60秒アタック',ok+'問',nb?'自己ベスト更新':'自己ベスト '+S.best+'問',ms,[['もう一度挑戦',timeStart],...(ms.length?[[`間違えた${ms.length}問を解き直す`,()=>start('解き直し',ms.map(m=>m.x),()=>pick(by('k'),10))]]:[])])}},200)}
 /* ---------- 平衡シフト ---------- */
@@ -596,7 +596,7 @@ function eqStart(){G={l:bal(),i:0,score:0,combo:0,ok:0,miss:[]};eqAsk()}
 function eqAsk(){const g=G;if(g.i>=g.l.length){const nb=g.score>S.eq;if(nb){S.eq=g.score;save()}return fin('平衡シフト',`${g.ok} / ${g.l.length}`,`${g.score}点　${nb?'自己ベスト更新':'自己ベスト '+S.eq+'点'}`,g.miss,[['次の10問へ',eqStart]])}
 const[q,op,a,m,h]=g.l[g.i];show(hud(g.i/g.l.length*100,g.score+'点')+`<div class="w play"><p class="tag">${g.i+1}問目　平衡シフト</p><div class="eq" style="font-size:18px;margin-top:8px">${F(q)}${h?`<br><span class="tag">正反応の ΔH = ${h<0?'−'+-h:h} kJ</span>`:''}</div>${tank()}<p class="q" style="text-align:center">${F(op)}。平衡は？</p><div class="lr">${[-1,0,1].map(v=>`<button data-v="${v}">${ar(v)}${DN[v]}</button>`).join('')}</div></div>`);$('#bk').onclick=home;
 on('[data-v]',b=>{const ok=+b.dataset.v==a;app.querySelectorAll('[data-v]').forEach(e=>{e.disabled=true;e.style.opacity=1;if(+e.dataset.v==a)e.classList.add('y')});if(!ok)b.classList.add('n');$('#tl').style.transform=`translateY(${a*26}px)`;$('#tr').style.transform=`translateY(${-a*26}px)`;
-if(ok){g.combo++;g.ok++;const p=10+Math.min(g.combo-1,5)*2;g.score+=p;S.xp+=p>>1;save()}else{g.combo=0;g.miss.push({q:F(q)+'<br>'+F(op),a:DN[a]})}$('#sc').textContent=g.score+'点';sheet(ok,ok?okT():'不正解',`平衡は <b>${a?DN[a]+'移動する':'動かない'}</b>`,m,()=>{g.i++;eqAsk()})})}
+if(ok){g.combo++;g.ok++;const p=10+Math.min(g.combo-1,5)*2;g.score+=p;S.xp+=p>>2;save()}else{g.combo=0;g.miss.push({q:F(q)+'<br>'+F(op),a:DN[a]})}$('#sc').textContent=g.score+'点';sheet(ok,ok?okT():'不正解',`平衡は <b>${a?DN[a]+'移動する':'動かない'}</b>`,m,()=>{g.i++;eqAsk()})})}
 /* ---------- 未知の水溶液 ---------- */
 const SOL={'HCl':{a:.1,i:2,cl:1,b:2,y:'強酸で pH 1。薄めると pH が1上がる。'},'H2SO4':{a:.2,i:3,b:2,y:'2価の強酸なので、中和に NaOH が2倍（20 mL）必要。'},'CH3COOH':{w:[['ac',.1]],i:1,b:1,y:'弱酸。pH は約3で、10倍に薄めても0.5しか上がらない。'},'NaCl':{c:.1,a:.1,i:2,cl:1,b:2,y:'強酸と強塩基の塩で中性。'},'CaCl2':{c:.2,a:.2,i:3,cl:1,b:2,so:'白',y:'中性で、粒子の数が3倍。硫酸で CaSO4 が沈殿する。'},'グルコース':{i:1,b:0,y:'電離しないので電気を通さない。'},'CH3COONa':{c:.1,w:[['ac',.1]],i:2,b:2,y:'弱酸と強塩基の塩。加水分解で弱塩基性。'},'NH4Cl':{a:.1,w:[['am',.1]],i:2,cl:1,b:2,y:'強酸と弱塩基の塩。加水分解で弱酸性。'},'NaOH':{c:.1,i:2,b:2,y:'強塩基で pH 13。薄めると pH が1下がる。'},'Ba(OH)2':{c:.2,i:3,b:2,so:'白',y:'2価の強塩基。硫酸で BaSO4 が沈殿する。'},'NH3':{w:[['am',.1]],i:1,b:1,y:'弱塩基。中和点は酸性側。'},'Na2CO3':{c:.2,w:[['ca',.1]],i:3,b:2,so:'泡',y:'塩酸での滴定曲線が2段になる。酸で CO2 が出る。'}};
 const TS=[['lit','リトマス紙',1],['bulb','電気を通すか',1],['fp','凝固点を測る',1],['dil','10倍に薄めたときの pH の変化',1],['ag','硝酸で酸性にして AgNO3 水溶液',1],['so','希硫酸を加える',1],['ph','pH を測る（2回分）',2],['tb','NaOH で滴定（2回分）',2],['ta','塩酸で滴定（2回分）',2]];
@@ -618,7 +618,7 @@ $('#bk').onclick=home;const cost=k=>TS.find(t=>t[0]==k)[2],lf=()=>{$('#lf').text
 on('[data-r]',b=>{const k=b.dataset.r,[t,e,gr]=test(k,id);b.disabled=true;left-=cost(k);lf();if(first){first=0;$('#lg').innerHTML=''}$('#lg').insertAdjacentHTML('beforeend',`<li><b>${F(TS.find(q=>q[0]==k)[1].replace('（2回分）',''))}</b>${F(t)}</li>`);$('#tb').innerHTML=beaker('#cfe9f2',EXT[e]||'');
 if(gr)$('#gr').insertAdjacentHTML('beforeend',`<div class="fig">${phG(curve(SOL[id],gr,30)+tX([0,10,20,30],v=>v/30))}<p class="tag" style="text-align:center">0.10 mol/L の${gr=='b'?' NaOH 水溶液':'塩酸'}を滴下</p></div>`);$(gr?'#gr':'.bench').scrollIntoView({block:'nearest'})});
 on('[data-i]',b=>{sel=b.dataset.i;app.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',e==b));$('#ok').disabled=false});
-$('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);g.score+=p;if(ok){g.ok++;S.xp+=p>>1;save()}else g.miss.push({q:`${F(sel)} と答えた試料`,a:F(id)});$('#sc').textContent=g.score+'点';sheet(ok,ok?`正解　+${p}点`:'不正解',`正体は <b>${F(id)}</b>（pH ${pH(SOL[id]).toFixed(1)}）`,SOL[id].y,()=>{g.i++;labAsk()})}}
+$('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);g.score+=p;if(ok){g.ok++;S.xp+=p>>2;save()}else g.miss.push({q:`${F(sel)} と答えた試料`,a:F(id)});$('#sc').textContent=g.score+'点';sheet(ok,ok?`正解　+${p}点`:'不正解',`正体は <b>${F(id)}</b>（pH ${pH(SOL[id]).toFixed(1)}）`,SOL[id].y,()=>{g.i++;labAsk()})}}
 function redraw(){if($('#sh')){const y=scrollY;home();scrollTo(0,y)}}
 home();link();
 };
