@@ -31,16 +31,26 @@ service cloud.firestore {
         && num('lab', 1000) && num('eq', 1000) && num('ion', 1000) && num('org', 1000) && num('route', 1000) && num('th', 1000);
     }
 
-    // 漢文道場のランキング：ログインした人は読める。書けるのは自分の行だけ
+    // ===== 漢文道場の番付 =====
+    // ログインした人は全員読める。書けるのは自分の行だけ。
+    // 修行pt(xp)は増える一方で、1回の更新で増やせるのは20000ptまで。tsはサーバーの時刻でなければならない
+    function kanbunRow() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'xp', 'wk', 'wx', 'done', 'mock', 'cb', 'ts'])
+        && d.keys().hasAll(['name', 'xp', 'wk', 'wx', 'done', 'mock', 'cb', 'ts'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+        && d.wk is string && d.wk.size() == 10
+        && num('xp', 10000000) && num('wx', 10000000) && d.wx <= d.xp
+        && num('done', 160) && num('mock', 100) && num('cb', 1000)
+        && d.ts == request.time;
+    }
     match /kanbun_rank/{uid} {
       allow read: if request.auth != null;
       allow delete: if me(uid);
-      allow create, update: if me(uid)
-        && request.resource.data.keys().hasOnly(['name','done','ok','mock','t'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 12
-        && num('done', 1000) && num('ok', 10000000) && num('mock', 1000)
-        && request.resource.data.t is int;
+      allow create: if me(uid) && kanbunRow();
+      allow update: if me(uid) && kanbunRow()
+        && request.resource.data.xp >= resource.data.get('xp', 0)
+        && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
     }
   }
 }

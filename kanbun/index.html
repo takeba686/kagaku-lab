@@ -480,9 +480,12 @@ function merge(a,b){a=norm(a);b=norm(b);const r={s:{...a.s},w:{...a.w},hl:{...a.
   for(const k in b.w)if(!a.s[k]&&!b.s[k])r.w[k]=1;
   for(const k in b.hl)if(!(k in a.hl))r.hl[k]=b.hl[k];
   for(const k in b.mk)if(!r.mk[k]||b.mk[k].best>r.mk[k].best)r.mk[k]=b.mk[k];
+  const ax=+a.xp||0,bx=+b.xp||0;if(a.xp!=null||b.xp!=null){r.xp=Math.max(ax,bx);const w=ax>=bx?(a.wk||b.wk):(b.wk||a.wk);if(w)r.wk=w}if(a.cb||b.cb)r.cb=Math.max(+a.cb||0,+b.cb||0);
   const seen=new Set();r.h=[...a.h,...b.h].filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id)).sort((p,q)=>q.t-p.t).slice(0,40);return r}
 let store=loadLocal(LKEY);
-const isHl=d=>d.id in store.hl?store.hl[d.id]:d.h;
+// 教科書のマーカー(写真の蛍光ペン)を最初から付けるのは takeba だけ。ほかの人はマーク0から
+const bookMarks=()=>(CL.id||ls.get('kanbun-id')||'')==='takeba';
+const isHl=d=>d.id in store.hl?store.hl[d.id]:(bookMarks()&&d.h);
 const isNg=d=>!!store.w[d.id]||(store.s[d.id]||[])[2]===0;
 const isDone=d=>(store.s[d.id]||[])[2]===1;
 const CL={uid:'',f:null,db:null,auth:null,ready:false,suggest:'',err:''};
@@ -491,17 +494,26 @@ function setSync(t){syncText=t;const e=document.getElementById('sync');if(e)e.te
 function save(){ls.set(LKEY,JSON.stringify(store));queueCloud()}
 function queueCloud(){if(!CL.ready)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{
   CL.f.setDoc(CL.f.doc(CL.db,'users',CL.uid,'labs','kanbun'),{json:JSON.stringify(store)}).then(()=>setSync('☁ 同期済み')).catch(e=>setSync(e&&e.code==='permission-denied'?'⚠ 保存が許可されていません(Firestoreのルールを更新してください)':'⚠ 通信できません(端末には保存)'))},1500);pushRank()}
-function myStats(){let ok=0;for(const k in store.s)if(byId[k])ok+=+store.s[k][0]||0;let mock=0;for(const k in store.mk)mock+=+store.mk[k].best||0;return{done:D.filter(isDone).length,ok,mock}}
+// ===== 修行pt =====
+// 初めて正解 10pt / 前に間違えた札を正解し直す 8pt / 正解済みの札をまた正解 2pt
+// 試合は連撃ボーナス(連撃数-1、最大+5)。稽古(カード)は半分。模擬試験は最高点が上がった分×10pt
+// 週間番付は月曜0時(日本時間)に0から
+const wkKey=(t=Date.now())=>{const d=new Date(t+9*3600e3);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)};
+function estXp(){let x=0;for(const k in store.s){const o=+store.s[k][0]||0;if(o)x+=10+2*(o-1)}for(const k in store.mk)x+=(+store.mk[k].best||0)*10;return x}
+function rollWeek(){if(store.xp==null)store.xp=estXp();const k=wkKey();if(!store.wk||store.wk.k!==k)store.wk={k,base:store.xp}}
+function gain(n){rollWeek();store.xp+=Math.max(0,Math.round(n))}
+const weekXp=()=>{rollWeek();return Math.max(0,store.xp-store.wk.base)};
+function myStats(){let ok=0;for(const k in store.s)if(byId[k])ok+=+store.s[k][0]||0;let mock=0;for(const k in store.mk)mock+=+store.mk[k].best||0;rollWeek();return{done:D.filter(isDone).length,ok,mock,xp:store.xp,wk:store.wk.k,wx:weekXp(),cb:+store.cb||0}}
 function pushRank(){if(!CL.ready||!store.name)return;clearTimeout(rankT);rankT=setTimeout(()=>{const s=myStats();
-  CL.f.setDoc(CL.f.doc(CL.db,'kanbun_rank',CL.uid),{name:store.name,done:s.done,ok:s.ok,mock:s.mock,t:Date.now()}).catch(()=>{})},2000)}
+  CL.f.setDoc(CL.f.doc(CL.db,'kanbun_rank',CL.uid),{name:store.name,xp:s.xp,wk:s.wk,wx:s.wx,done:s.done,mock:Math.min(s.mock,100),cb:Math.min(s.cb,1000),ts:CL.f.serverTimestamp()}).catch(()=>{})},2000)}
 const persist=()=>save(),persistMock=()=>save();
-function rec(id,ok){const s=store.s[id]||[0,0,-1];ok?s[0]++:s[1]++;s[2]=ok?1:0;store.s[id]=s;if(ok)delete store.w[id];else store.w[id]=1;save()}
+function rec(id,ok,o={}){const s=store.s[id]||[0,0,-1];if(ok){let p=s[2]===1?2:s[2]===0?8:10;if(o.combo)p+=Math.min(o.combo-1,5);if(o.half)p/=2;gain(p)}ok?s[0]++:s[1]++;s[2]=ok?1:0;store.s[id]=s;if(ok)delete store.w[id];else store.w[id]=1;save()}
 function toggleWeak(id){store.w[id]?delete store.w[id]:store.w[id]=1;save()}
-function toggleHl(id){store.hl[id]=!isHl(byId[id]);if(store.hl[id]===byId[id].h)delete store.hl[id];save()}
+function toggleHl(id){store.hl[id]=!isHl(byId[id]);if(store.hl[id]===(bookMarks()&&byId[id].h))delete store.hl[id];save()}
 function addHistory(h){store.h.unshift(h);store.h=store.h.slice(0,40);save()}
 const limit=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),ms))]);
 // ゲストで解いた記録を、ログインした人の記録に引き継いでから読み直す
-function switchTo(uid){if(uid&&!WAS){const g=loadLocal(KEY);ls.set(KEY+'@'+uid,JSON.stringify(merge(loadLocal(KEY+'@'+uid),g)));ls.del(KEY)}uid?ls.set('kanbun-uid',uid):ls.del('kanbun-uid');location.reload()}
+function switchTo(uid){if(uid&&!WAS){const g=loadLocal(KEY);ls.set(KEY+'@'+uid,JSON.stringify(merge(loadLocal(KEY+'@'+uid),g)));ls.del(KEY)}uid?ls.set('kanbun-uid',uid):(ls.del('kanbun-uid'),ls.del('kanbun-id'));location.reload()}
 function homeRefresh(){if(NAV.length&&NAV[NAV.length-1].name==='home')refresh()}
 (async()=>{if(!window.FIREBASE_CONFIG)return;try{
   const V='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${V}/firebase-`;
@@ -510,7 +522,7 @@ function homeRefresh(){if(NAV.length&&NAV[NAV.length-1].name==='home')refresh()}
   const uid=u?u.uid:'';if(uid!==WAS){switchTo(uid);return}
   CL.uid=uid;f.onAuthStateChanged(CL.auth,v=>{if((v?v.uid:'')!==CL.uid)switchTo(v?v.uid:'')});
   if(!u){authState='out';setSync('ゲスト(端末にのみ保存)');homeRefresh();return}
-  CL.id=(u.email||'').split('@')[0];authState='in';setSync('☁ 読み込み中…');homeRefresh();
+  CL.id=(u.email||'').split('@')[0];ls.set('kanbun-id',CL.id);authState='in';setSync('☁ 読み込み中…');homeRefresh();
   const snap=await limit(f.getDoc(f.doc(CL.db,'users',uid,'labs','kanbun')),10000);
   if(snap.exists()){try{store=merge(JSON.parse(snap.data().json),store)}catch(e){}}
   if(!store.name){try{const r=await limit(f.getDoc(f.doc(CL.db,'rank',uid)),6000);if(r.exists()&&r.data().name)CL.suggest=String(r.data().name).slice(0,12)}catch(e){}}
@@ -582,17 +594,22 @@ function bindAuth(el){
 
 // ===== 番付 =====
 SCR.rank=(el,a)=>{
-  a.tab=a.tab||'done';
-  const T={done:['習得数','札'],ok:['正解数','回'],mock:['模擬試験','点']};
-  el.innerHTML=header('番付')+`<div class="opts">${Object.entries(T).map(([k,[l]])=>`<button class="chip ${a.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div><div id="rk"><div class="empty">番付を読み込み中…</div></div>`;
+  a.tab=a.tab||'wx';
+  const T={wx:['今週','pt'],xp:['総合','pt'],done:['習得数','札'],mock:['模擬試験','点'],cb:['最大連撃','連']};
+  el.innerHTML=header('番付')+`<div class="opts">${Object.entries(T).map(([k,[l]])=>`<button class="chip ${a.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div><div id="rk"><div class="empty">番付を読み込み中…</div></div>
+  <details class="panel" style="margin-top:18px;font-size:13px;line-height:1.8"><summary style="color:var(--gold);cursor:pointer">修行ptの付け方</summary>
+  ・初めて正解した札 <b>10pt</b><br>・前に間違えた札を正解し直す <b>8pt</b><br>・正解済みの札をまた正解 <b>2pt</b><br>・試合の連撃ボーナス <b>+1〜+5pt</b>(2連撃から)<br>・稽古(カード)は半分<br>・模擬試験は最高点が上がった分 <b>×10pt</b><br>
+  「今週」は毎週月曜0時(日本時間)にリセット。苦手を克服するほど稼げる仕組み。</details>`;
   el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{a.tab=b.dataset.tab;refresh()});
   const box=el.querySelector('#rk');
   if(authState!=='in'||!CL.ready){box.innerHTML=`<div class="empty">${authState==='in'?'記録を読み込み中です。少し待ってから開き直してください。':'番付を見るには、道場の画面でログインしてください。'}</div>`;return}
-  const f=CL.f;
-  limit(f.getDocs(f.query(f.collection(CL.db,'kanbun_rank'),f.orderBy(a.tab,'desc'),f.limit(50))),10000).then(snap=>{
+  const f=CL.f,c=f.collection(CL.db,'kanbun_rank'),wk=wkKey();
+  const q=a.tab==='wx'?f.query(c,f.where('wk','==',wk),f.limit(300)):f.query(c,f.orderBy(a.tab,'desc'),f.limit(50));
+  limit(f.getDocs(q),10000).then(snap=>{
     let rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(v=>typeof v.name==='string');
+    if(a.tab==='wx')rows=rows.filter(r=>r.wk===wk);
     if(store.name){rows=rows.filter(r=>r.id!==CL.uid);rows.push({id:CL.uid,name:store.name,...myStats()})}
-    rows.sort((x,y)=>(+y[a.tab]||0)-(+x[a.tab]||0));
+    rows=rows.filter(r=>(+r[a.tab]||0)>0||r.id===CL.uid).sort((x,y)=>(+y[a.tab]||0)-(+x[a.tab]||0));
     const me=rows.findIndex(r=>r.id===CL.uid);let h='';
     if(!store.name)h+='<div class="panel" style="margin:10px 0;font-size:13px">道場の画面の「入門の儀」で道場名を決めると、番付に載ります。</div>';
     if(me>=0)h+=`<div class="panel myrank"><span>あなたの番付</span><b class="brush">${me<50?KANNUM(me+1)+'位':'圏外'}</b><span>${+rows[me][a.tab]||0}${T[a.tab][1]}</span></div>`;
@@ -601,12 +618,13 @@ SCR.rank=(el,a)=>{
   }).catch(e=>{box.innerHTML=`<div class="empty">${e&&e.code==='permission-denied'?'番付の読み取りが許可されていません(Firestoreのルールを更新してください)。':'番付を読み込めませんでした。'}</div>`});
 };
 
+
 // ===== ホーム =====
 SCR.home=(el)=>{
   const rk=rankOf(),ng=D.filter(isNg).length,hl=D.filter(isHl).length;
   el.innerHTML=`<div class="title"><h1 class="brush">漢文道場</h1><span class="seal">修行</span></div>
   <p class="subt">句形 ・ 重要語 ・ 長文 ・ 漢詩</p>
-  <div class="panel rank"><div class="dan brush">${rk.name}</div><div class="info">習得 <b>${rk.done}</b> / ${D.length}　苦手 <b>${ng}</b>　マーク <b>${hl}</b><div class="bar" style="margin-top:8px"><i style="width:${(rk.r*100).toFixed(1)}%"></i></div><div style="margin-top:5px">前回正解した札が「習得」になります</div></div></div>
+  <div class="panel rank"><div class="dan brush">${rk.name}</div><div class="info">修行 <b>${myStats().xp}</b>pt(今週 ${myStats().wx})　習得 <b>${rk.done}</b>　苦手 <b>${ng}</b>　マーク <b>${hl}</b><div class="bar" style="margin-top:8px"><i style="width:${(rk.r*100).toFixed(1)}%"></i></div><div style="margin-top:5px">前回正解した札が「習得」になります</div></div></div>
   ${movePanel()}${authPanel()}
   <div class="menu">
     <button class="tile" data-go="card"><span class="bg">札</span><div class="nm brush">稽古</div><div class="ds">札をめくって覚える<br>フラッシュカード</div></button>
@@ -689,7 +707,7 @@ SCR.card=(el,a)=>{
   const flip=()=>{if(c.flip)return;c.flip=true;el.querySelector('#fl').classList.add('on');el.querySelector('#btns').innerHTML='<button class="btnN" data-ng>まだ</button><button class="btnO" data-ok>覚えた</button>';bindJ()};
   el.querySelector('#fl').onclick=flip;const fb=el.querySelector('[data-fl]');if(fb)fb.onclick=flip;
   bindPens(el,()=>refresh());
-  const next=ok=>{rec(d.id,ok);ok?c.ok++:c.miss.push(d.id);c.i++;c.flip=false;show(1)};
+  const next=ok=>{rec(d.id,ok,{half:1});ok?c.ok++:c.miss.push(d.id);c.i++;c.flip=false;show(1)};
   function bindJ(){el.querySelector('[data-ok]').onclick=()=>next(true);el.querySelector('[data-ng]').onclick=()=>next(false)}
   if(c.flip)bindJ();
 };
@@ -727,7 +745,7 @@ SCR.quiz=(el,a)=>{
   el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
     q.picked=q.opts[+b.dataset.o];const ok=q.picked===q.ans;
     if(ok){z.score++;z.combo++;z.max=Math.max(z.max,z.combo)}else z.combo=0;
-    rec(q.d.id,ok);stampFx(ok);refresh();
+    rec(q.d.id,ok,{combo:z.combo});if(z.max>(+store.cb||0)){store.cb=z.max;save()}stampFx(ok);refresh();
   });
   bindPens(el,()=>refresh());
   const nx=el.querySelector('[data-next]');if(nx)nx.onclick=()=>{z.i++;show(1)};
@@ -775,7 +793,7 @@ SCR.mock=(el,a)=>{
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='kt')MV.kt=!MV.kt;else z[t]=!z[t];const y=window.scrollY;refresh();window.scrollTo(0,y)});
   el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const q=z.qs[z.i];q.picked=q.o[+b.dataset.o];const ok=q.picked===q.ans;if(ok)z.score++;stampFx(ok);const y=window.scrollY;refresh();window.scrollTo(0,y)});
   const nx=el.querySelector('[data-next]');if(nx)nx.onclick=()=>{z.i++;
-    if(z.i>=z.qs.length){z.yomi=true;z.yaku=true;const b=store.mk[m.id];if(!b||z.score>b.best)store.mk[m.id]={best:z.score,n:z.qs.length};persistMock();addHistory({id:'h'+Date.now(),t:Date.now(),score:z.score,n:z.qs.length,mode:'mock',label:m.t});show(1)}
+    if(z.i>=z.qs.length){z.yomi=true;z.yaku=true;const b=store.mk[m.id];if(!b||z.score>b.best){gain((z.score-(b?b.best:0))*10);store.mk[m.id]={best:z.score,n:z.qs.length}}persistMock();addHistory({id:'h'+Date.now(),t:Date.now(),score:z.score,n:z.qs.length,mode:'mock',label:m.t});show(1)}
     else{const y=window.scrollY;refresh();window.scrollTo(0,y)}};
   const ag=el.querySelector('[data-again]');if(ag)ag.onclick=()=>{a.sess=null;show(1)};
   const ls=el.querySelector('[data-list]');if(ls)ls.onclick=back;
@@ -788,7 +806,7 @@ const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';c
 // 引っ越し: Claudeのページの記録を受け取る(#move=コード)。同じ問題は挑戦回数が多いほうを残すので、2回入れても増えない
 let MOVE='';try{const m=location.hash.match(/^#move=(.+)$/);if(m){sessionStorage.setItem('kanbun-move',m[1]);history.replaceState(null,'',location.pathname+location.search)}MOVE=sessionStorage.getItem('kanbun-move')||''}catch(e){}
 function doMove(code){const c=String(code).trim().replace(/^.*#move=/,'');if(!c.startsWith('kb1.'))throw Error('code');const o=norm(JSON.parse(b64d(c.slice(4))));
-  const before=Object.keys(store.s).length;store=merge(store,o);save();MOVE='';try{sessionStorage.removeItem('kanbun-move')}catch(e){}return Object.keys(store.s).length-before}
+  const before=Object.keys(store.s).length;rollWeek();const x0=store.xp;store=merge(store,o);store.xp=Math.max(+store.xp||0,estXp());if(store.wk.k===wkKey())store.wk.base+=store.xp-x0;else rollWeek();save();MOVE='';try{sessionStorage.removeItem('kanbun-move')}catch(e){}return Object.keys(store.s).length-before}
 function movePanel(){if(!MOVE)return '';return `<div class="panel login" style="border-color:#7d1f13"><b class="brush" style="font-size:20px;color:#ef8a78">記録が届いています</b><div class="ds">Claudeのページで解いた記録を、${authState==='in'?'いまのアカウントに足します。':'ログインしたあとアカウントに足せます(ゲストのままでも入れられます)。'}</div><button class="bigbtn red" id="mvgo" style="margin:6px 0 0">記録を入れる</button><div class="ds" id="mvmsg"></div></div>`}
 function bindMove(el){const b=el.querySelector('#mvgo');if(!b)return;b.onclick=()=>{try{const n=doMove(MOVE);el.querySelector('#mvmsg').textContent='入れました(新しく増えた札 '+n+')';setTimeout(refresh,1200)}catch(e){el.querySelector('#mvmsg').textContent='記録を読み取れませんでした。リンクが途中で切れていないか確認してください。'}}}
 // ===== 戦績 =====
