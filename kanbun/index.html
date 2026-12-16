@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>漢文道場</title>
+<meta name="claude:search" content="漢文の句形と重要語を鍛える道場風の学習アプリ。札をめくる稽古(フラッシュカード)、4択の試合(クイズ)、巻物(一覧)、論語・韓非子・史記などの長文と唐詩の漢詩を縦書きで読む模擬試験がある。黒と朱と金の和風デザインで、段位や戦績、蛍光ペンの付け外しを記録する。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0b09;--pan:#16130f;--pan2:#1e1a14;--line:#3a3024;--gold:#c9a45c;--gold2:#8c7240;--red:#c8331f;--red2:#7d1f13;--wa:#efe5cf;--ink:#1b1712;--tx:#ece3d0;--sub:#9a8e78;--ok:#6fbf86;--hl:#f3dc63}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:hidden}
+body{background:radial-gradient(120% 80% at 50% 0%,#231d15 0%,transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),var(--bg);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.brush{font-family:"Yuji Syuku","Shippori Mincho B1",serif;font-weight:400}
+button{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;max-width:640px;margin:0 auto;min-height:100vh}
+.screen{padding:12px 14px 60px;animation:.32s ease both}
+.screen.out{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.fromR{animation-name:fromR}.fromL{animation-name:fromL}.toL{animation:toL .32s ease both}.toR{animation:toR .32s ease both}
+@keyframes fromR{from{transform:translateX(100%);opacity:.3}to{transform:none;opacity:1}}
+@keyframes fromL{from{transform:translateX(-35%);opacity:0}to{transform:none;opacity:1}}
+@keyframes toL{to{transform:translateX(-35%);opacity:0}}
+@keyframes toR{to{transform:translateX(100%);opacity:0}}
+.hd{display:flex;align-items:center;gap:10px;margin:2px 0 14px;min-height:44px}
+.back{border:1px solid var(--line);background:var(--pan);color:var(--gold);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
+.hd h2{margin:0;font-size:24px;letter-spacing:.12em;flex:1}
+.hd .r{font-size:12px;color:var(--sub)}
+.sec{font-size:13px;color:var(--gold);letter-spacing:.3em;margin:22px 0 8px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold2),transparent)}
+.seal{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff3e6;border-radius:6px;font-family:"Yuji Syuku",serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 2px 10px rgba(200,51,31,.35)}
+.panel{background:linear-gradient(180deg,var(--pan2),var(--pan));border:1px solid var(--line);border-radius:14px;padding:14px}
+.chip{border:1px solid var(--line);background:var(--pan);color:var(--tx);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--bg);background:var(--gold);font-weight:700}
+.bigbtn{display:block;width:100%;padding:15px;border-radius:12px;border:1px solid var(--gold2);background:linear-gradient(180deg,#2a2218,#1a150f);color:var(--gold);font-size:17px;font-weight:700;letter-spacing:.15em;cursor:pointer;margin:8px 0}
+.bigbtn.red{background:linear-gradient(180deg,#a92a18,#7d1f13);border-color:#d4553f;color:#fff3e6}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.pen{border:1px solid var(--line);background:transparent;border-radius:999px;font-size:12px;padding:4px 10px;cursor:pointer;color:var(--sub);white-space:nowrap}
+.pen.on{background:var(--hl);color:var(--ink);border-color:transparent;font-weight:700}
+.hlm{background:linear-gradient(transparent 55%,rgba(243,220,99,.55) 55%)}
+.wa .hlm{background:linear-gradient(transparent 55%,rgba(243,220,99,.85) 55%)}
+.st{font-size:12px;color:var(--sub);display:flex;gap:8px;align-items:center;margin-top:4px}
+.st .o{color:var(--ok)}.st .x{color:#e8705e}
+.tag{font-size:11px;padding:1px 7px;border-radius:5px}.tag.o{background:rgba(111,191,134,.15);color:var(--ok)}.tag.x{background:rgba(200,51,31,.2);color:#ef8a78}
+.bar{height:6px;background:#2a241b;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+</style>
+<div id="stage"></div>
+
+<style>
+/* home */
+.title{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 6px}
+.title h1{margin:0;font-size:46px;letter-spacing:.06em;line-height:1;text-shadow:0 2px 20px rgba(201,164,92,.25)}
+.title .seal{width:58px;height:58px;font-size:20px;line-height:1.05;writing-mode:vertical-rl;transform:rotate(4deg)}
+.subt{color:var(--sub);font-size:12px;letter-spacing:.2em;margin:0 2px 16px}
+.rank{display:flex;gap:14px;align-items:center}
+.rank .dan{font-size:38px;color:var(--gold);min-width:84px;text-align:center}
+.rank .info{flex:1;font-size:12px;color:var(--sub)}
+.rank .info b{color:var(--tx);font-size:15px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{position:relative;overflow:hidden;text-align:left;border:1px solid var(--line);background:linear-gradient(160deg,#211b13,#120f0b);color:var(--tx);border-radius:14px;padding:16px 14px;min-height:118px;cursor:pointer;transition:transform .15s,border-color .15s}
+.tile:active{transform:scale(.97)}.tile:hover{border-color:var(--gold2)}
+.tile .bg{position:absolute;right:-6px;bottom:-22px;font-size:92px;color:rgba(201,164,92,.09);font-family:"Yuji Syuku",serif;pointer-events:none}
+.tile .nm{font-size:26px;letter-spacing:.15em;color:var(--gold)}
+.tile .ds{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+.tile.wide{grid-column:1/-1;min-height:96px;border-color:#5a2a1f;background:linear-gradient(160deg,#2a1510,#120c09)}
+.tile.wide .nm{color:#ef8a78}
+.sync{font-size:11px;color:var(--sub);text-align:center;margin-top:18px}
+/* scope */
+.sc3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.scbtn{border:1px solid var(--line);background:var(--pan);color:var(--tx);border-radius:12px;padding:14px 6px;cursor:pointer;text-align:center}
+.scbtn .k{font-size:22px;color:var(--gold);display:block}
+.scbtn .n{font-size:11px;color:var(--sub)}
+.scbtn:disabled{opacity:.35}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cat{border:1px solid var(--line);background:var(--pan);color:var(--tx);border-radius:10px;padding:10px 11px;text-align:left;cursor:pointer}
+.cat .t{font-size:15px;font-weight:700}
+.cat .m{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;margin:4px 0 5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+</style>
+
+<style>
+/* list */
+.item{border-bottom:1px solid var(--line);padding:12px 2px}
+.item .itop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item .f{font-size:21px;font-weight:700}
+.item .rd{color:var(--gold);font-size:14px;margin-top:2px}
+.item .mn{font-size:14px;margin-top:2px;line-height:1.6}
+.flag{border:none;background:none;color:var(--sub);font-size:18px;cursor:pointer;padding:0 4px}.flag.on{color:var(--red)}
+.search{width:100%;font:inherit;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--tx);margin-bottom:6px}
+/* card */
+.prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);margin-bottom:10px}.prog .bar{flex:1}
+.flip{perspective:1200px;height:330px;margin:6px 0 14px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.wa{background:radial-gradient(120% 90% at 30% 20%,#f6eedb,#e6d8ba);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.08),inset 0 0 40px rgba(140,110,60,.18)}
+.face.back{transform:rotateY(180deg)}
+.face .cat{all:unset;font-size:11px;letter-spacing:.2em;color:#8a6a3a;position:absolute;top:14px;left:16px}
+.face .big{font-size:40px;font-weight:800;word-break:break-all;line-height:1.3}
+.face .rd2{font-size:19px;color:#7d1f13;margin-top:12px;font-weight:700}
+.face .mn2{font-size:16px;margin-top:10px;line-height:1.6}
+.face .tap{position:absolute;bottom:14px;font-size:11px;color:#9b8460;letter-spacing:.2em}
+.face .st{justify-content:center}
+.face .pen{color:#7b6a50;border-color:#cdbb95}
+.btnN{background:linear-gradient(180deg,#3a1a14,#24110d);border:1px solid #7d1f13;color:#ef8a78;border-radius:12px;padding:15px;font-size:17px;font-weight:700;letter-spacing:.2em;cursor:pointer}
+.btnO{background:linear-gradient(180deg,#1d3324,#122017);border:1px solid #3e7a52;color:var(--ok);border-radius:12px;padding:15px;font-size:17px;font-weight:700;letter-spacing:.2em;cursor:pointer}
+</style>
+
+<style>
+/* quiz */
+.qcard{padding:22px 16px;border-radius:16px;text-align:center;margin-bottom:12px;position:relative}
+.qcard .lab{font-size:11px;letter-spacing:.25em;color:#8a6a3a;margin-bottom:8px}
+.qcard .big{font-size:32px;font-weight:800;word-break:break-all;line-height:1.35}
+.qcard .mid{font-size:18px;font-weight:700;line-height:1.6}
+.combo{position:absolute;top:10px;right:12px;font-size:13px;color:var(--red);font-weight:800}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--pan);color:var(--tx);border-radius:12px;padding:13px 12px;margin:8px 0;font-size:15px;cursor:pointer;line-height:1.5;transition:border-color .15s,background .15s}
+.opt .no{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold2);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13px}
+.opt.good{border-color:var(--ok);background:rgba(111,191,134,.12)}.opt.good .no{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.opt.bad{border-color:var(--red);background:rgba(200,51,31,.14)}.opt.bad .no{background:var(--red);color:#fff;border-color:var(--red)}
+.expl{margin:10px 0;padding:12px;border-left:3px solid var(--gold);background:var(--pan);border-radius:0 10px 10px 0;font-size:14px;line-height:1.7}
+.stamp{position:fixed;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:7px solid;display:flex;align-items:center;justify-content:center;font-family:"Yuji Syuku",serif;font-size:84px;pointer-events:none;z-index:50;animation:stamp .75s ease both}
+.stamp.o{color:var(--red);border-color:var(--red);background:rgba(239,229,207,.92)}
+.stamp.x{color:#3a3a3a;border-color:#3a3a3a;background:rgba(239,229,207,.92)}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}25%{transform:scale(.92) rotate(-8deg);opacity:1}35%{transform:scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:scale(1) rotate(-8deg)}}
+.res{text-align:center;padding:10px 0}
+.res .sc{font-size:64px;color:var(--gold);line-height:1}
+.res .sc small{font-size:24px;color:var(--sub)}
+.res .verdict{display:inline-block;margin:12px 0 4px;padding:8px 18px;font-size:28px}
+.res .sub2{color:var(--sub);font-size:13px}
+</style>
+
+<style>
+/* mock */
+.mtile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--pan);color:var(--tx);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+.mtile .ic{flex:none;width:46px;height:46px;font-size:20px}
+.mtile .t{font-size:17px;font-weight:700}.mtile .s{font-size:12px;color:var(--sub)}
+.mtile .bs{margin-left:auto;font-size:12px;color:var(--gold);text-align:right;white-space:nowrap}
+.scroll{border-radius:14px;padding:16px 10px;position:relative}
+.scroll::before,.scroll::after{content:"";position:absolute;top:-4px;bottom:-4px;width:10px;border-radius:5px;background:linear-gradient(90deg,#5a3c1c,#8c6230,#5a3c1c)}
+.scroll::before{left:-4px}.scroll::after{right:-4px}
+.kb{writing-mode:vertical-rl;width:100%;font-size:22px;line-height:2.5;height:min(52vh,24em);overflow-x:auto;overflow-y:hidden;padding:0 .6em;color:var(--ink);font-weight:700;-webkit-overflow-scrolling:touch}
+.kb.poem{height:auto;max-height:none;line-height:2.8}
+.u{display:inline-block;position:relative;width:1em;height:1.12em;line-height:1em;text-align:center}
+.u.p{height:.7em}
+.u i{position:absolute;font-style:normal;font-weight:700;line-height:1;white-space:nowrap;writing-mode:vertical-rl}
+.u .ok{left:100%;top:.42em;font-size:.47em;margin-left:.06em;color:#3a2a1a}
+.u .lk{right:100%;top:.42em;font-size:.47em;margin-right:.06em;color:#3a2a1a}
+.u .kt{right:100%;top:.72em;font-size:.44em;margin-right:.08em;color:#7d1f13}
+.kb.plain .ok,.kb.plain .kt,.kb.plain .lk{visibility:hidden}
+.src{font-size:12px;color:#7b6a50;text-align:right;margin-top:6px}
+.hint{font-size:11px;color:#8a7458;text-align:center;margin-top:4px}
+.trans{margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--pan);border:1px solid var(--line);font-size:15px;line-height:1.9}
+.trans .lb{font-size:11px;color:var(--gold);letter-spacing:.3em;display:block;margin-bottom:4px}
+.mq{font-size:16px;font-weight:700;line-height:1.7;margin:16px 0 4px}
+.mq .qn{display:inline-flex;width:30px;height:30px;font-size:15px;margin-right:8px;vertical-align:middle}
+/* record */
+.hist{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.hist b{color:var(--gold)}
+.crow{display:grid;grid-template-columns:7.5em 1fr 3.5em;gap:8px;align-items:center;font-size:13px;padding:6px 0}
+.crow span:last-child{text-align:right;color:var(--sub)}
+.login{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px}.login .ds{width:100%;font-size:12px;color:var(--sub);line-height:1.6}.login .row{width:100%}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sub);display:inline-block}.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.tile.gold{border-color:var(--gold2);background:linear-gradient(160deg,#2c2414,#120f0b)}
+.myrank{display:flex;align-items:center;justify-content:space-between;margin:10px 0;border-color:var(--gold2)}.myrank b{font-size:28px;color:var(--gold)}.myrank span{font-size:13px;color:var(--sub)}
+.rrow{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid var(--line)}.rrow.me{background:rgba(201,164,92,.1);border-radius:8px}
+.rrow .pos{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--sub);border:1px solid var(--line);flex:none}
+.rrow .pos.top1{background:var(--gold);color:var(--bg);border:none}.rrow .pos.top2{background:#a8a39a;color:var(--bg);border:none}.rrow .pos.top3{background:#a0643a;color:#fff;border:none}
+.rrow .nm{flex:1;font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}.rrow .nm small{font-size:11px;color:var(--gold);margin-left:8px;font-weight:500}
+.rrow b{font-size:18px;color:var(--gold)}.rrow b small{font-size:11px;color:var(--sub);margin-left:2px}
+.note{font-size:11px;color:var(--sub);line-height:1.7;margin-top:26px}
+</style>
+
+<script src="../config.js?v=6"></script>
+<script>
+const P=[
+['再読文字','未〜','いまダ〜(セ)ず','まだ〜ない'],
+['再読文字','将(且)〜','まさニ〜(セント)ス','今にも〜しようとする',1],
+['再読文字','当(応)〜','まさニ〜ベシ','〜すべきである・きっと〜のはずだ',1],
+['再読文字','宜〜','よろシク〜ベシ','〜するのがよい',1],
+['再読文字','須〜','すべカラク〜ベシ','〜する必要がある'],
+['再読文字','猶(由)〜','なホ〜(ノ・ガ)ごとシ','ちょうど〜のようだ',1],
+['再読文字','盍〜','なんゾ〜(セ)ざル','どうして〜しないのか、〜すればよいのに',1],
+['単純否定形','不(弗)〜','〜(セ)ず','〜しない'],
+['単純否定形','非〜','〜ニあらズ','〜ではない'],
+['単純否定形','無(莫)〜','〜(スル[コト])なシ','〜がない'],
+['特殊な否定形','不敢〜','あヘテ〜(セ)ず','決して〜しない・あえて〜しない',1],
+['疑問形','〜乎(耶・邪・也・与・哉)','〜か・〜や','〜か'],
+['疑問形','〜如何(奈何・若何)','〜(セン)いかん','〜はどうしたらよいか',1],
+['疑問形','〜何如(何若)','〜いかん','〜はどうであるか',1],
+['疑問形','何(曷・奚・胡)〜','なんゾ〜(スル)','どうして〜か'],
+['疑問形','何(曷・奚・胡)ヲカ〜(スル)','なにヲ〜(スル)か','何を〜か'],
+['疑問形','安(何・悪・焉)〜','いづクニカ〜(スル)','どこに〜か'],
+['疑問形','安(悪・焉・寧)〜','いづクンゾ〜(スル)','どうして〜か'],
+['疑問形','誰(孰)〜','たれカ〜(スル)','誰が〜か'],
+['疑問形','孰(奚)〜','いづレカ〜(スル)','どちらが〜か'],
+['疑問形','何為〜','なんすレゾ〜(スル)','どうして〜か'],
+['疑問形','何以〜','なにヲモッテカ〜(スル)','どういうわけで〜か・どのようにして〜か'],
+['反語形','何(曷・奚・胡)〜(セン)ヤ','なんゾ〜(セ)ン(ヤ)','どうして〜だろうか、いや〜ない'],
+['反語形','何(曷・奚・胡)ヲカ〜(セン)ヤ','なにヲカ〜(セ)ン(ヤ)','何を〜だろうか、いや何も〜ない'],
+['反語形','安(何・悪・焉)〜(セン)ヤ','いづクニカ〜(セ)ン(ヤ)','どこに〜だろうか、いやどこにも〜ない'],
+['反語形','安(悪・焉・寧)〜(セン)ヤ','いづクンゾ〜(セ)ン(ヤ)','どうして〜だろうか、いや〜ない'],
+['反語形','誰(孰)〜(セン)ヤ','たれカ〜(セ)ン(ヤ)','誰が〜だろうか、いや誰も〜ない'],
+['反語形','何為〜(セン)ヤ','なんすレゾ〜(セ)ン(ヤ)','どうして〜だろうか、いや〜ない',1],
+['反語形','何以〜(セン)ヤ','なにヲモッテカ〜(セ)ン(ヤ)','どうして〜だろうか、いや〜ない'],
+['反語形','〜(セン)乎(耶・邪・也・与・哉)','〜(セ)ンヤ','〜だろうか、いや〜ない'],
+['反語形','豈〜(セン)ヤ','あニ〜(セ)ンヤ','どうして〜だろうか、いや〜ない',1],
+['反語形','敢不〜(セン)ヤ','あヘテ〜(セ)ざランヤ','どうして〜しないだろうか、いや〜する',1],
+['反語形','何(曷・奚・胡)不〜','なんゾ〜(セ)ざル','どうして〜しないのか、〜するがよい',1],
+['部分否定形','不常〜','つねニハ〜(セ)ず','いつも〜とは限らない'],
+['部分否定形','不必〜','かならズシモ〜(セ)ず','必ずしも〜とは限らない'],
+['部分否定形','不復〜','まタ〜(セ)ず','二度と〜ない'],
+['二重否定形','無不〜','〜(セ)ざル(ハ)なシ','〜しないものはない'],
+['二重否定形','無非〜','〜ニあらざル(ハ)なシ','〜でないもの(こと)はない'],
+['二重否定形','非不〜','〜(セ)ざルニあらず','〜しないのではない'],
+['二重否定形','非無〜','〜なキニあらず','〜がないのではない'],
+['二重否定形','無A不B','AトシテB(セ)ざル(ハ)なシ','どんなAでもBしないものはない'],
+['二重否定形','未嘗不〜','いまダかつテ〜(セ)ずンバあらず','これまでに〜しなかったことはない'],
+['二重否定形','不可不〜','〜(セ)ざルベカラず','〜しなければならない'],
+['禁止形','勿(無・莫・毋)〜','〜(スル[コト])なカレ','〜してはいけない'],
+['限定形','唯(只・惟)〜','ただ〜ノミ','ただ〜だけである'],
+['限定形','独〜','ひとリ〜ノミ','ただ〜だけである'],
+['限定形','〜已(而已・耳・爾・而已矣)','〜のみ','〜だけである・〜にすぎない',1],
+['累加形','不唯〜','ただニ〜ノミナラず','ただ〜だけではない'],
+['累加形','非唯〜','ただニ〜ノミニあらず','ただ〜だけではない'],
+['累加形','豈唯〜','あニただニ〜ノミナランヤ','どうしてただ〜だけであろうか、いや〜だけではない',1],
+['使役形','使(令・教・遣)AB','AヲシテB(セ)シム','AにBさせる'],
+['使役形','命AB','Aニ命ジテB(セ)シム','Aに命令してBさせる'],
+['受身形','見(被・蒙・為)〜','〜(ル・ラル)','〜される・〜られる',1],
+['受身形','為A所B','AノB(スル)所ト為ル','AにBされる',1],
+['受身形','〜於(于・乎)B','Bニ〜(ル・ラル)','Bに〜される',1],
+['比較形','A於(于・乎)B','BヨリモA','BよりもAだ'],
+['比較形','A不如(若)B','AハBニしカず','AはBに及ばない・AよりもBのほうがよい'],
+['仮定形','若(如)〜','もシ〜バ','もし〜ならば'],
+['仮定形','苟〜','いやしクモ〜バ','もし(かりに)〜ならば',1],
+['仮定形','縦〜','たとヒ〜トモ','たとえ〜ても'],
+['仮定形','雖〜','〜トいヘドモ','(たとえ)〜としても'],
+['抑揚形','A且(猶・尚)B、況C乎','AスラなホB、いはンヤCヲヤ','AでさえBだ、ましてCはなおさらだ'],
+['抑揚形','A且(猶・尚)B、安C','AスラなホB、いづクンゾC(セ)ンヤ','AでさえBだ、どうしてCがありうるだろうか(いや、ない)'],
+['選択形','寧A(スル)トモ、無B','むしロA(ス)トモ、B(スル[コト])なカレ','むしろAしても、Bしてはいけない'],
+['選択形','A与(孰与・孰若)B','AハBニいづレゾ','AはBと比べてどちらがよいか'],
+['選択形','与其A、不如B','そノA(セ)ンヨリハ、B(スル)ニしかず','Aするよりは、Bするほうがよい'],
+['最上形','A無(莫)如(若)B','AハBニしクハなシ','AではBに及ぶものはない・(AではBが一番だ)',1],
+['詠嘆形','嗚呼(嗟乎・噫・嗟)','ああ','ああ'],
+['詠嘆形','〜哉(夫・乎・矣)','〜かな・〜か・〜や','〜だなあ'],
+['詠嘆形','不亦〜乎','まタ〜(ナラ)ズヤ','何と〜ではないか'],
+['詠嘆形','豈不〜哉','あニ〜(ナラ)ズヤ','何と〜ではないか'],
+['願望形','願〜(セン)','ねがハクハ〜(セ)ン','どうか〜させてください'],
+['願望形','願〜(セヨ)','ねがハクハ〜(セ)ヨ','どうか〜してください'],
+['願望形','請〜(セン)','こフ〜(セ)ン','どうか〜させてください'],
+['願望形','請〜(セヨ)','こフ〜(セ)ヨ','どうか〜してください']
+];
+const W=[
+['重要語(用言)','悪','①にくム ②あシ','①憎む ②悪い'],
+['重要語(用言)','以','もっテ','①〜で・〜を使って(手段) ②〜のために・〜によって(理由) ③そして(単純接続) ※以A為B=AをBだと思う'],
+['重要語(用言)','已','①すでニ ②すでニシテ ③のみ ④やム','①すでに・もう ②やがて ③〜だけである ④とめる・やめる'],
+['重要語(用言)','由','①よル ②なホ〜(ノ・ガ)ごとシ','①基づく ②ちょうど〜のようだ(再読文字)'],
+['重要語(用言)','有','あリ','ある・有している(返読文字)'],
+['重要語(用言)','因','よリテ','そこで・そのため'],
+['重要語(用言)','曰','いハク','言うには'],
+['重要語(用言)','於','①置き字 ②おイテ','①a場所(AでBする) b起点(AからBする) c対象(AにたいしてBする) d受身(AにBされる) e比較(AよりもB) ②〜において・〜で'],
+['重要語(用言)','応','こたフ','返答する'],
+['重要語(用言)','可','ベシ','①〜できる ②〜してよい ③〜するのがよい ※不可A=Aすることができない・Aしてはならない'],
+['重要語(用言)','過','①すグ ②あやマツ','①通り過ぎる・〜すぎる ②間違える'],
+['重要語(用言)','其','①そノ ②そレ','①その・それ(指示語) ②いったい・なんと(強調)'],
+['重要語(用言)','爾','①なんぢ ②のミ ③しかリ','①きみ・おまえ ②〜だけ(限定) ③そのようだ'],
+['重要語(用言)','自','①よリ ②みづかラ ③おのづかラ','①〜から(起点) ②自分で ③自然と'],
+['重要語(用言)','而','①置き字 ②しかルニ ③しかシテ ④しかレドモ ⑤なんぢ','①順接・逆接(文脈に応じて) ②それなのに・しかし(逆接) ③そして(順接) ④しかしながら(逆接) ⑤おまえ(目下の者への呼びかけ)'],
+['重要語(用言)','之','①これ ②の ③ゆク','①これ ②〜の ③行く'],
+['重要語(用言)','在','あル・あリ','ある・存在している・所在する'],
+['重要語(用言)','故','①ゆゑニ ②ゆゑ ③もとヨリ ④ことさらニ','①だから ②理由 ③以前から・もともと ④わざと'],
+['重要語(用言)','見','①みル ②まみユ ③る・らル ④あらはス・あらはル','①見る ②お目にかかる・謁見する ③〜れる・〜られる(受身) ④〜を現す・〜が現れる'],
+['重要語(用言)','者','①もの・こと ②は','①もの・こと(人・物・事などを表す) ②は(主格)'],
+['重要語(用言)','相','①あヒ ②しゃう','①互いに ②宰相(大臣)'],
+['重要語(用言)','若','①ごとシ ②しク ③もシ ④なんぢ','①〜のようだ ②〜に及ぶ ③もし(〜ならば) ④おまえ'],
+['重要語(用言)','従','①より ②よリテ ③したがフ','①〜から・〜を通って ②〜によって・〜が原因で ③従う'],
+['重要語(用言)','所','①ところ ②〜る・〜らル ③ところ','①ところ・もの・こと(下の用言を名詞化する) ②〜れる・〜られる(受身) ③ところ(場所)'],
+['重要語(用言)','如','①ごとシ ②しク ③もシ','①〜のようだ ②及ぶ ※「不如(しかず)」〜には及ばない/「無如(しクハなシ)」〜に及ぶものはない ③もし〜ならば'],
+['重要語(用言)','甚','はなはダ','とても(〜だ)'],
+['重要語(用言)','尽','①ことごとク ②ツクス','①すべて ②終わる・なくなる'],
+['重要語(用言)','数','①しばしば ②せム','①何度も・たびたび ②責める'],
+['重要語(用言)','是','①これ・この・ここ ②こレ','①これ・この・ここ(指示語) ②上下の語をつなぐ(強調)'],
+['重要語(用言)','少','①すくなシ ②わかシ','①少ない ②若い'],
+['重要語(用言)','対','こたフ','返答する(目上の人に対して答える時に使う)'],
+['重要語(用言)','能','①あたフ ②よク','①〜できる ※A能はず=Aすることができない ②〜できる・〜する能力がある ※A能くBす=AはBする能力がある'],
+['重要語(用言)','夫','①そレ ②かナ ③かノ','①いったい・そもそも ②〜だなあ(詠嘆) ③あの(指示語)'],
+['重要語(用言)','毎','①ごとニ ②つねニ','①〜ごとに・そのたびごとに ②常に'],
+['重要語(用言)','無','なシ','ない(返読文字)'],
+['重要語(用言)','也','①なリ ②や・か ③や','①〜である(断定) ②〜か(疑問・反語/文末にある) ③〜だなあ(詠嘆)'],
+['重要語(用言)','与','①あたフ ②と ③ともニ ④か・や ⑤より ⑥かな ⑦あづかル ⑧くみス','①与える ②〜と(A与Bの形で並列) ③一緒に ④〜か(疑問・反語/文末) ⑤〜よりは(選択) ⑥〜だなあ(詠嘆) ⑦関係する ⑧力を合わせる'],
+['重要語(用言)','欲','①〜(セ)ント ほっス ②ほっス','①〜しようとする・〜したいと思う ②望む'],
+['重要語(用言)','為','①なス ②なル ③ためニ ④たリ ⑤つくル','①行う・〜とみなす ②〜となる ③〜のために ④〜である(断定) ⑤作る'],
+['接続語','遂','①つひニ ②とグ','①その結果・そのまま ②成し遂げる'],
+['接続語','雖','いへどモ','(たとえ)〜としても'],
+['接続語','然','①しかルニ・しかレドモ ②しかラバ ③しかリ ④もユ','①しかしながら・そうではあるが(逆接) ②それならば ③その通りだ ④燃える(「燃」と同じ)'],
+['副詞','卒','つひニ','とうとう・最後には'],
+['副詞','嘗','かつテ','以前に'],
+['副詞','終','つひニ','最後に・最後まで'],
+['副詞','忽','たちまチ','ふと・突然に(〜する)'],
+['副詞','偶','たまたま','偶然・思いがけず'],
+['副詞','竟','つひニ','結局(結果を示す)'],
+['副詞','蓋','けだシ','思うに…'],
+['副詞','亦','まタ','また・(〜も)同じく'],
+['副詞','便','すなはチ','①すぐに ②つまり'],
+['副詞','輒','すなはチ','①そのたびごとに ②すぐに'],
+['副詞','乃','すなはチ','①そこで(順接) ②かえって ③何と・意外にも'],
+['副詞','則','すなはチ','①〜すると ②〜については・〜の場合は(強意)'],
+['副詞','即','すなはチ','①(時間的に)ただちに ②つまり'],
+['副詞','抑','そもそも','①いったい・さて ②それとも'],
+['副詞','又','また','さらに・再び'],
+['副詞','復','まタ','再び・重ねて'],
+['副詞','凡','①おほヨソ ②すべテ','①つまり・そもそも・一般に ②すべて・みな'],
+['熟字訓','所謂','いはゆル','いわゆる・世間で言われている'],
+['熟字訓','以為','おもへラク','思うには・〜と思う'],
+['熟字訓','如是(若是)','かくノごとシ','このようだ ※「是」は「此」「之」とも書く'],
+['熟字訓','於是','ここニおイテ','この時に及んで'],
+['熟字訓','是以','ここヲモッテ','こういうわけで・だから'],
+['熟字訓','以是','これヲモッテ','これによって・これを'],
+['熟字訓','少頃','しばらクシテ','少し時間が経って'],
+['熟字訓','所以','ゆゑん','理由・手段・〜するもの(下の用言を名詞化する)'],
+['人称・人','寡人','くわじん','天子や諸侯の自称。〈徳の少ない人〉の意'],
+['人称・人','君子','くんし','①学徳のある立派な人 ②君主・為政者 ③官職にある人'],
+['人称・人','卿','けい','あなた(臣下を呼ぶ語)'],
+['人称・人','公','こう','あなた(年長者に対する敬称)'],
+['人称・人','故人','こじん','古くからの知り合い・昔なじみ・旧友'],
+['人称・人','左右','さいう','側近である臣下'],
+['人称・人','子','し','①先生(男性の敬称) ②あなた'],
+['人称・人','上','しゃう','君主・天子'],
+['人称・人','臣','しん','私(主君に対して臣下が用いる一人称)'],
+['人称・人','妾','せふ','私(婦人の自称)'],
+['人称・人','小人','せうじん','徳のない人・取るに足りない人'],
+['人称・人','大人','たいじん','徳のある人'],
+['人称・人','大丈夫','だいぢゃうふ','立派な男性のこと'],
+['人称・人','汝・若・爾・而・乃','なんぢ','おまえ'],
+['人称・人','百姓','ひゃくせい','人民'],
+['人称・人','夫子','ふうし','先生(師の敬称)'],
+['その他','遠慮','ゑんりょ','遠い将来を見越した深い考え'],
+['その他','人間','じんかん','人の世・世間']
+];
+
+// 模擬問題データ。本文の記法: カタカナ=送り仮名(右) / {..}=返り点 / <..>=再読文字の二度目の送り仮名(左) / '/'=改行(句)
+// 選択肢は先頭が正解(表示時にシャッフル)
+const M=[
+{id:'dasoku',k:'文章',t:'蛇足',src:'戦国策',
+text:"楚ニ有リ{二}祠ル者{一}。賜フ{二}其ノ舎人ニ卮酒ヲ{一}。舎人相謂ヒテ曰ハク、数人飲マバ{レ}之ヲ不{レ}足ラ、一人飲マバ{レ}之ヲ有リ{レ}余リ。請フ画キテ{レ}地ニ為リ{レ}蛇ヲ、先ニ成ル者飲マント{レ}酒ヲト。一人ノ蛇先ニ成ル。引キテ{レ}酒ヲ且ニ<ス>{レ}飲マント{レ}之ヲ。乃チ左手ニ持チ{レ}卮ヲ、右手ニ画キテ{レ}蛇ヲ曰ハク、吾能ク為ルト{二}之ガ足ヲ{一}。未ダ<ルニ>{レ}成ラ、一人之蛇成ル。奪ヒテ{二}其ノ卮ヲ{一}曰ハク、蛇ハ固ヨリ無シ{レ}足。子安クンゾ能ク為ラント{二}之ガ足ヲ{一}。遂ニ飲ム{二}其ノ酒ヲ{一}。為リシ{二}蛇ノ足ヲ{一}者、終ニ亡フ{二}其ノ酒ヲ{一}。",
+yomi:"楚に祠る者有り。其の舎人に卮酒を賜ふ。舎人相謂ひて曰はく、「数人之を飲まば足らず、一人之を飲まば余り有り。請ふ地に画きて蛇を為り、先に成る者酒を飲まん。」と。一人の蛇先に成る。酒を引きて且に之を飲まんとす。乃ち左手に卮を持ち、右手に蛇を画きて曰はく、「吾能く之が足を為る。」と。未だ成らざるに、一人の蛇成る。其の卮を奪ひて曰はく、「蛇は固より足無し。子安くんぞ能く之が足を為らん。」と。遂に其の酒を飲む。蛇の足を為りし者、終に其の酒を亡ふ。",
+yaku:"楚の国に祭りを行う者がいた。(祭りの後)使用人たちに大杯の酒を与えた。使用人たちは相談して言った。「数人でこれを飲めば足りないが、一人で飲めば余るほどだ。どうか地面に蛇を描いて、先に描き上げた者が酒を飲むことにしよう。」一人の蛇が先に描き上がった。その男は酒を引き寄せて今にも飲もうとした。そこで左手で杯を持ち、右手で蛇を描きながら言った。「私は蛇に足を描くこともできるぞ。」まだ描き終えないうちに、別の一人の蛇が描き上がった。その人は杯を奪って言った。「蛇にはもともと足はない。君はどうして足など描けようか。」そうしてその酒を飲んでしまった。蛇の足を描いた者は、結局その酒を飲みそこなった。",
+qs:[
+{q:'「請フ画キテ地ニ為リ蛇ヲ」の「請」が表すのは?',o:['願望(どうか〜させてください)','禁止(〜してはいけない)','使役(〜させる)','受身(〜される)'],e:'「請フ〜(セン)」は願望形。ここでは「どうか地面に蛇を描かせてほしい(描くことにしよう)」。'},
+{q:'「且ニ飲マント之ヲ」の「且」(再読文字)の意味は?',o:['今にも〜しようとする','まだ〜しない','〜すべきだ','ちょうど〜のようだ'],e:'且(将)=まさニ〜(セント)ス。「今にも〜しようとする」。'},
+{q:'「未ダ成ラ」の意味として正しいものは?',o:['まだ描き終えないうちに','二度と描かなかった','描こうとしたので','描くべきではないのに'],e:'未=いまダ〜ず「まだ〜ない」。ここは「未だ成らざるに」。'},
+{q:'「子安クンゾ能ク為ラント之ガ足ヲ」の句形と意味は?',o:['反語:どうして足を描けようか、いや描けない','疑問:どこに足を描けるのか','詠嘆:なんと足を描けることよ','使役:足を描かせよう'],e:'安クンゾ〜ン=反語形。蛇にはもともと足がないのだから描けるはずがない、という指摘。'},
+{q:'「固ヨリ」の意味は?',o:['もともと','かたく','必ず','たまたま'],e:'固=もとヨリ「もともと・いうまでもなく」。'},
+{q:'故事成語「蛇足」の意味は?',o:['余計なつけ足し','最後の仕上げ','無駄な争い','早い者勝ち'],e:'不要なものを付け加えて、かえって失敗すること。'}]},
+{id:'mujun',k:'文章',t:'矛盾',src:'韓非子',
+text:"楚人ニ有リ{下}鬻グ{二}盾ト与ヲ{一レ}矛者{上}。誉メテ{レ}之ヲ曰ハク、吾ガ盾之堅キコト、莫キ{二}能ク陥スモノ{一}也ト。又誉メテ{二}其ノ矛ヲ{一}曰ハク、吾ガ矛之利ナルコト、於イテ{レ}物ニ無キ{レ}不ル{レ}陥サ也ト。或ヒト曰ハク、以テ{二}子之矛ヲ{一}、陥サバ{二}子之盾ヲ{一}何如ト。其ノ人弗ル{レ}能ハ{レ}応フルコト也。",
+yomi:"楚人に盾と矛とを鬻ぐ者有り。之を誉めて曰はく、「吾が盾の堅きこと、能く陥すもの莫きなり。」と。又其の矛を誉めて曰はく、「吾が矛の利なること、物に於いて陥さざる無きなり。」と。或ひと曰はく、「子の矛を以て、子の盾を陥さば何如。」と。其の人応ふること能はざるなり。",
+yaku:"楚の国の人で、盾と矛を売る者がいた。盾をほめて言うには「私の盾の堅いことといったら、突き通せるものはない。」またその矛をほめて言うには「私の矛の鋭いことといったら、どんなものでも突き通さないものはない。」ある人が言った。「あなたの矛で、あなたの盾を突いたらどうなるのか。」その人は答えることができなかった。",
+qs:[
+{q:'「鬻」の意味は?',o:['売る','買う','作る','磨く'],e:'鬻(ひさグ)=売る。'},
+{q:'「莫キ能ク陥スモノ也」の意味は?',o:['突き通せるものはない','突き通さないものはない','突き通せるだろうか','突き通してはいけない'],e:'莫=無(なシ)。「能く陥すもの莫し」=突き通せるものはない。'},
+{q:'「於イテ物ニ無キ不ル陥サ也」で使われている句形は?',o:['二重否定形','部分否定形','反語形','使役形'],e:'無不〜(〜ざる無し)=〜しないものはない。つまり「どんなものでも突き通す」。'},
+{q:'「何如」の意味は?',o:['どうであるか(どうなるか)','どうしたらよいか','どうして〜か','なんと〜だなあ'],e:'何如=状態・結果を問う「どうであるか」。如何(いかん)は方法を問う「どうしたらよいか」。'},
+{q:'「弗ル能ハ応フルコト也」の意味は?',o:['答えることができなかった','答えようとしなかった','答える必要がなかった','必ずしも答えなかった'],e:'弗=不。不能〜=〜できない。'}]},
+{id:'shushu',k:'文章',t:'守株',src:'韓非子',
+text:"宋人ニ有リ{二}耕ス{レ}田ヲ者{一}。田中ニ有リ{レ}株。兎走リテ触レ{レ}株ニ、折リテ{レ}頸ヲ而死ス。因リテ釈テテ{二}其ノ耒ヲ{一}而守リ{レ}株ヲ、冀フ{二}復タ得ンコトヲ{一レ}兎ヲ。兎不シテ{レ}可カラ{二}復タ得{一}、而身ハ為ル{二}宋国ノ笑ヒト{一}。",
+yomi:"宋人に田を耕す者有り。田中に株有り。兎走りて株に触れ、頸を折りて死す。因りて其の耒を釈てて株を守り、復た兎を得んことを冀ふ。兎復た得べからずして、身は宋国の笑ひと為る。",
+yaku:"宋の国の人で、畑を耕す者がいた。畑の中に木の切り株があった。兎が走ってきて切り株にぶつかり、首を折って死んだ。そこで男はすきを捨てて切り株を見張り、もう一度兎を手に入れたいと願った。兎は二度と手に入らず、男は宋の国の笑いものになった。",
+qs:[
+{q:'「因リテ」の意味は?',o:['そこで','なぜなら','しかし','たとえ'],e:'因=よリテ「そこで・そのため」。'},
+{q:'「冀」の読みは?',o:['こひねがフ','ねがハクハ','のぞム','うかがフ'],e:'冀(こひねがフ)=強く願う。'},
+{q:'「兎不シテ可カラ復タ得」の意味は?',o:['兎は二度と手に入らなかった','兎がいつも手に入るとは限らない','兎を手に入れてはいけない','兎を手に入れないことはない'],e:'「復た得べからず」=二度とは得られない。'},
+{q:'「為ル宋国ノ笑ヒト」の意味は?',o:['宋の国の笑いものになった','宋の国の人を笑った','宋の国のために笑った','宋の国の人を笑わせた'],e:'為=なル「〜となる」。'},
+{q:'故事成語「守株」の意味は?',o:['古い習慣にこだわり、融通がきかないこと','努力を重ねて成功すること','余計なものを付け加えること','つじつまが合わないこと'],e:'偶然の幸運を当てにして、古いやり方に固執すること。'}]},
+{id:'kayu',k:'文章',t:'過ぎたるは猶ほ及ばざるがごとし',src:'論語・先進',
+text:"子貢問フ、師ト与{レ}商也孰レカ賢レルト。子曰ハク、師也過ギタリ、商也不{レ}及バト。曰ハク、然ラバ則チ師ハ愈レル与ト。子曰ハク、過ギタルハ猶ホ<シ>{レ}不ルガ{レ}及バ。",
+yomi:"子貢問ふ、「師と商とは孰れか賢れる。」と。子曰はく、「師や過ぎたり、商や及ばず。」と。曰はく、「然らば則ち師は愈れるか。」と。子曰はく、「過ぎたるは猶ほ及ばざるがごとし。」と。",
+yaku:"子貢が尋ねた。「師(子張)と商(子夏)とでは、どちらがすぐれていますか。」先生がおっしゃった。「師はやり過ぎで、商は足りない。」子貢が言った。「それならば師のほうがすぐれているのですか。」先生がおっしゃった。「やり過ぎは、足りないのと同じようなものだ。」",
+qs:[
+{q:'「孰レカ」の意味は?',o:['どちらが','誰が','どうして','いつ'],e:'孰(いづレカ)=どちらが。'},
+{q:'「然ラバ則チ」の意味は?',o:['それならば','しかしながら','その通りだ','それなのに'],e:'然らば=それならば。則=〜ならば。'},
+{q:'ここでの「愈」の意味は?',o:['まさる(すぐれている)','いよいよ','いえる(病気が治る)','たのしむ'],e:'愈レル=まさレル。'},
+{q:'「猶」の読みとして正しいものは?',o:['なホ〜(ノ・ガ)ごとシ','まさニ〜ベシ','いまダ〜ず','よろシク〜ベシ'],e:'猶(由)は再読文字で「ちょうど〜のようだ」。'},
+{q:'「過ギタルハ猶ホ不ルガ及バ」が言おうとしていることは?',o:['行き過ぎは足りないのと同じでよくない','行き過ぎのほうが足りないよりましだ','足りないほうがよい','何事も徹底すべきだ'],e:'中庸の大切さを説いた言葉。'}]},
+{id:'gakuji',k:'文章',t:'学而',src:'論語・学而',
+text:"子曰ハク、学ビテ而時ニ習フ{レ}之ヲ。不{二}亦タ説バシカラ{一}乎。有リ{レ}朋、自リ{二}遠方{一}来タル。不{二}亦タ楽シカラ{一}乎。人不シテ{レ}知ラ而不{レ}慍ラ。不{二}亦タ君子ナラ{一}乎ト。",
+yomi:"子曰はく、「学びて時に之を習ふ、亦た説ばしからずや。朋有り、遠方より来たる、亦た楽しからずや。人知らずして慍らず、亦た君子ならずや。」と。",
+yaku:"先生がおっしゃった。「学んだことを折にふれて復習する、なんと喜ばしいことではないか。友が遠くからやって来る、なんと楽しいことではないか。人が自分を認めてくれなくても腹を立てない、なんと立派な人物ではないか。」",
+qs:[
+{q:'「不亦タ説バシカラ乎」の句形は?',o:['詠嘆形(なんと〜ではないか)','反語形(どうして〜か、いや〜ない)','二重否定形','累加形'],e:'不亦〜乎(また〜ずや)=詠嘆形。'},
+{q:'「学ビテ而時ニ」の「而」の扱いは?',o:['置き字で読まない(接続を示す)','「しかシテ」と読む','「なんぢ」と読む','「しかレドモ」と読む'],e:'而は置き字。直前の語に送り仮名(テ)を付けて接続を示す。'},
+{q:'「自リ遠方」の「自」の読みは?',o:['より','みづから','おのづから','よりて'],e:'自=よリ(〜から・起点)。'},
+{q:'「君子」の意味は?',o:['学徳のある立派な人','君主の子ども','若い男性','天子の側近'],e:'重要語。対義語は「小人」。'}]},
+{id:'shimen',k:'文章',t:'四面楚歌',src:'史記・項羽本紀',
+text:"項王ノ軍壁ス{二}垓下ニ{一}。兵少ナク食尽ク。漢軍及ビ諸侯ノ兵、囲ムコト{レ}之ヲ数重ナリ。夜聞キ{二}漢軍ノ四面皆楚歌スルヲ{一}、項王乃チ大イニ驚キテ曰ハク、漢皆已ニ得タル{レ}楚ヲ乎。是レ何ゾ楚人之多キ也ト。",
+yomi:"項王の軍垓下に壁す。兵少なく食尽く。漢軍及び諸侯の兵、之を囲むこと数重なり。夜漢軍の四面皆楚歌するを聞き、項王乃ち大いに驚きて曰はく、「漢皆已に楚を得たるか。是れ何ぞ楚人の多きや。」と。",
+yaku:"項王の軍は垓下に立てこもった。兵は少なく食糧も尽きた。漢の軍と諸侯の兵が、これを幾重にも取り囲んだ。夜、漢軍が四方でみな楚の歌を歌うのを聞いて、項王はそこでたいへん驚いて言った。「漢はもう楚を手に入れてしまったのか。なんと楚の人の多いことか。」",
+qs:[
+{q:'「囲ムコト之ヲ数重ナリ」の意味は?',o:['何重にも取り囲んだ','何度も攻め込んだ','人数を重ねて数えた','たびたび包囲を解いた'],e:'数重=幾重にも。'},
+{q:'ここでの「乃チ」の意味は?',o:['そこで','かえって','すぐに','つまり'],e:'乃=すなはチ。①そこで ②かえって ③なんと。ここは①。'},
+{q:'「已ニ」の読みは?',o:['すでニ','のみ','やム','もっテ'],e:'已=すでニ(もう)。文末では「のみ」。'},
+{q:'「是レ何ゾ楚人之多キ也」の句形は?',o:['詠嘆形','使役形','受身形','仮定形'],e:'「何ぞ〜や」の形だが、驚きを表す詠嘆。「なんと楚の人の多いことか」。'},
+{q:'「四面楚歌」の今の意味は?',o:['周りが敵ばかりで孤立すること','故郷を懐かしむこと','大勢で歌を歌うこと','戦いに大勝すること'],e:'周囲をすべて敵に囲まれ、助けがないこと。'}]},
+{id:'shungyo',k:'漢詩',t:'春暁',src:'孟浩然',
+text:"春眠不{レ}覚エ{レ}暁ヲ/処処聞ク{二}啼鳥ヲ{一}/夜来風雨ノ声/花落ツルコト知ンヌ多少ゾ",
+yomi:"春眠暁を覚えず　処処啼鳥を聞く　夜来風雨の声　花落つること知んぬ多少ぞ",
+yaku:"春の眠りは心地よく、夜が明けたのにも気づかない。あちこちで鳥の鳴く声が聞こえる。昨夜は風雨の音がしていた。花はどれほど散ってしまっただろうか。",
+qs:[
+{q:'この詩の詩形は?',o:['五言絶句','五言律詩','七言絶句','七言律詩'],e:'一句五字・四句なので五言絶句。'},
+{q:'押韻している字の組み合わせは?',o:['暁・鳥・少','眠・鳥・声','春・処・花','覚・来・落'],e:'偶数句末(と第一句末)で韻を踏む。'},
+{q:'「不レ覚エレ暁ヲ」の意味は?',o:['夜が明けたことに気づかない','夜明けが来ない','夜明けを覚えていない','早く目が覚めてしまう'],e:'覚=気づく。'},
+{q:'「夜来」の意味は?',o:['昨夜(から)','夜が来ると','毎晩','夜明け前'],e:'夜来=昨夜から・昨夜。'},
+{q:'「知ンヌ多少ゾ」の意味は?',o:['どれほど散ったことだろうか','少しは知っている','多くのことを知った','少ししか散らない'],e:'多少=ここでは疑問「どれほど」。'}]},
+{id:'seiyashi',k:'漢詩',t:'静夜思',src:'李白',
+text:"牀前看ル{二}月光ヲ{一}/疑フラクハ是レ地上ノ霜カト/挙ゲテ{レ}頭ヲ望ミ{二}山月ヲ{一}/低レテ{レ}頭ヲ思フ{二}故郷ヲ{一}",
+yomi:"牀前月光を看る　疑ふらくは是れ地上の霜かと　頭を挙げて山月を望み　頭を低れて故郷を思ふ",
+yaku:"寝台の前に差し込む月の光を見る。地面に降りた霜ではないかと思うほど白い。頭を上げて山の上の月を眺め、頭を垂れて故郷を思う。",
+qs:[
+{q:'この詩の詩形は?',o:['五言絶句','五言律詩','七言絶句','七言律詩'],e:'一句五字・四句。'},
+{q:'押韻している字は?',o:['光・霜・郷','前・上・頭','月・霜・月','看・望・思'],e:'第一句末・偶数句末。'},
+{q:'対句になっているのは?',o:['第三句と第四句','第一句と第二句','第一句と第四句','対句はない'],e:'「挙頭望山月」と「低頭思故郷」が対応している。'},
+{q:'「疑フラクハ是レ地上ノ霜カト」の意味は?',o:['地面に降りた霜ではないかと思った','地上の霜を疑わなかった','霜が降りるか心配した','地上に霜を見つけた'],e:'月光の白さを霜に見立てている。'}]},
+{id:'shunbo',k:'漢詩',t:'春望',src:'杜甫',
+text:"国破レテ山河在リ/城春ニシテ草木深シ/感ジテハ{レ}時ニ花ニモ濺ギ{レ}涙ヲ/恨ンデハ{レ}別レヲ鳥ニモ驚カス{レ}心ヲ/烽火連ナリ{二}三月ニ{一}/家書抵ル{二}万金ニ{一}/白頭掻ケバ更ニ短ク/渾ベテ欲ス{レ}不ラント{レ}勝ヘ{レ}簪ニ",
+yomi:"国破れて山河在り　城春にして草木深し　時に感じては花にも涙を濺ぎ　別れを恨んでは鳥にも心を驚かす　烽火三月に連なり　家書万金に抵る　白頭掻けば更に短く　渾べて簪に勝へざらんと欲す",
+yaku:"都は破壊されたが、山や河は昔のまま残っている。町には春が来て、草木が深く生い茂っている。時世を悲しんで花を見ても涙を流し、家族との別れを恨んで鳥の声にも心を痛める。戦いののろしは三か月も続き、家族からの手紙は大金にも値するほど貴重だ。白髪頭をかけば髪はいっそう薄くなり、まったく冠をとめるかんざしも挿せなくなりそうだ。",
+qs:[
+{q:'この詩の詩形は?',o:['五言律詩','五言絶句','七言律詩','七言絶句'],e:'一句五字・八句。'},
+{q:'押韻している字は?',o:['深・心・金・簪','在・深・涙・心','破・春・時・別','河・木・花・鳥'],e:'五言詩は偶数句末で韻を踏む。'},
+{q:'律詩で原則として対句にするのは?',o:['第三・四句と第五・六句','第一・二句だけ','第七・八句','すべての句'],e:'頷聯(三・四句)と頸聯(五・六句)は対句にする決まり。'},
+{q:'「家書抵ル万金ニ」の意味は?',o:['家族からの手紙は大金にも値する','家の書物は大金で売れる','家を売って大金を得た','手紙を送るには大金がかかる'],e:'抵=あたる(相当する)。'},
+{q:'「渾ベテ欲ス不ラント勝ヘ簪ニ」の意味は?',o:['まったくかんざしも挿せなくなりそうだ','すべてのかんざしを欲しがる','かんざしに勝とうとする','かんざしを挿したくない'],e:'欲=ここでは「〜しそうだ」。不勝=たえられない。'}]},
+{id:'sogenji',k:'漢詩',t:'送元二使安西',src:'王維',
+text:"渭城ノ朝雨浥ス{二}軽塵ヲ{一}/客舎青青柳色新タナリ/勧ム{レ}君ニ更ニ尽クセ一杯ノ酒/西ノカタ出ヅレバ{二}陽関ヲ{一}無カラン{二}故人{一}",
+yomi:"渭城の朝雨軽塵を浥す　客舎青青柳色新たなり　君に勧む更に尽くせ一杯の酒　西のかた陽関を出づれば故人無からん",
+yaku:"渭城の朝の雨が、軽い土ぼこりをしっとりと湿らせている。旅館の前の柳は青々として、その色がいっそう鮮やかだ。君にすすめる、さあもう一杯この酒を飲み干したまえ。西のかた陽関を出てしまえば、もう酒を酌み交わす旧友もいないだろうから。",
+qs:[
+{q:'この詩の詩形は?',o:['七言絶句','七言律詩','五言絶句','五言律詩'],e:'一句七字・四句。'},
+{q:'押韻している字は?',o:['塵・新・人','雨・色・酒','城・舎・関','朝・青・杯'],e:'七言詩は第一句末と偶数句末で韻を踏む。'},
+{q:'「故人」の意味は?',o:['古くからの友人','亡くなった人','故郷の人','年老いた人'],e:'重要語。故人=旧友・昔なじみ。'},
+{q:'「勧ム君ニ更ニ尽クセ一杯ノ酒」の意味は?',o:['さあもう一杯飲み干したまえ','もう酒はやめたまえ','一杯だけなら飲んでよい','君に酒をつがせよう'],e:'更=さらに。尽=飲み干す。'}]},
+{id:'konan',k:'漢詩',t:'江南春',src:'杜牧',
+text:"千里鶯啼イテ緑映ズ{レ}紅ニ/水村山郭酒旗ノ風/南朝四百八十寺/多少ノ楼台煙雨ノ中",
+yomi:"千里鶯啼いて緑紅に映ず　水村山郭酒旗の風　南朝四百八十寺　多少の楼台煙雨の中",
+yaku:"見渡す限り鶯が鳴き、木々の緑が花の紅に照り映えている。水辺の村や山沿いの町には、酒屋の旗が風になびく。南朝の時代に建てられた多くの寺々、その数多くの楼閣が、煙るような春雨の中にかすんでいる。",
+qs:[
+{q:'この詩の詩形は?',o:['七言絶句','七言律詩','五言絶句','五言律詩'],e:'一句七字・四句。'},
+{q:'押韻している字は?',o:['紅・風・中','啼・郭・寺','里・村・台','鶯・旗・朝'],e:'第一句末・偶数句末。'},
+{q:'ここでの「多少」の意味は?',o:['多くの','少しの','どれほど','いくらか'],e:'「春暁」の「多少」は疑問(どれほど)だが、ここは「多くの」。'},
+{q:'「酒旗」とは?',o:['酒屋の目印の旗','祭りの旗','軍隊の旗','酒を飲む宴会'],e:'酒屋の店先に立てた看板の旗。'}]}
+];
+
+// ===== 基本 =====
+const D=[];
+P.forEach(a=>D.push({id:'p'+D.length,t:'p',c:a[0],f:a[1],r:a[2],m:a[3],h:!!a[4]}));
+W.forEach((a,i)=>D.push({id:'w'+i,t:'w',c:a[0],f:a[1],r:a[2],m:a[3],h:false}));
+const byId={};D.forEach(d=>byId[d.id]=d);
+const CATS_P=[...new Set(P.map(a=>a[0]))],CATS_W=[...new Set(W.map(a=>a[0]))];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KN=['壱','弐','参','肆'];
+const KANNUM=n=>{const d='〇一二三四五六七八九';if(n<10)return d[n];if(n<20)return '十'+(n%10?d[n%10]:'');if(n<100)return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');return String(n)};
+
+// ===== 保存(端末 + Firebase) =====
+// ログインは化学ラボと共通(同じID・パスワード)。記録は users/{uid}/labs/kanbun、番付は kanbun_rank/{uid}
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const KEY='kanbun-dojo-1',WAS=ls.get('kanbun-uid')||'',LKEY=KEY+(WAS?'@'+WAS:'');
+const blank=()=>({s:{},w:{},hl:{},h:[],mk:{}});
+function norm(o){o=o&&typeof o==='object'?o:{};const b=blank();for(const x in b)if(!o[x]||typeof o[x]!=='object')o[x]=b[x];if(!Array.isArray(o.h))o.h=[];return o}
+function loadLocal(k){let o=null;try{o=JSON.parse(ls.get(k)||'null')}catch(e){}return norm(o)}
+// 2つの記録を合わせる。問題ごとに挑戦回数が多いほうを残す
+function merge(a,b){a=norm(a);b=norm(b);const r={s:{...a.s},w:{...a.w},hl:{...a.hl},mk:{...a.mk},h:[]};const nm=a.name||b.name;if(nm)r.name=nm;
+  for(const k in b.s){const x=a.s[k],y=b.s[k];if(!x||(y[0]+y[1])>(x[0]+x[1])){r.s[k]=y;if(b.w[k])r.w[k]=1;else delete r.w[k]}}
+  for(const k in b.w)if(!a.s[k]&&!b.s[k])r.w[k]=1;
+  for(const k in b.hl)if(!(k in a.hl))r.hl[k]=b.hl[k];
+  for(const k in b.mk)if(!r.mk[k]||b.mk[k].best>r.mk[k].best)r.mk[k]=b.mk[k];
+  const seen=new Set();r.h=[...a.h,...b.h].filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id)).sort((p,q)=>q.t-p.t).slice(0,40);return r}
+let store=loadLocal(LKEY);
+const isHl=d=>d.id in store.hl?store.hl[d.id]:d.h;
+const isNg=d=>!!store.w[d.id]||(store.s[d.id]||[])[2]===0;
+const isDone=d=>(store.s[d.id]||[])[2]===1;
+const CL={uid:'',f:null,db:null,auth:null,ready:false,suggest:'',err:''};
+let authState=window.FIREBASE_CONFIG?'checking':'guest',syncText='',cloudT=null,rankT=null;
+function setSync(t){syncText=t;const e=document.getElementById('sync');if(e)e.textContent=t}
+function save(){ls.set(LKEY,JSON.stringify(store));queueCloud()}
+function queueCloud(){if(!CL.ready)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{
+  CL.f.setDoc(CL.f.doc(CL.db,'users',CL.uid,'labs','kanbun'),{json:JSON.stringify(store)}).then(()=>setSync('☁ 同期済み')).catch(e=>setSync(e&&e.code==='permission-denied'?'⚠ 保存が許可されていません(Firestoreのルールを更新してください)':'⚠ 通信できません(端末には保存)'))},1500);pushRank()}
+function myStats(){let ok=0;for(const k in store.s)if(byId[k])ok+=+store.s[k][0]||0;let mock=0;for(const k in store.mk)mock+=+store.mk[k].best||0;return{done:D.filter(isDone).length,ok,mock}}
+function pushRank(){if(!CL.ready||!store.name)return;clearTimeout(rankT);rankT=setTimeout(()=>{const s=myStats();
+  CL.f.setDoc(CL.f.doc(CL.db,'kanbun_rank',CL.uid),{name:store.name,done:s.done,ok:s.ok,mock:s.mock,t:Date.now()}).catch(()=>{})},2000)}
+const persist=()=>save(),persistMock=()=>save();
+function rec(id,ok){const s=store.s[id]||[0,0,-1];ok?s[0]++:s[1]++;s[2]=ok?1:0;store.s[id]=s;if(ok)delete store.w[id];else store.w[id]=1;save()}
+function toggleWeak(id){store.w[id]?delete store.w[id]:store.w[id]=1;save()}
+function toggleHl(id){store.hl[id]=!isHl(byId[id]);if(store.hl[id]===byId[id].h)delete store.hl[id];save()}
+function addHistory(h){store.h.unshift(h);store.h=store.h.slice(0,40);save()}
+const limit=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),ms))]);
+// ゲストで解いた記録を、ログインした人の記録に引き継いでから読み直す
+function switchTo(uid){if(uid&&!WAS){const g=loadLocal(KEY);ls.set(KEY+'@'+uid,JSON.stringify(merge(loadLocal(KEY+'@'+uid),g)));ls.del(KEY)}uid?ls.set('kanbun-uid',uid):ls.del('kanbun-uid');location.reload()}
+function homeRefresh(){if(NAV.length&&NAV[NAV.length-1].name==='home')refresh()}
+(async()=>{if(!window.FIREBASE_CONFIG)return;try{
+  const V='10.14.1',CDN=`https://www.gstatic.com/firebasejs/${V}/firebase-`;
+  const f=CL.f=await limit(window.FIREBASE_LOADER?window.FIREBASE_LOADER():Promise.all(['app','auth','firestore'].map(n=>import(CDN+n+'.js'))).then(([x,y,z])=>({...x,...y,...z})),9000);const app=f.initializeApp(window.FIREBASE_CONFIG);CL.auth=f.getAuth(app);CL.db=f.getFirestore(app);
+  const u=await limit(new Promise((ok,ng)=>{const off=f.onAuthStateChanged(CL.auth,v=>{off();ok(v)},ng)}),9000);
+  const uid=u?u.uid:'';if(uid!==WAS){switchTo(uid);return}
+  CL.uid=uid;f.onAuthStateChanged(CL.auth,v=>{if((v?v.uid:'')!==CL.uid)switchTo(v?v.uid:'')});
+  if(!u){authState='out';setSync('ゲスト(端末にのみ保存)');homeRefresh();return}
+  CL.id=(u.email||'').split('@')[0];authState='in';setSync('☁ 読み込み中…');homeRefresh();
+  const snap=await limit(f.getDoc(f.doc(CL.db,'users',uid,'labs','kanbun')),10000);
+  if(snap.exists()){try{store=merge(JSON.parse(snap.data().json),store)}catch(e){}}
+  if(!store.name){try{const r=await limit(f.getDoc(f.doc(CL.db,'rank',uid)),6000);if(r.exists()&&r.data().name)CL.suggest=String(r.data().name).slice(0,12)}catch(e){}}
+  CL.ready=true;ls.set(LKEY,JSON.stringify(store));queueCloud();setSync('☁ 同期済み');
+  if(NAV.length&&!NAV[NAV.length-1].args.sess)refresh();
+}catch(e){if(authState==='checking')authState='err';setSync('⚠ 通信できません(端末に保存中)');homeRefresh()}})();
+const mail=id=>id+'@kagaku-lab.invalid';
+const cleanId=v=>String(v).normalize('NFKC').trim().toLowerCase(),okId=id=>/^[a-z0-9_-]{4,20}$/.test(id);
+const why=x=>({'auth/email-already-in-use':'このIDはもう使われています。','auth/invalid-credential':'IDかパスワードが違います。','auth/invalid-login-credentials':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/weak-password':'パスワードは6文字以上にしてください。','auth/too-many-requests':'失敗が続いたため一時的に止まっています。しばらく待ってください。','auth/network-request-failed':'通信できませんでした。'})[x&&x.code]||'うまくいきませんでした。少し待ってからもう一度試してください。';
+
+// ===== 画面遷移 =====
+const stage=document.getElementById('stage');const NAV=[];const SCR={};
+function push(name,args){NAV.push({name,args:args||{}});show(1)}
+function back(){if(NAV.length>1){NAV.pop();show(-1)}}
+function toHome(){NAV.length=1;show(-1)}
+function show(dir){
+  const top=NAV[NAV.length-1];
+  const old=stage.querySelector('.screen:not(.out)');
+  const el=document.createElement('section');el.className='screen';
+  if(old&&dir){const y=window.scrollY;old.classList.add('out',dir>0?'toL':'toR');old.style.top=(-y)+'px';setTimeout(()=>old.remove(),340);el.classList.add(dir>0?'fromR':'fromL')}else if(old)old.remove();
+  stage.appendChild(el);window.scrollTo(0,0);
+  SCR[top.name](el,top.args);
+}
+function refresh(){const el=stage.querySelector('.screen:not(.out)');const top=NAV[NAV.length-1];if(el){el.innerHTML='';SCR[top.name](el,top.args)}}
+function header(title,right){return `<div class="hd"><button class="back" data-back>◂ 戻る</button><h2 class="brush">${title}</h2>${right?`<span class="r">${right}</span>`:''}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-back]'))back()});
+function stampFx(ok){const s=document.createElement('div');s.className='stamp '+(ok?'o':'x');s.textContent=ok?'正':'誤';document.body.appendChild(s);setTimeout(()=>s.remove(),800)}
+function penBtn(d){return `<button class="pen ${isHl(d)?'on':''}" data-pen="${d.id}">🖍 ${isHl(d)?'マーク中':'マーク'}</button>`}
+function bindPens(el,after){el.querySelectorAll('[data-pen]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleHl(b.dataset.pen);after?after():(b.classList.toggle('on',isHl(byId[b.dataset.pen])),b.textContent='🖍 '+(isHl(byId[b.dataset.pen])?'マーク中':'マーク'))})}
+function stHtml(d){const s=store.s[d.id];if(!s)return '<div class="st">未挑戦</div>';return `<div class="st"><span class="o">○${s[0]}</span><span class="x">✕${s[1]}</span>${s[2]===1?'<span class="tag o">前回○</span>':s[2]===0?'<span class="tag x">前回✕</span>':''}</div>`}
+
+// ===== 範囲 =====
+function itemsOf(sc){
+  if(sc.k==='all')return D.slice();
+  if(sc.k==='hl')return D.filter(isHl);
+  if(sc.k==='ng')return D.filter(isNg);
+  if(sc.k==='cat')return D.filter(d=>d.c===sc.c);
+  if(sc.k==='ids')return sc.ids.map(i=>byId[i]);
+  return [];
+}
+function scLabel(sc){return sc.k==='all'?'総合':sc.k==='hl'?'マーク全部':sc.k==='ng'?'間違えた問題':sc.k==='cat'?sc.c:sc.label||'再挑戦'}
+function danOf(done){const r=done/D.length;const R=[[0,'入門'],[.08,'初段'],[.2,'二段'],[.35,'三段'],[.5,'四段'],[.65,'五段'],[.8,'師範代'],[.95,'師範']];let n='入門';for(const [t,l] of R)if(r>=t)n=l;return n}
+function rankOf(){const done=D.filter(isDone).length,r=done/D.length;
+  const R=[[0,'入門'],[.08,'初段'],[.2,'二段'],[.35,'三段'],[.5,'四段'],[.65,'五段'],[.8,'師範代'],[.95,'師範']];
+  let n='入門';for(const [t,l] of R)if(r>=t)n=l;return{name:n,done,r}}
+
+// ===== 入門(ログイン) =====
+function authPanel(){
+  if(authState==='checking')return `<div class="panel login"><span class="dot"></span>ログイン状態を確認中…</div>`;
+  if(authState==='guest'||authState==='err')return `<div class="panel login"><b>ゲストで稽古中</b><div class="ds">${authState==='err'?'通信できないため、記録はこの端末にだけ保存しています。':'記録はこの端末にだけ保存されます。'}</div></div>`;
+  if(authState==='out')return `<div class="panel login"><b class="brush" style="font-size:20px;color:var(--gold)">入門(ログイン)</b><div class="ds">化学ラボと同じID・パスワードで入れます。ログインすると記録がどの端末でも続きから使え、番付に参加できます。</div>
+   <input class="search" id="lid" autocomplete="username" placeholder="ID(半角英数字 4〜20字)" style="margin:6px 0 0"><input class="search" id="lpw" type="password" autocomplete="current-password" placeholder="パスワード(6字以上)" style="margin:6px 0 0">
+   <div class="row" style="margin-top:8px;width:100%"><button class="chip on" id="lin">ログイン</button><button class="chip" id="lup">新しく登録</button></div><div class="ds" id="lmsg" style="color:#ef8a78">${esc(CL.err)}</div></div>`;
+  if(!store.name)return `<div class="panel login"><b class="brush" style="font-size:20px;color:var(--gold)">入門の儀</b><div class="ds">道場名(番付に出る名前)を決めて入門せよ。</div><div class="row" style="margin-top:8px;width:100%"><input class="search" id="nm" maxlength="12" placeholder="道場名(12字まで)" value="${esc(CL.suggest)}" style="margin:0;flex:2"><button class="chip on" id="nmok" style="flex:1">入門する</button></div></div>`;
+  return `<div class="panel login"><span class="dot on"></span><b>${esc(store.name)}</b><span style="color:var(--sub);font-size:12px">ID: ${esc(CL.id||'')}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="chip" id="nmed" style="padding:4px 10px">名前変更</button><button class="chip" id="lout" style="padding:4px 10px">ログアウト</button></span></div>`;
+}
+function bindAuth(el){
+  const q=s=>el.querySelector(s),msg=t=>{CL.err=t;const m=q('#lmsg');if(m)m.textContent=t};
+  const go=up=>{const id=cleanId(q('#lid').value),pw=q('#lpw').value;
+    if(!okId(id))return msg('IDは半角の英小文字・数字・_ - で4〜20字にしてください。');if(pw.length<6)return msg('パスワードは6字以上にしてください。');
+    msg(up?'登録しています…':'ログインしています…');
+    (up?CL.f.createUserWithEmailAndPassword(CL.auth,mail(id),pw):CL.f.signInWithEmailAndPassword(CL.auth,mail(id),pw)).catch(e=>msg(why(e)))};
+  if(q('#lin'))q('#lin').onclick=()=>go(false);if(q('#lup'))q('#lup').onclick=()=>go(true);
+  if(q('#lpw'))q('#lpw').onkeydown=e=>{if(e.key==='Enter')go(false)};
+  const ok=q('#nmok');if(ok)ok.onclick=()=>{const v=q('#nm').value.trim().slice(0,12);if(!v)return;store.name=v;save();refresh()};
+  const ed=q('#nmed');if(ed)ed.onclick=()=>{CL.suggest=store.name;delete store.name;refresh()};
+  const lo=q('#lout');if(lo)lo.onclick=()=>{if(lo.dataset.sure){CL.f.signOut(CL.auth)}else{lo.dataset.sure=1;lo.textContent='もう一度押すとログアウト(化学ラボも)'}};
+}
+
+// ===== 番付 =====
+SCR.rank=(el,a)=>{
+  a.tab=a.tab||'done';
+  const T={done:['習得数','札'],ok:['正解数','回'],mock:['模擬試験','点']};
+  el.innerHTML=header('番付')+`<div class="opts">${Object.entries(T).map(([k,[l]])=>`<button class="chip ${a.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div><div id="rk"><div class="empty">番付を読み込み中…</div></div>`;
+  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{a.tab=b.dataset.tab;refresh()});
+  const box=el.querySelector('#rk');
+  if(authState!=='in'||!CL.ready){box.innerHTML=`<div class="empty">${authState==='in'?'記録を読み込み中です。少し待ってから開き直してください。':'番付を見るには、道場の画面でログインしてください。'}</div>`;return}
+  const f=CL.f;
+  limit(f.getDocs(f.query(f.collection(CL.db,'kanbun_rank'),f.orderBy(a.tab,'desc'),f.limit(50))),10000).then(snap=>{
+    let rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(v=>typeof v.name==='string');
+    if(store.name){rows=rows.filter(r=>r.id!==CL.uid);rows.push({id:CL.uid,name:store.name,...myStats()})}
+    rows.sort((x,y)=>(+y[a.tab]||0)-(+x[a.tab]||0));
+    const me=rows.findIndex(r=>r.id===CL.uid);let h='';
+    if(!store.name)h+='<div class="panel" style="margin:10px 0;font-size:13px">道場の画面の「入門の儀」で道場名を決めると、番付に載ります。</div>';
+    if(me>=0)h+=`<div class="panel myrank"><span>あなたの番付</span><b class="brush">${me<50?KANNUM(me+1)+'位':'圏外'}</b><span>${+rows[me][a.tab]||0}${T[a.tab][1]}</span></div>`;
+    h+=rows.length?rows.slice(0,50).map((r,i)=>{const v=+r[a.tab]||0;return `<div class="rrow ${r.id===CL.uid?'me':''}"><span class="pos ${i<3?'top'+(i+1):''}">${i+1}</span><span class="nm">${esc(r.name)}<small>${danOf(+r.done||0)}</small></span><b>${v}<small>${T[a.tab][1]}</small></b></div>`}).join(''):'<div class="empty">まだ誰も載っていない。最初の門下生になれ。</div>';
+    box.innerHTML=h;
+  }).catch(e=>{box.innerHTML=`<div class="empty">${e&&e.code==='permission-denied'?'番付の読み取りが許可されていません(Firestoreのルールを更新してください)。':'番付を読み込めませんでした。'}</div>`});
+};
+
+// ===== ホーム =====
+SCR.home=(el)=>{
+  const rk=rankOf(),ng=D.filter(isNg).length,hl=D.filter(isHl).length;
+  el.innerHTML=`<div class="title"><h1 class="brush">漢文道場</h1><span class="seal">修行</span></div>
+  <p class="subt">句形 ・ 重要語 ・ 長文 ・ 漢詩</p>
+  <div class="panel rank"><div class="dan brush">${rk.name}</div><div class="info">習得 <b>${rk.done}</b> / ${D.length}　苦手 <b>${ng}</b>　マーク <b>${hl}</b><div class="bar" style="margin-top:8px"><i style="width:${(rk.r*100).toFixed(1)}%"></i></div><div style="margin-top:5px">前回正解した札が「習得」になります</div></div></div>
+  ${authPanel()}
+  <div class="menu">
+    <button class="tile" data-go="card"><span class="bg">札</span><div class="nm brush">稽古</div><div class="ds">札をめくって覚える<br>フラッシュカード</div></button>
+    <button class="tile" data-go="quiz"><span class="bg">試</span><div class="nm brush">試合</div><div class="ds">四択で腕試し<br>連撃で段位を上げろ</div></button>
+    <button class="tile" data-go="list"><span class="bg">巻</span><div class="nm brush">巻物</div><div class="ds">句形・重要語の一覧<br>マークの付け外し</div></button>
+    <button class="tile" data-go="record"><span class="bg">績</span><div class="nm brush">戦績</div><div class="ds">項目ごとの正答率<br>試合の記録</div></button>
+    <button class="tile wide" data-go="mock"><span class="bg">試験</span><div class="nm brush">模擬試験</div><div class="ds">長文(論語・韓非子・史記ほか)と漢詩(唐詩)を縦書きで読み、設問に挑む</div></button>
+    <button class="tile wide gold" data-go="rank"><span class="bg">番付</span><div class="nm brush">番付</div><div class="ds">門下生の習得数・正解数・模擬試験の点数を競うランキング</div></button>
+  </div>
+  <div class="sync" id="sync">${esc(syncText)}</div>
+  <p class="note"><a href="../" style="color:var(--gold)">⚗ 化学ラボへ</a><br>※写真の『句形・重要語一覧』(p.154–162)から書き起こしています。読み・意味の誤りに気づいたら教えてください。模擬試験の本文・訳はアプリ用に作成したものです。</p>`;
+  bindAuth(el);
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='mock'?push('mockList'):g==='record'?push('record'):g==='rank'?push('rank'):push('scope',{mode:g})});
+};
+
+// ===== 範囲選択 =====
+const QS={qt:'mix',qn:10};
+SCR.scope=(el,a)=>{
+  const mode=a.mode,T={card:'稽古',quiz:'試合',list:'巻物'}[mode];
+  const acc=c=>{const it=D.filter(d=>d.c===c);let o=0,n=0;it.forEach(d=>{const s=store.s[d.id];if(s){o+=s[0];n+=s[0]+s[1]}});return{len:it.length,done:it.filter(isDone).length,p:n?Math.round(o/n*100):null}};
+  const catBtns=cs=>cs.map(c=>{const x=acc(c);return `<button class="cat" data-cat="${esc(c)}"><div class="t">${esc(c)}</div><div class="m"><span>${x.len}件</span><span>${x.p===null?'未挑戦':'正答'+x.p+'%'}</span></div><div class="bar"><i style="width:${x.done/x.len*100}%"></i></div></button>`}).join('');
+  const nAll=D.length,nHl=D.filter(isHl).length,nNg=D.filter(isNg).length;
+  let h=header(T);
+  if(mode==='quiz')h+=`<div class="panel"><div style="font-size:12px;color:var(--sub)">出題形式</div><div class="opts" id="qt">${[['mix','おまかせ'],['m','形→意味'],['r','形→読み'],['f','意味→形']].map(([k,l])=>`<button class="chip ${QS.qt===k?'on':''}" data-qt="${k}">${l}</button>`).join('')}</div><div style="font-size:12px;color:var(--sub);margin-top:6px">問題数</div><div class="opts" id="qn">${[10,20,30,999].map(n=>`<button class="chip ${QS.qn===n?'on':''}" data-qn="${n}">${n===999?'全問':n+'問'}</button>`).join('')}</div></div>`;
+  h+=`<div class="sec">範囲を選べ</div><div class="sc3">`+
+   (mode!=='list'?`<button class="scbtn" data-sc="all"><span class="k brush">総合</span><span class="n">${nAll}件</span></button>`:'')+
+   `<button class="scbtn" data-sc="hl" ${nHl?'':'disabled'}><span class="k brush">マーク</span><span class="n">🖍 ${nHl}件</span></button>`+
+   (mode!=='list'?`<button class="scbtn" data-sc="ng" ${nNg?'':'disabled'}><span class="k brush" style="color:#ef8a78">間違い</span><span class="n">${nNg}件</span></button>`:'')+
+   `</div><div class="sec">句形</div><div class="cats">${catBtns(CATS_P)}</div><div class="sec">重要語</div><div class="cats">${catBtns(CATS_W)}</div>`;
+  el.innerHTML=h;
+  el.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{QS.qt=b.dataset.qt;el.querySelectorAll('[data-qt]').forEach(x=>x.classList.toggle('on',x===b))});
+  el.querySelectorAll('[data-qn]').forEach(b=>b.onclick=()=>{QS.qn=+b.dataset.qn;el.querySelectorAll('[data-qn]').forEach(x=>x.classList.toggle('on',x===b))});
+  const start=sc=>{const scr={card:'card',quiz:'quiz',list:'list'}[mode];push(scr,{sc})};
+  el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>start({k:b.dataset.sc}));
+  el.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>start({k:'cat',c:b.dataset.cat}));
+};
+
+// ===== 巻物(一覧) =====
+SCR.list=(el,a)=>{
+  const items=itemsOf(a.sc);a.q=a.q||'';
+  el.innerHTML=header(esc(scLabel(a.sc)),items.length+'件')+`<input class="search" type="search" placeholder="絞り込み(漢字・読み・意味)" value="${esc(a.q)}"><div class="row" style="margin-bottom:6px"><button class="chip" data-gocard>この範囲で稽古</button><button class="chip" data-goquiz>この範囲で試合</button></div><div id="li"></div>`;
+  const draw=()=>{const q=a.q.toLowerCase();let h='',last='';
+    items.filter(d=>!q||(d.f+d.r+d.m).toLowerCase().includes(q)).forEach(d=>{
+      if(a.sc.k==='hl'&&d.c!==last){last=d.c;h+=`<div class="sec">${esc(d.c)}</div>`}
+      h+=`<div class="item"><div class="itop"><span class="f ${isHl(d)?'hlm':''}">${esc(d.f)}</span><span style="display:flex;gap:4px;align-items:center">${penBtn(d)}<button class="flag ${store.w[d.id]?'on':''}" data-w="${d.id}" title="苦手">⚑</button></span></div><div class="rd">${esc(d.r)}</div><div class="mn">${esc(d.m)}</div>${stHtml(d)}</div>`});
+    const li=el.querySelector('#li');li.innerHTML=h||'<div class="empty">該当なし</div>';
+    bindPens(li,()=>draw());
+    li.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{toggleWeak(b.dataset.w);b.classList.toggle('on')});
+  };
+  el.querySelector('.search').oninput=e=>{a.q=e.target.value;draw()};
+  el.querySelector('[data-gocard]').onclick=()=>push('card',{sc:{k:'ids',ids:items.map(d=>d.id),label:scLabel(a.sc)}});
+  el.querySelector('[data-goquiz]').onclick=()=>push('quiz',{sc:{k:'ids',ids:items.map(d=>d.id),label:scLabel(a.sc)}});
+  draw();
+};
+
+// ===== 稽古(カード) =====
+SCR.card=(el,a)=>{
+  if(!a.sess){const it=itemsOf(a.sc);a.sess={deck:shuffle(it),i:0,flip:false,ok:0,miss:[],dir:a.dir||'fm'}}
+  const c=a.sess;
+  if(!c.deck.length){el.innerHTML=header('稽古')+'<div class="empty">この範囲の札がありません</div>';return}
+  if(c.i>=c.deck.length){
+    const n=c.deck.length,p=Math.round(c.ok/n*100);
+    el.innerHTML=header('稽古 終了')+`<div class="res"><div class="sc brush">${c.ok}<small> / ${n}</small></div><div class="seal verdict">${p===100?'免許皆伝':p>=80?'見事':p>=50?'精進せよ':'修行不足'}</div><div class="sub2">${esc(scLabel(a.sc))}・覚えた札 ${p}%</div></div>`+
+    (c.miss.length?`<button class="bigbtn red" data-redo>まだの札だけ再稽古(${c.miss.length})</button>`:'')+`<button class="bigbtn" data-again>もう一度</button><button class="bigbtn" data-home>道場へ戻る</button>`;
+    const r=el.querySelector('[data-redo]');if(r)r.onclick=()=>push('card',{sc:{k:'ids',ids:c.miss,label:'まだの札'},dir:c.dir});
+    el.querySelector('[data-again]').onclick=()=>{a.sess=null;refresh()};
+    el.querySelector('[data-home]').onclick=toHome;return;
+  }
+  const d=c.deck[c.i];
+  const front=c.dir==='fm'?`<div class="big ${isHl(d)?'hlm':''}">${esc(d.f)}</div>`:`<div class="mn2" style="font-size:20px;font-weight:700">${esc(d.m)}</div>`;
+  el.innerHTML=header('稽古',esc(scLabel(a.sc)))+
+  `<div class="opts"><button class="chip ${c.dir==='fm'?'on':''}" data-dir="fm">形 → 読み・意味</button><button class="chip ${c.dir==='mf'?'on':''}" data-dir="mf">意味 → 形</button></div>
+  <div class="prog"><span>${c.i+1} / ${c.deck.length}</span><div class="bar"><i style="width:${c.i/c.deck.length*100}%"></i></div></div>
+  <div class="flip ${c.flip?'on':''}" id="fl"><div class="in">
+   <div class="face wa"><span class="cat">${esc(d.c)}</span>${front}<span class="tap">― 札をめくる ―</span></div>
+   <div class="face wa back"><span class="cat">${esc(d.c)}</span><div class="big ${isHl(d)?'hlm':''}" style="font-size:30px">${esc(d.f)}</div><div class="rd2">${esc(d.r)}</div><div class="mn2">${esc(d.m)}</div><div style="margin-top:12px">${penBtn(d)}</div>${stHtml(d)}</div>
+  </div></div>
+  <div class="row" id="btns">${c.flip?'<button class="btnN" data-ng>まだ</button><button class="btnO" data-ok>覚えた</button>':'<button class="bigbtn" data-fl style="margin:0">めくる</button>'}</div>`;
+  el.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{c.dir=b.dataset.dir;c.flip=false;refresh()});
+  const flip=()=>{if(c.flip)return;c.flip=true;el.querySelector('#fl').classList.add('on');el.querySelector('#btns').innerHTML='<button class="btnN" data-ng>まだ</button><button class="btnO" data-ok>覚えた</button>';bindJ()};
+  el.querySelector('#fl').onclick=flip;const fb=el.querySelector('[data-fl]');if(fb)fb.onclick=flip;
+  bindPens(el,()=>refresh());
+  const next=ok=>{rec(d.id,ok);ok?c.ok++:c.miss.push(d.id);c.i++;c.flip=false;show(1)};
+  function bindJ(){el.querySelector('[data-ok]').onclick=()=>next(true);el.querySelector('[data-ng]').onclick=()=>next(false)}
+  if(c.flip)bindJ();
+};
+
+// ===== 試合(クイズ) =====
+function makeQ(d,type){
+  if(type==='mix')type=['m','m','r','f'][Math.floor(Math.random()*4)];
+  const key=type==='m'?'m':type==='r'?'r':'f',ans=d[key];
+  const lab=type==='m'?'意味はどれか':type==='r'?'読み(訓読)はどれか':'当てはまる形はどれか';
+  const same=D.filter(x=>x.id!==d.id&&x.t===d.t&&x[key]!==ans);
+  const cand=shuffle(same.filter(x=>x.c===d.c)).concat(shuffle(same.filter(x=>x.c!==d.c)));
+  const opts=[ans];for(const x of cand){if(opts.length>=4)break;if(!opts.includes(x[key]))opts.push(x[key])}
+  return{d,type,prompt:type==='f'?d.m:d.f,ans,lab,opts:shuffle(opts),picked:null};
+}
+SCR.quiz=(el,a)=>{
+  if(!a.sess){let it=itemsOf(a.sc);if(it.length<1){el.innerHTML=header('試合')+'<div class="empty">この範囲の問題がありません</div>';return}
+    it=shuffle(it).slice(0,QS.qn);a.sess={qs:it.map(d=>makeQ(d,QS.qt)),i:0,score:0,combo:0,max:0,saved:false}}
+  const z=a.sess;
+  if(z.i>=z.qs.length){
+    const n=z.qs.length,p=Math.round(z.score/n*100),wrong=z.qs.filter(q=>q.picked!==q.ans);
+    if(!z.saved){z.saved=true;addHistory({id:'h'+Date.now(),t:Date.now(),score:z.score,n,mode:'quiz',label:scLabel(a.sc)})}
+    el.innerHTML=header('試合 終了')+`<div class="res"><div class="sc brush">${z.score}<small> / ${n}</small></div><div class="seal verdict">${p===100?'免許皆伝':p>=80?'見事':p>=50?'精進せよ':'修行不足'}</div><div class="sub2">${esc(scLabel(a.sc))}・正答率 ${p}%・最大${z.max}連撃</div></div>`+
+    (wrong.length?`<button class="bigbtn red" data-retry>間違いだけ再戦(${wrong.length})</button>`:'')+`<button class="bigbtn" data-again>もう一度</button><button class="bigbtn" data-home>道場へ戻る</button>`+
+    (wrong.length?`<div class="sec">間違えた問題</div>`+wrong.map(q=>`<div class="item"><div class="itop"><span class="f ${isHl(q.d)?'hlm':''}">${esc(q.d.f)}</span>${penBtn(q.d)}</div><div class="rd">${esc(q.d.r)}</div><div class="mn">${esc(q.d.m)}</div></div>`).join(''):'');
+    const rt=el.querySelector('[data-retry]');if(rt)rt.onclick=()=>push('quiz',{sc:{k:'ids',ids:wrong.map(q=>q.d.id),label:'再戦'}});
+    el.querySelector('[data-again]').onclick=()=>{a.sess=null;refresh()};
+    el.querySelector('[data-home]').onclick=toHome;bindPens(el,()=>refresh());return;
+  }
+  const q=z.qs[z.i],done=q.picked!==null;
+  el.innerHTML=header('試合',esc(scLabel(a.sc)))+
+  `<div class="prog"><span>第${KANNUM(z.i+1)}問 / ${z.qs.length}</span><div class="bar"><i style="width:${z.i/z.qs.length*100}%"></i></div><span>勝 ${z.score}</span></div>
+  <div class="qcard wa">${z.combo>=2?`<span class="combo">${KANNUM(z.combo)}連撃</span>`:''}<div class="lab">${q.lab}</div><div class="${q.type==='f'?'mid':'big'}">${esc(q.prompt)}</div></div>`+
+  q.opts.map((o,i)=>`<button class="opt ${done?(o===q.ans?'good':(o===q.picked?'bad':'')):''}" data-o="${i}" ${done?'disabled':''}><span class="no">${KN[i]}</span><span>${esc(o)}</span></button>`).join('')+
+  (done?`<div class="expl"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="${isHl(q.d)?'hlm':''}" style="font-size:18px">${esc(q.d.f)}</b>${penBtn(q.d)}</div><div style="color:var(--gold)">${esc(q.d.r)}</div>${esc(q.d.m)}${stHtml(q.d)}</div><button class="bigbtn red" data-next>${z.i+1>=z.qs.length?'結果を見る':'次の問へ'}</button>`:'');
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    q.picked=q.opts[+b.dataset.o];const ok=q.picked===q.ans;
+    if(ok){z.score++;z.combo++;z.max=Math.max(z.max,z.combo)}else z.combo=0;
+    rec(q.d.id,ok);stampFx(ok);refresh();
+  });
+  bindPens(el,()=>refresh());
+  const nx=el.querySelector('[data-next]');if(nx)nx.onclick=()=>{z.i++;show(1)};
+};
+
+// ===== 模擬試験 =====
+function kb(src){
+  let out='',u=null;
+  const flush=()=>{if(u){out+=`<span class="u${/[、。]/.test(u.c)?' p':''}">${esc(u.c)}${u.ok?`<i class="ok">${esc(u.ok)}</i>`:''}${u.lk?`<i class="lk">${esc(u.lk)}</i>`:''}${u.kt?`<i class="kt">${esc(u.kt)}</i>`:''}</span>`;u=null}};
+  for(let i=0;i<src.length;i++){const ch=src[i];
+    if(ch==='{'){const j=src.indexOf('}',i);if(u)u.kt=src.slice(i+1,j);i=j;continue}
+    if(ch==='<'){const j=src.indexOf('>',i);if(u)u.lk=src.slice(i+1,j);i=j;continue}
+    if(ch==='/'){flush();out+='<br>';continue}
+    if(/[ァ-ヺー]/.test(ch)){if(u)u.ok=(u.ok||'')+ch;continue}
+    flush();u={c:ch};}
+  flush();return out;
+}
+SCR.mockList=(el)=>{
+  const tile=m=>{const b=store.mk[m.id];return `<button class="mtile" data-m="${m.id}"><span class="seal ic">${m.k==='漢詩'?'詩':'文'}</span><span><div class="t">${esc(m.t)}</div><div class="s">${esc(m.src)}・設問${m.qs.length}</div></span><span class="bs">${b?'最高 '+b.best+'/'+b.n+(b.best===b.n?'<br>皆伝':''):'未挑戦'}</span></button>`};
+  el.innerHTML=header('模擬試験')+`<div class="sec">長文</div>${M.filter(m=>m.k==='文章').map(tile).join('')}<div class="sec">漢詩</div>${M.filter(m=>m.k==='漢詩').map(tile).join('')}`;
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>push('mock',{id:b.dataset.m}));
+};
+const MV={kt:true};
+SCR.mock=(el,a)=>{
+  const m=M.find(x=>x.id===a.id);
+  if(!a.sess)a.sess={qs:m.qs.map(q=>{const o=shuffle(q.o);return{...q,o,ans:q.o[0],picked:null}}),i:0,score:0,yomi:false,yaku:false};
+  const z=a.sess,fin=z.i>=z.qs.length,poem=m.k==='漢詩';
+  let h=header(esc(m.t),esc(m.src))+
+  `<div class="opts"><button class="chip ${MV.kt?'on':''}" data-t="kt">返り点・送り仮名</button><button class="chip ${z.yomi?'on':''}" data-t="yomi">書き下し文</button><button class="chip ${z.yaku?'on':''}" data-t="yaku">現代語訳</button></div>
+  <div class="scroll wa"><div class="kb ${poem?'poem':''} ${MV.kt?'':'plain'}">${kb(m.text)}</div><div class="src">― ${esc(m.src)}『${esc(m.t)}』</div>${(!poem||m.text.split('/').length>4)?'<div class="hint">◂ 左へスクロールして続きを読む</div>':''}</div>`+
+  (z.yomi?`<div class="trans"><span class="lb">書き下し文</span>${esc(m.yomi)}</div>`:'')+(z.yaku?`<div class="trans"><span class="lb">現代語訳</span>${esc(m.yaku)}</div>`:'');
+  if(!fin){
+    const q=z.qs[z.i],done=q.picked!==null;
+    h+=`<div class="prog" style="margin-top:14px"><span>設問 ${z.i+1} / ${z.qs.length}</span><div class="bar"><i style="width:${z.i/z.qs.length*100}%"></i></div><span>正 ${z.score}</span></div>
+    <div class="mq"><span class="seal qn">${KANNUM(z.i+1)}</span>${esc(q.q)}</div>`+
+    q.o.map((o,i)=>`<button class="opt ${done?(o===q.ans?'good':(o===q.picked?'bad':'')):''}" data-o="${i}" ${done?'disabled':''}><span class="no">${KN[i]}</span><span>${esc(o)}</span></button>`).join('')+
+    (done?`<div class="expl">${esc(q.e)}</div><button class="bigbtn red" data-next>${z.i+1>=z.qs.length?'採点する':'次の設問へ'}</button>`:'');
+  }else{
+    const n=z.qs.length,p=Math.round(z.score/n*100);
+    h+=`<div class="res" style="margin-top:14px"><div class="sc brush">${z.score}<small> / ${n}</small></div><div class="seal verdict">${p===100?'免許皆伝':p>=80?'見事':p>=50?'精進せよ':'修行不足'}</div><div class="sub2">書き下し文と現代語訳で確認しよう</div></div>`+
+    z.qs.map((q,i)=>`<div class="item"><div style="font-weight:700">${q.picked===q.ans?'○':'✕'} ${KANNUM(i+1)}　${esc(q.q)}</div><div class="rd">正解:${esc(q.ans)}</div>${q.picked!==q.ans?`<div class="mn" style="color:#ef8a78">あなた:${esc(q.picked)}</div>`:''}<div class="mn" style="color:var(--sub)">${esc(q.e)}</div></div>`).join('')+
+    `<button class="bigbtn red" data-again>もう一度挑む</button><button class="bigbtn" data-list>試験一覧へ</button>`;
+  }
+  el.innerHTML=h;
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='kt')MV.kt=!MV.kt;else z[t]=!z[t];const y=window.scrollY;refresh();window.scrollTo(0,y)});
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const q=z.qs[z.i];q.picked=q.o[+b.dataset.o];const ok=q.picked===q.ans;if(ok)z.score++;stampFx(ok);const y=window.scrollY;refresh();window.scrollTo(0,y)});
+  const nx=el.querySelector('[data-next]');if(nx)nx.onclick=()=>{z.i++;
+    if(z.i>=z.qs.length){z.yomi=true;z.yaku=true;const b=store.mk[m.id];if(!b||z.score>b.best)store.mk[m.id]={best:z.score,n:z.qs.length};persistMock();addHistory({id:'h'+Date.now(),t:Date.now(),score:z.score,n:z.qs.length,mode:'mock',label:m.t});show(1)}
+    else{const y=window.scrollY;refresh();window.scrollTo(0,y)}};
+  const ag=el.querySelector('[data-again]');if(ag)ag.onclick=()=>{a.sess=null;show(1)};
+  const ls=el.querySelector('[data-list]');if(ls)ls.onclick=back;
+};
+
+// ===== 戦績 =====
+SCR.record=(el)=>{
+  const rk=rankOf();
+  const crow=c=>{const it=D.filter(d=>d.c===c);let o=0,n=0;it.forEach(d=>{const s=store.s[d.id];if(s){o+=s[0];n+=s[0]+s[1]}});const done=it.filter(isDone).length;return `<div class="crow"><span>${esc(c)}</span><div class="bar"><i style="width:${done/it.length*100}%"></i></div><span>${n?Math.round(o/n*100)+'%':'―'}</span></div>`};
+  const ML={quiz:'試合',mock:'模擬'};
+  el.innerHTML=header('戦績')+`<div class="panel rank"><div class="dan brush">${rk.name}</div><div class="info">習得 <b>${rk.done}</b> / ${D.length}<div class="bar" style="margin-top:8px"><i style="width:${(rk.r*100).toFixed(1)}%"></i></div></div></div>
+  <div class="sec">項目ごと(棒=習得 / 右=正答率)</div>${CATS_P.map(crow).join('')}<div style="height:8px"></div>${CATS_W.map(crow).join('')}
+  <div class="sec">対局の記録</div>`+(store.h.length?store.h.slice(0,30).map(h=>{const dt=new Date(h.t);return `<div class="hist"><span>${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}　${ML[h.mode]||'試合'}・${esc(h.label||'')}</span><b>${+h.score}/${+h.n}</b></div>`}).join(''):'<div class="empty">まだ記録がありません</div>');
+};
+
+NAV.push({name:'home',args:{}});show(0);
+
+</script>
+</body>
+</html>
