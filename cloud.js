@@ -60,8 +60,15 @@ C.board=async f=>{const q=C.fb,c=q.collection(db,'rank'),s=await limit(q.getDocs
 /* 先週の1位：今週もう来た人は pw・px、まだ来ていない人は wk・wx に先週の成績がある */
 C.champ=async()=>{const q=C.fb,c=q.collection(db,'rank'),w=C.prev(),g=k=>limit(q.getDocs(q.query(c,q.where(k,'==',w),q.limit(300))),10000);const[a,b]=await Promise.all([g('wk'),g('pw')]);
  const l=[...a.docs.map(d=>[d,n(d.data().wx)]),...b.docs.map(d=>[d,n(d.data().px)])].map(([d,v])=>({id:d.id,name:String(d.data().name||''),v})).filter(x=>x.v>0),top=Math.max(0,...l.map(x=>x.v));return l.filter(x=>x.v==top)};
+/* 引っ越しリンクの中身を記録に戻す。問題IDは5文字に縮めてあり、最後の5文字で写し間違いを見つける */
+C.h5=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36).padStart(7,'0').slice(-5)};
+C.unlink=t=>{const i=t.lastIndexOf('~'),p=t.slice(2,i).split('~');if(C.h5(t.slice(0,i))!=t.slice(i+1)||p.length!=8)throw Error('code');BOOT('riron');BOOT('yuki');
+ const cut=(s,w)=>s?s.match(RegExp('.{'+w+'}','g')):[],mp=k=>{const m=Object.fromEntries(LABS[k].ids.map(x=>[C.h5(x),x]));return h=>{if(!m[h])throw Error('code');return m[h]}},R=mp('riron'),Y=mp('yuki'),bx=(f,a,b)=>Object.fromEntries([...cut(a,5).map(h=>[f(h),0]),...cut(b,5).map(h=>[f(h),1])]);
+ const[rx,lab,eq]=p[1].split('.').map(Number),[yx,...th]=p[5].split('.');
+ return{for:p[0],riron:{box:bx(R,p[2],p[3]),xp:rx,lab,eq},muki:{b:Object.fromEntries(p[4].split('.').slice(1).map(x=>[x.slice(1),[+x[0],0]])),xp:+p[4].split('.')[0]},yuki:{box:bx(Y,p[6],p[7]),xp:+yx,th:Object.fromEntries(th.map(x=>[Y(x.slice(1)),+x[0]]))}}};
+C.pend=()=>{try{return sessionStorage.getItem('lab-move')||''}catch(e){return window.LABMOVE||''}};C.drop=()=>{window.LABMOVE='';try{sessionStorage.removeItem('lab-move')}catch(e){}};
 /* 引っ越しコード：Claude のページの記録を、こちらの記録に足し合わせる（問題ごとの正誤はこちらを優先）。1回だけ */
-C.move=async t=>{const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(!full())throw Error('wait');if(!LABS3.every(k=>o[k]&&typeof o[k]=='object'))throw Error('code');if(o.for&&o.for!=C.id())throw Error('who');if((C.json.riron||{}).mv)return{done:1};
+C.move=async t=>{const o=t.includes('m~')?C.unlink(t.slice(t.indexOf('m~')).trim()):JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(!full())throw Error('wait');if(!LABS3.every(k=>o[k]&&typeof o[k]=='object'))throw Error('code');if(o.for&&o.for!=C.id())throw Error('who');if((C.json.riron||{}).mv)return{done:1};
  const big=(a={},b={})=>{const r={...a};for(const k in b)r[k]=Math.max(n(r[k]),n(b[k]));return r},out={};let add=0;
  for(const k of LABS3){const a=o[k],b=C.json[k]||{},r={...a,...b,xp:n(a.xp)+n(b.xp),box:undefined};add+=n(a.xp);for(const f of['best','lab','eq','ion','org','route'])if(f in a||f in b)r[f]=Math.max(n(a[f]),n(b[f]));
   if(k=='muki')r.b={...a.b,...b.b};else r.box={...a.box,...b.box};if(k=='yuki')r.th=big(a.th,b.th);if(k=='riron')r.mv=1;out[k]=r}

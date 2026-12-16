@@ -2,11 +2,14 @@
 LABS.rank=app=>{
 const $=s=>app.querySelector(s),C=window.CLOUD,esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const B=[['xp','合計の経験値','pt'],['t_riron','60秒アタック 理論','問'],['t_muki','60秒アタック 無機','問'],['t_yuki','60秒アタック 有機','問'],['lab','未知の水溶液（理論）','点'],['eq','平衡シフト（理論）','点'],['ion','未知イオン（無機）','点'],['org','未知化合物（有機）','点'],['route','合成ルート（有機）','点'],['th','思考問題のクリア数（有機）','題']];
+/* 引っ越しの実行と、結果の言葉 */
+const moving=async(t,say)=>{for(let i=0;i<20;i++)try{const r=await C.move(t);C.drop();say(r.add?`${r.add}pt分の記録を移しました。読み直します…`:'この記録はもう移してあります。',1);if(r.add)setTimeout(()=>location.reload(),1500);return}catch(e){if(e.message=='wait'&&i<19){say('記録を読み込んでいます…');await new Promise(r=>setTimeout(r,500));continue}
+ return say(e.message=='who'?'ログイン中のIDが、この記録の持ち主と違います。何も変えていません。':e.message=='wait'?'記録を読み込めませんでした。通信を確認して、もう一度押してください。':e.code=='permission-denied'?'保存が許可されませんでした。Firestoreの「ルール」に firestore.rules を貼って「公開」してください。':/unavail|network/.test(e.code)?'通信できませんでした。もう一度押してください。':'記録を読み取れませんでした。リンクやコードが途中で切れていないか確認してください。')}};
 let cur='xp',req=0,edit=false,mode=0;
 const CR='<svg viewBox="0 0 40 30" aria-hidden="true"><path d="M4 8l8 7 8-13 8 13 8-7-3 17H7Z" fill="#ffd02e" stroke="#8a6500" stroke-width="2" stroke-linejoin="round"/></svg>';
 const why=x=>({'auth/email-already-in-use':'このIDはもう使われています。別のIDにしてください。','auth/invalid-credential':'IDかパスワードが違います。','auth/invalid-login-credentials':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/user-disabled':'このIDは止められています。','auth/weak-password':'もっと長く、推測されにくいパスワードにしてください。','auth/password-does-not-meet-requirements':'もっと長く、推測されにくいパスワードにしてください。','auth/too-many-requests':'失敗が続いたため一時的に止まっています。しばらく待ってから試してください。','auth/network-request-failed':'通信できませんでした。電波を確認してください。','auth/operation-not-allowed':'ID登録がまだ有効になっていません（Firebaseの「メール / パスワード」がオフです）。','auth/configuration-not-found':'ID登録がまだ有効になっていません（FirebaseのAuthenticationが未設定です）。'})[x&&x.code]||'うまくいきませんでした。少し待ってからもう一度試してください。';
 const top=h=>`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron">理論</a><a href="#muki">無機</a><a href="#yuki">有機</a><a href="#rank" aria-current="page">順位</a></nav><h1>ランキング</h1>${h}</div></header>`;
-const wrap=h=>`<div class="w rk">${h}</div>`;
+const wrap=h=>`<div class="w rk">${C.pend()?`<div class="mvb"><h2>${esc(C.pend().split('~')[1]||'')} の記録が届いています</h2><p id="mt" role="status">${C.user?'Claudeのページで解いた記録を、いまのIDに足します。':'上でログインすると、ここに「記録を入れる」ボタンが出ます。'}</p>${C.user?'<button class="go" id="mk">記録を入れる</button>':''}</div>`:''}${h}</div>`;
 function draw(){
  if(C.state=='wait')return app.innerHTML=top('<p role="status">つないでいます…</p>')+wrap('<p>問題は、このあいだも「理論」「無機」「有機」から解けます。</p>');
  if(C.state=='off')return app.innerHTML=top('<p>ログインとランキングは準備中です。</p>')+wrap('<p>いまは、解いた記録がこの端末のブラウザに保存されます。</p>');
@@ -28,7 +31,8 @@ function draw(){
  let arm=0;if($('#qt'))$('#qt').onclick=async e=>{if(!arm){arm=1;return e.target.textContent='もう一度押すと順位表から消えます（学習記録は残ります）'}try{await C.quit()}catch(x){e.target.textContent='抜けられませんでした。もう一度試してください'}};
  $('#lo').onclick=()=>C.logout();
  $('#cf').onsubmit=async e=>{e.preventDefault();const o=$('#o1').value,v=$('#n1').value;if(v.length<8)return $('#ce').textContent='新しいパスワードは8文字以上にしてください。';$('#ce').textContent='変えています…';try{await C.repass(o,v);e.target.reset();$('#ce').textContent='パスワードを変えました。'}catch(x){$('#ce').textContent=/credential|wrong/.test(x.code)?'今のパスワードが違います。':why(x)}};
- $('#mg').onclick=async()=>{try{$('#ms').textContent='移しています…';const r=await C.move($('#mv').value);$('#ms').textContent=r.add?`${r.add}pt分の記録を移しました。読み直します…`:'記録はもう移してあります。';if(r.add)setTimeout(()=>location.reload(),1200)}catch(e){$('#ms').textContent=e.message=='who'?'これは別の人の引っ越しコードです。何も変えていません。':e.message=='wait'?'記録を読み込んでいます。少し待ってからもう一度押してください。':/permission|unavail|network/.test(e.code)?'保存できませんでした。通信を確認して、もう一度押してください。':'コードを読み取れませんでした。全部コピーできているか確認してください。'}};
+ $('#mg').onclick=()=>moving($('#mv').value,x=>{$('#ms').textContent=x});
+ if($('#mk'))$('#mk').onclick=()=>{$('#mk').disabled=true;moving(C.pend(),(x,ok)=>{const b=$('#mk'),m=$('#mt');if(m)m.textContent=x;if(b){b.disabled=x.endsWith('…');if(ok)b.remove()}})};
  $('#bd').onchange=e=>{cur=e.target.value;part()};$('#dv').ontoggle=e=>{if(e.target.open)part()};list()}
 const rows=(r,u,win=[])=>{let p=0,last=null;const me=x=>x.id==C.user.uid;r.forEach((x,i)=>{if(x.v!==last){p=i+1;last=x.v}x.p=p});return r.filter((x,i)=>i<50||me(x)).map(x=>`<li class="p${x.p}${me(x)?' mine':''}"><i>${x.p}</i><b>${win.includes(x.id)?CR:''}${esc(x.name)}${me(x)?'（自分）':''}</b><span>${x.v}${u}</span></li>`).join('')};
 async function list(){const id=++req;$('#nt').textContent='読み込んでいます…';

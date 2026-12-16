@@ -438,7 +438,7 @@ const R=lines(EQ).map(l=>{const[u,q,e,cond,m]=l.split('|');const rev=e.includes(
 const par=(T,t)=>T.flatMap((x,u)=>lines(x).map(l=>{const p=l.split('|');return{t,id:t+p[0],u,q:p[0],o:p.slice(1,5),m:p[5]||'',fig:p[6]}}));
 const K=par(KN,'k'),S3=par(TH,'s');
 const GE=GEN.map(([u,k,id,fn])=>({t:'g',k,id:'g'+id,u,fn}));
-const ALL=[...K,...GE,...R,...S3];
+const ALL=[...K,...GE,...R,...S3];LABS.riron.ids=ALL.map(x=>x.id);
 const kind=x=>x.t=='s'?'s':x.t=='g'&&x.k=='n'?'n':'k';
 const roll=x=>{const[q,a,w,unit='',m='',sg=2]=x.fn();const u=unit?(/^[％倍℃個年分]/.test(unit)?unit:' '+unit):'';const st=v=>(typeof v=='number'?nf(v,sg):v)+u;const o=[st(a)];const add=v=>{const s=st(v);if(!o.includes(s)&&!/NaN|Infinity/.test(s)&&o.length<4)o.push(s)};w.forEach(add);if(typeof a=='number')[a*2,a/2,a*3,a*4,a*10].forEach(add);return{q,o,m}};
 const count=f=>{const[b,q]=f.split('^');const o={};const st=[{}];for(const m of b.matchAll(/([A-Z][a-z]?)(\d*)|([(\[])|[)\]](\d*)/g)){if(m[1])st.at(-1)[m[1]]=(st.at(-1)[m[1]]||0)+(+m[2]||1);else if(m[3])st.push({});else{const t=st.pop();for(const e in t)st.at(-1)[e]=(st.at(-1)[e]||0)+t[e]*(+m[4]||1)}}Object.assign(o,st[0]);if(q)o['電荷']=(q.endsWith('-')?-1:1)*(parseInt(q)||1);return o};

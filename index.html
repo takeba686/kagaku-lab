@@ -231,7 +231,7 @@ sub,sup{font-size:.68em;line-height:0}.f{font-weight:600;white-space:nowrap}
 .top p{margin-top:10px}.me{display:flex;justify-content:space-between;gap:12px;font-size:20px}.nr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-top:6px}.nr .go{margin:0}form{margin-top:12px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
 .rk{max-width:680px;padding-block:22px 48px}ol{list-style:none;margin:10px 0 28px;padding:0}ol li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}ol i{font:400 20px "Dela Gothic One",sans-serif;text-align:center}ol b{overflow-wrap:anywhere}ol span{font-weight:800;font-variant-numeric:tabular-nums}
-ol .p1,ol .p2,ol .p3{background:var(--soft)}ol .p1 i{background:var(--cr);color:#04242c;border-radius:10px;font-size:26px}ol .mine{box-shadow:inset 4px 0 0 var(--cu)}form{display:grid;gap:8px}form .go{margin-top:6px!important}.nr .go{margin:0!important}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;min-height:24px;height:24px}.sw2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;border-bottom:2px solid #ffffff40}.sw2 button{font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px}.sw2 [aria-pressed=true]{border-color:var(--cr);font-weight:800}.rk p+p{margin-top:8px}.rk h2{margin-bottom:8px;font-size:20px}details form{margin:12px 0;border-top:1px solid var(--line);padding-top:16px}.gap{background:var(--cr);color:#04242c;font-weight:800;border-radius:12px;padding:10px 14px;margin-top:14px}.ch{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.ch svg{width:40px;display:block}.ch small{display:block;color:var(--mute);font-size:14px}.ch b{overflow-wrap:anywhere}ol b svg{width:20px;vertical-align:-2px;margin-right:4px}.rk details{border-top:1px solid var(--line);padding-block:8px}summary{min-height:44px;cursor:pointer;font-weight:600}
+ol .p1,ol .p2,ol .p3{background:var(--soft)}ol .p1 i{background:var(--cr);color:#04242c;border-radius:10px;font-size:26px}ol .mine{box-shadow:inset 4px 0 0 var(--cu)}form{display:grid;gap:8px}form .go{margin-top:6px!important}.nr .go{margin:0!important}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:24px;min-height:24px;height:24px}.sw2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;border-bottom:2px solid #ffffff40}.sw2 button{font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px}.sw2 [aria-pressed=true]{border-color:var(--cr);font-weight:800}.rk p+p{margin-top:8px}.rk h2{margin-bottom:8px;font-size:20px}details form{margin:12px 0;border-top:1px solid var(--line);padding-top:16px}.mvb{background:var(--soft);border-radius:14px;padding:16px;margin-bottom:24px}.mvb .go{margin-top:12px}.gap{background:var(--cr);color:#04242c;font-weight:800;border-radius:12px;padding:10px 14px;margin-top:14px}.ch{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.ch svg{width:40px;display:block}.ch small{display:block;color:var(--mute);font-size:14px}.ch b{overflow-wrap:anywhere}ol b svg{width:20px;vertical-align:-2px;margin-right:4px}.rk details{border-top:1px solid var(--line);padding-block:8px}summary{min-height:44px;cursor:pointer;font-weight:600}
 </style>
 </head><body><p id="boot" class="w" style="padding-block:40px">読み込んでいます…</p><main id="lab-riron" hidden></main><main id="lab-muki" hidden></main><main id="lab-yuki" hidden></main><main id="lab-rank" hidden></main>
 <script>const LABS={};</script>
@@ -244,6 +244,9 @@ ol .p1,ol .p2,ol .p3{background:var(--soft)}ol .p1 i{background:var(--cr);color:
 <script>
 {
 /* 3つのラボの切り替え。各ラボは最初に開いたときに1回だけ起動し、以後は表示・非表示だけを変える */
+/* 引っ越しリンク（#m~…）で開いたら中身を預かり、順位タブに移る */
+if(location.hash.startsWith('#m~')){try{sessionStorage.setItem('lab-move',location.hash.slice(1))}catch(e){window.LABMOVE=location.hash.slice(1)}history.replaceState(null,'','#rank')}
+window.BOOT=k=>{if(!up[k]&&LABS[k]){up[k]=1;LABS[k](document.getElementById('lab-'+k))}};
 const ID=['riron','muki','yuki','rank'],KEY='kagaku-lab-last',up={},pos={},boot=document.getElementById('boot');let cur='';
 const last=()=>{try{return localStorage.getItem(KEY)}catch(e){return''}};
 const go=()=>{const h=location.hash.slice(1),k=ID.includes(h)?h:cur||(ID.includes(last())?last():'riron');if(k==cur)return;
@@ -253,6 +256,6 @@ for(const i of ID)document.getElementById('lab-'+i).hidden=i!=k;
 const el=document.getElementById('lab-'+k);boot.hidden=true;
 if(!up[k]){if(LABS[k]){up[k]=1;LABS[k](el)}else{boot.hidden=false;boot.textContent='このラボを読み込めませんでした。通信を確認して、ページを開き直してください。'}}
 else if(LABS[k].show)LABS[k].show();scrollTo(0,pos[k]||0);if(moved){const a=el.querySelector('.labs [aria-current]');if(a)a.focus({preventScroll:true})}};
-addEventListener('hashchange',go);go();
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#m~'))location.reload();else go()});go();
 }
 </script></body></html>

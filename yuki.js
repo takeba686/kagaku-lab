@@ -727,7 +727,7 @@ const side=s=>s.split(' + ').map(t=>{const m=t.match(/^(\d*)(?!n)(.+)$/);return/
 const R=[],POLY=9;
 STAGES.forEach(([name,c,txt],si)=>txt.trim().split('\n').forEach(l=>{const[no,q,e,cond,m]=l.split('|');const rev=e.includes(' = ');const[a,b]=e.split(rev?' = ':' > ').map(side);R.push({t:'r',id:'r'+no,no,q,a,b,rev,cond,m,si})}));
 const K=[];CH.forEach(([n,t],ci)=>t.trim().split('\n').forEach(l=>{const p=l.split('|');K.push({t:'k',id:'k'+p[0],q:p[0],o:p.slice(1,5),m:p[5]||'',ci})}));
-const ALL=[...R,...COL,...NAMES,...K];
+const ALL=[...R,...COL,...NAMES,...K];LABS.yuki.ids=[...ALL,...TH].map(x=>x.id);
 const raw=f=>{if(f[0]=='%')return SP[f.slice(1)][0];if(f[0]=='#'){const s=subs(f);return`C6H${6-s.length}`+s.map(p=>`(${p[1]})`).join('')}return f};
 const count=f0=>{const[b,q]=raw(f0).split('^');const st=[{}];for(const m of b.matchAll(/([A-Z][a-z]?)(\d*)|([(\[])|[)\]](\d*)/g)){if(m[1])st.at(-1)[m[1]]=(st.at(-1)[m[1]]||0)+(+m[2]||1);else if(m[3])st.push({});else{const t=st.pop();for(const e in t)st.at(-1)[e]=(st.at(-1)[e]||0)+t[e]*(+m[4]||1)}}const o=st[0];if(q)o['電荷']=(q.endsWith('-')?-1:1)*(parseInt(q)||1);return o};
 const total=(ts,ns)=>{const o={};ts.forEach((t,i)=>{const c=count(t.f);for(const e in c)o[e]=(o[e]||0)+c[e]*(ns?ns[i]:t.n)});return o};
