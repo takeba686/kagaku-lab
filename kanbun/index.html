@@ -607,7 +607,7 @@ SCR.home=(el)=>{
   el.innerHTML=`<div class="title"><h1 class="brush">漢文道場</h1><span class="seal">修行</span></div>
   <p class="subt">句形 ・ 重要語 ・ 長文 ・ 漢詩</p>
   <div class="panel rank"><div class="dan brush">${rk.name}</div><div class="info">習得 <b>${rk.done}</b> / ${D.length}　苦手 <b>${ng}</b>　マーク <b>${hl}</b><div class="bar" style="margin-top:8px"><i style="width:${(rk.r*100).toFixed(1)}%"></i></div><div style="margin-top:5px">前回正解した札が「習得」になります</div></div></div>
-  ${authPanel()}
+  ${movePanel()}${authPanel()}
   <div class="menu">
     <button class="tile" data-go="card"><span class="bg">札</span><div class="nm brush">稽古</div><div class="ds">札をめくって覚える<br>フラッシュカード</div></button>
     <button class="tile" data-go="quiz"><span class="bg">試</span><div class="nm brush">試合</div><div class="ds">四択で腕試し<br>連撃で段位を上げろ</div></button>
@@ -618,7 +618,7 @@ SCR.home=(el)=>{
   </div>
   <div class="sync" id="sync">${esc(syncText)}</div>
   <p class="note"><a href="../" style="color:var(--gold)">⚗ 化学ラボへ</a><br>※写真の『句形・重要語一覧』(p.154–162)から書き起こしています。読み・意味の誤りに気づいたら教えてください。模擬試験の本文・訳はアプリ用に作成したものです。</p>`;
-  bindAuth(el);
+  bindAuth(el);bindMove(el);
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='mock'?push('mockList'):g==='record'?push('record'):g==='rank'?push('rank'):push('scope',{mode:g})});
 };
 
@@ -781,6 +781,16 @@ SCR.mock=(el,a)=>{
   const ls=el.querySelector('[data-list]');if(ls)ls.onclick=back;
 };
 
+
+const b64e=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i++)b+=String.fromCharCode(u[i]);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)};
+
+// 引っ越し: Claudeのページの記録を受け取る(#move=コード)。同じ問題は挑戦回数が多いほうを残すので、2回入れても増えない
+let MOVE='';try{const m=location.hash.match(/^#move=(.+)$/);if(m){sessionStorage.setItem('kanbun-move',m[1]);history.replaceState(null,'',location.pathname+location.search)}MOVE=sessionStorage.getItem('kanbun-move')||''}catch(e){}
+function doMove(code){const c=String(code).trim().replace(/^.*#move=/,'');if(!c.startsWith('kb1.'))throw Error('code');const o=norm(JSON.parse(b64d(c.slice(4))));
+  const before=Object.keys(store.s).length;store=merge(store,o);save();MOVE='';try{sessionStorage.removeItem('kanbun-move')}catch(e){}return Object.keys(store.s).length-before}
+function movePanel(){if(!MOVE)return '';return `<div class="panel login" style="border-color:#7d1f13"><b class="brush" style="font-size:20px;color:#ef8a78">記録が届いています</b><div class="ds">Claudeのページで解いた記録を、${authState==='in'?'いまのアカウントに足します。':'ログインしたあとアカウントに足せます(ゲストのままでも入れられます)。'}</div><button class="bigbtn red" id="mvgo" style="margin:6px 0 0">記録を入れる</button><div class="ds" id="mvmsg"></div></div>`}
+function bindMove(el){const b=el.querySelector('#mvgo');if(!b)return;b.onclick=()=>{try{const n=doMove(MOVE);el.querySelector('#mvmsg').textContent='入れました(新しく増えた札 '+n+')';setTimeout(refresh,1200)}catch(e){el.querySelector('#mvmsg').textContent='記録を読み取れませんでした。リンクが途中で切れていないか確認してください。'}}}
 // ===== 戦績 =====
 SCR.record=(el)=>{
   const rk=rankOf();
@@ -788,7 +798,8 @@ SCR.record=(el)=>{
   const ML={quiz:'試合',mock:'模擬'};
   el.innerHTML=header('戦績')+`<div class="panel rank"><div class="dan brush">${rk.name}</div><div class="info">習得 <b>${rk.done}</b> / ${D.length}<div class="bar" style="margin-top:8px"><i style="width:${(rk.r*100).toFixed(1)}%"></i></div></div></div>
   <div class="sec">項目ごと(棒=習得 / 右=正答率)</div>${CATS_P.map(crow).join('')}<div style="height:8px"></div>${CATS_W.map(crow).join('')}
-  <div class="sec">対局の記録</div>`+(store.h.length?store.h.slice(0,30).map(h=>{const dt=new Date(h.t);return `<div class="hist"><span>${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}　${ML[h.mode]||'試合'}・${esc(h.label||'')}</span><b>${+h.score}/${+h.n}</b></div>`}).join(''):'<div class="empty">まだ記録がありません</div>');
+  <div class="sec">引っ越しコードを貼る</div><div class="panel" style="font-size:13px">Claudeのページの「戦績」でコピーしたコードを貼って、「記録を入れる」を押す。<textarea id="mvin" style="width:100%;height:60px;margin-top:6px;font-size:11px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px"></textarea><button class="chip on" id="mvin2">記録を入れる</button> <span id="mvm" style="color:var(--sub)"></span></div><div class="sec">対局の記録</div>`+(store.h.length?store.h.slice(0,30).map(h=>{const dt=new Date(h.t);return `<div class="hist"><span>${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}　${ML[h.mode]||'試合'}・${esc(h.label||'')}</span><b>${+h.score}/${+h.n}</b></div>`}).join(''):'<div class="empty">まだ記録がありません</div>');
+  el.querySelector('#mvin2').onclick=()=>{const m=el.querySelector('#mvm');try{const n=doMove(el.querySelector('#mvin').value);m.textContent='入れました(新しく増えた札 '+n+')';setTimeout(refresh,1200)}catch(e){m.textContent='コードを読み取れませんでした'}};
 };
 
 NAV.push({name:'home',args:{}});show(0);
