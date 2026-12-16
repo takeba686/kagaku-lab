@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // 学習記録：本人だけが読み書きできる
+    match /users/{uid}/labs/{lab} {
+      allow read, delete: if me(uid);
+      allow write: if me(uid)
+        && lab in ['riron', 'muki', 'yuki']
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 200000;
+    }
+
+    // ランキング：ログインした人は読める。書けるのは自分の行だけ
+    function num(k, max) {
+      return request.resource.data[k] is int && request.resource.data[k] >= 0 && request.resource.data[k] <= max;
+    }
+    match /rank/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['name','wk','base','wx','xp','t_riron','t_muki','t_yuki','lab','eq','ion','org','route','th'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 12
+        && request.resource.data.wk is string && request.resource.data.wk.size() == 10
+        && num('base', 10000000) && num('wx', 10000000) && num('xp', 10000000)
+        && num('t_riron', 300) && num('t_muki', 300) && num('t_yuki', 300)
+        && num('lab', 1000) && num('eq', 1000) && num('ion', 1000) && num('org', 1000) && num('route', 1000) && num('th', 1000);
+    }
+  }
+}
