@@ -18,7 +18,15 @@ C.ready=(async()=>{
   f.onAuthStateChanged(auth,v=>{if((v&&v.uid)!=(C.user&&C.user.uid))location.reload()});
   if(u)watch()}catch(e){C.state='err'}
 })();
-C.login=async()=>{const p=new C.fb.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const r=await C.fb.signInWithPopup(auth,p);adopt(r.user.uid);setUser(r.user.uid);location.reload()};
+/* IDとパスワードでのログイン。Firebase はメールアドレス形式を求めるので、IDの後ろに届かない宛先（.invalid）を付けて使う。
+   パスワードは Firebase に直接渡し、このサイトのどこにも保存しない */
+const mail=id=>id+'@kagaku-lab.invalid';
+C.cleanId=v=>String(v).normalize('NFKC').trim().toLowerCase();C.okId=id=>/^[a-z0-9_-]{4,20}$/.test(id);
+const enter=async p=>{const r=await p;adopt(r.user.uid);setUser(r.user.uid);location.reload()};
+C.login=(id,pw)=>enter(C.fb.signInWithEmailAndPassword(auth,mail(id),pw));
+C.signup=(id,pw)=>enter(C.fb.createUserWithEmailAndPassword(auth,mail(id),pw));
+C.id=()=>C.user&&C.user.email?C.user.email.split('@')[0]:'';
+C.repass=async(old,pw)=>{await C.fb.reauthenticateWithCredential(auth.currentUser,C.fb.EmailAuthProvider.credential(C.user.email,old));await C.fb.updatePassword(auth.currentUser,pw)};
 C.logout=async()=>{await C.fb.signOut(auth);setUser('');location.reload()};
 const ref=k=>C.fb.doc(db,'users',C.user.uid,'labs',k),rowRef=()=>C.fb.doc(db,'rank',C.user.uid);
 const code=e=>({code:e&&e.code=='permission-denied'?'invalid_argument':e&&e.code=='resource-exhausted'?'unavailable':e&&e.code||'unavailable',message:String(e&&e.message)});
