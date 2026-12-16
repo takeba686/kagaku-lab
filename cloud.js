@@ -41,9 +41,11 @@ window.claude={use:async n=>{await C.ready;if(!C.user)return null;if(n=='user')r
 C.week=(t=Date.now())=>{const d=new Date(t+9*3600e3);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)};
 const n=v=>Math.max(0,Math.round(+v||0));
 C.prev=()=>C.week(Date.now()-7*864e5);
+/* 最初の週だけ、先週の1位がいないので形だけの王冠をつける。週が替わると本物の成績で上書きされる */
+const FOUND={id:'takeba',wk:'2026-12-14'};C.founder=()=>C.id()==FOUND.id;
 C.calc=(old,name,J)=>{const g=k=>J[k]||{},r=g('riron'),m=g('muki'),y=g('yuki'),xp=n(r.xp)+n(m.xp)+n(y.xp),wk=C.week();
  const base=Math.min(xp,old?old.wk==wk?old.base:old.xp:xp);
- const[pw,px]=!old?['',0]:old.wk==wk?[old.pw||'',n(old.px)]:[old.wk,n(old.wx)];
+ let[pw,px]=!old?['',0]:old.wk==wk?[old.pw||'',n(old.px)]:[old.wk,n(old.wx)];if(!pw&&wk==FOUND.wk&&C.founder())pw='founder';
  return{name,wk,pw,px,base,wx:xp-base,xp,t_riron:n(r.best),t_muki:n(m.best),t_yuki:n(y.best),lab:n(r.lab),eq:n(r.eq),ion:n(m.ion),org:n(y.org),route:n(y.route),th:Object.keys(y.th||{}).length}};
 let got=new Set(),wt=0,busy=0;
 const full=()=>got.size==4;
@@ -59,7 +61,8 @@ C.board=async f=>{const q=C.fb,c=q.collection(db,'rank'),s=await limit(q.getDocs
  return s.docs.map(d=>({id:d.id,name:String(d.data().name||''),v:n(d.data()[f])})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,f=='wx'?300:50)};
 /* 先週の1位：今週もう来た人は pw・px、まだ来ていない人は wk・wx に先週の成績がある */
 C.champ=async()=>{const q=C.fb,c=q.collection(db,'rank'),w=C.prev(),g=k=>limit(q.getDocs(q.query(c,q.where(k,'==',w),q.limit(300))),10000);const[a,b]=await Promise.all([g('wk'),g('pw')]);
- const l=[...a.docs.map(d=>[d,n(d.data().wx)]),...b.docs.map(d=>[d,n(d.data().px)])].map(([d,v])=>({id:d.id,name:String(d.data().name||''),v})).filter(x=>x.v>0),top=Math.max(0,...l.map(x=>x.v));return l.filter(x=>x.v==top)};
+ const l=[...a.docs.map(d=>[d,n(d.data().wx)]),...b.docs.map(d=>[d,n(d.data().px)])].map(([d,v])=>({id:d.id,name:String(d.data().name||''),v})).filter(x=>x.v>0),top=Math.max(0,...l.map(x=>x.v));if(l.length)return l.filter(x=>x.v==top);
+ const f=await limit(q.getDocs(q.query(c,q.where('pw','==','founder'),q.limit(5))),10000);return f.docs.filter(d=>d.data().wk==C.week()).map(d=>({id:d.id,name:String(d.data().name||''),v:0,founder:1}))};
 /* 引っ越しリンクの中身を記録に戻す。問題IDは5文字に縮めてあり、最後の5文字で写し間違いを見つける */
 C.h5=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36).padStart(7,'0').slice(-5)};
 C.unlink=t=>{const i=t.lastIndexOf('~'),p=t.slice(2,i).split('~');if(C.h5(t.slice(0,i))!=t.slice(i+1)||p.length!=8)throw Error('code');BOOT('riron');BOOT('yuki');
