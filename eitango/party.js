@@ -91,7 +91,7 @@ function special(){if(!G||G.ended||t()<0||frozen())return;const b=bossAt(G.r.g,G
 let aKey="";
 function acts(){
   if(!G)return;const r=G.r;let s="";
-  if(r.mode==="boss"){const b=bossAt(r.g,r.ps.length,G.S);attacks(r.g,r.ps,G.S,t()).filter(a=>a.z&&a.u!==G.io.me).forEach(a=>s+=`<button class="help${G.res===a.k?" on":""}" data-p="help" data-k="${a.k}">${ART.ic.ice}${G.res===a.k?"正解すれば救出！":h(NET.nm(r,a.u))+"を助ける"}</button>`);if(G.me.u<b.sp)s+=`<button class="spb" data-p="sp">必殺技を撃つ！</button>`}
+  if(r.mode==="boss"){const b=bossAt(r.g,r.ps.length,G.S);attacks(r.g,r.ps,G.S,t()).filter(a=>a.z&&a.u!==G.io.me).sort((a,b)=>(b.k===G.res)-(a.k===G.res)||a.k-b.k).slice(0,1).forEach(a=>s+=`<button class="help${G.res===a.k?" on":""}" data-p="help" data-k="${a.k}">${ART.ic.ice}${G.res===a.k?"正解で救出！":h(NET.nm(r,a.u))+"を助ける"}</button>`);if(G.me.u<b.sp)s+=`<button class="spb" data-p="sp">必殺技！</button>`}
   else s=G.item?`<button class="spb" data-p="use">${ART.ic[G.item]}${NAME[G.item]}を使う<small>${DESC[G.item]}</small></button>`:`<p class="sk">あと${3-G.sk%3}問連続正解でアイテム</p>`;
   const k=s;if(k!==aKey||!$("pact").innerHTML){aKey=k;$("pact").innerHTML=s}
 }
