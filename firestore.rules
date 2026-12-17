@@ -7,7 +7,7 @@ service cloud.firestore {
     match /users/{uid}/labs/{lab} {
       allow read, delete: if me(uid);
       allow write: if me(uid)
-        && lab in ['riron', 'muki', 'yuki', 'kanbun']
+        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango']
         && request.resource.data.json is string
         && request.resource.data.json.size() < 200000;
     }
@@ -51,6 +51,79 @@ service cloud.firestore {
       allow update: if me(uid) && kanbunRow()
         && request.resource.data.xp >= resource.data.get('xp', 0)
         && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
+    }
+
+    // ===== 英単語パーティー =====
+    // 順位表：だれでも見られる（1回60行まで）。書けるのは自分の行だけ。
+    // 対戦の点は、終わった部屋に残っている自分の結果と同じ分しか足せず、同じ試合は2回入らない
+    function epName() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 12 && num('w', 5000) && d.ts == request.time;
+    }
+    function epProfile() {
+      return epName() && request.resource.data.w >= resource.data.w
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'w', 'ts']);
+    }
+    function epResult(uid) {
+      let d = request.resource.data;
+      let o = resource.data;
+      let r = get(/databases/$(database)/documents/ep_rooms/$(d.room)).data;
+      let p = r.res[uid];
+      let a = 'pt_' + r.rm;
+      let b = 'g_' + r.rm;
+      return p is int && p >= -3 && p <= 3
+        && d.ts == request.time && d.last == r.endAt
+        && (!('last' in o) || r.endAt > o.last)
+        && d.diff(o).affectedKeys().hasOnly(['pt', 'g', a, b, 'room', 'last', 'ts'])
+        && d.pt == o.get('pt', 0) + p && d.g == o.get('g', 0) + 1
+        && d[a] == o.get(a, 0) + p && d[b] == o.get(b, 0) + 1;
+    }
+    match /ep_rank/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 60;
+      allow delete: if me(uid);
+      allow create: if me(uid) && epName() && request.resource.data.keys().hasOnly(['name', 'w', 'ts']);
+      allow update: if me(uid) && (epProfile() || epResult(uid));
+    }
+
+    // 対戦の部屋：ログインした人だけ。入れるのは準備中で4人未満のとき、動かせるのは参加者だけ
+    function epRoom() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['host', 'mode', 'lv', 'extra', 'rounds', 'pub', 'st', 'ps', 'nm', 'g', 'v', 'at', 'hb', 'open', 'res', 'endAt', 'rm', 'pl', 't0'])
+        && d.mode in ['spell', 'shiri', 'bomb'] && d.st in ['lobby', 'play', 'end']
+        && d.lv in ['kyotsu', 'handai', 'kyodai', 'mix'] && d.extra in [3, 7, 12] && d.rounds in [3, 5, 7]
+        && d.ps is list && d.ps.size() >= 1 && d.ps.size() <= 4 && d.host in d.ps
+        && d.nm is map && d.nm.size() <= 20 && d.g is map;
+    }
+    function epJoin() {
+      let d = request.resource.data;
+      let o = resource.data;
+      return o.st == 'lobby' && !(request.auth.uid in o.ps)
+        && d.ps == o.ps.concat([request.auth.uid])
+        && d.diff(o).affectedKeys().hasOnly(['ps', 'nm', 'v'])
+        && d.nm.diff(o.nm).affectedKeys().hasOnly([request.auth.uid])
+        && d.nm[request.auth.uid] is string && d.nm[request.auth.uid].size() <= 12;
+    }
+    function epMove() {
+      let d = request.resource.data;
+      let o = resource.data;
+      let ends = o.st == 'play' && d.st == 'end';
+      return request.auth.uid in o.ps
+        && o.ps.hasAll(d.ps)
+        && (o.st != 'play' || d.ps == o.ps)
+        && (o.st == d.st || ends || (o.st == 'lobby' && d.st == 'play' && o.ps.size() >= 2) || (o.st == 'end' && d.st == 'lobby'))
+        && (ends
+          ? (d.endAt == request.time && d.rm == o.mode && d.mode == o.mode && d.res.keys().hasOnly(o.ps))
+          : !d.diff(o).affectedKeys().hasAny(['res', 'endAt', 'rm', 'pl']));
+    }
+    match /ep_rooms/{id} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 30;
+      allow create: if request.auth != null && id.matches('[A-Z0-9]{5}') && epRoom()
+        && request.resource.data.host == request.auth.uid && request.resource.data.ps == [request.auth.uid]
+        && request.resource.data.st == 'lobby' && !('res' in request.resource.data) && !('endAt' in request.resource.data);
+      allow update: if request.auth != null && epRoom() && (epJoin() || epMove());
+      allow delete: if request.auth != null && request.auth.uid in resource.data.ps;
     }
   }
 }

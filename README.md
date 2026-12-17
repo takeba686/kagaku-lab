@@ -7,6 +7,7 @@
 - `rank.js` / `cloud.js` 順位表、ログイン、記録の保存（Firebase）
 - `config.js` Firebase の接続設定（未設定なら、記録は端末だけに残る）
 - `kanbun/index.html` 漢文道場（句形・重要語・模擬試験）。ログインは化学ラボと共通、記録は `users/{uid}/labs/kanbun`、順位は `kanbun_rank`
+- `eitango/` 英単語パーティー（1台対戦・練習・オンライン対戦）。ログインは共通、覚えた単語は `users/{uid}/labs/eitango`、順位は `ep_rank`、対戦の部屋は `ep_rooms`。`rules.js` が対戦の進行、`online.js` が通信と画面。更新時は `eitango/index.html` の `?v=` を増やす
 - `firestore.rules` 記録を守るルール（Firebase の画面に貼って使う）
 
 更新するときは、`index.html` の `?v=6` の数字を1つ増やす（古いファイルがブラウザに残って混ざるのを防ぐため）。
