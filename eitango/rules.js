@@ -41,6 +41,7 @@ return{TS,JP,ALL,turnSec,act,nm,
 /* いまの局面で、あと何秒か（負なら時間切れ）。wait>0 は正解の表示中 */
 clock(r,now){const t=(now-r.at)/1000,g=r.g;if(r.mode!=="spell")return{left:turnSec(r)-t,wait:0};if(g.ans)return{left:AT-t,wait:0};return{left:g.ql+g.dl-t,wait:g.dl-t}},
 start(r){
+  if(r.st==="lobby"&&PARTY.is(r.mode))return PARTY.start(r);
   if(r.st!=="lobby"||r.ps.length<2)return null;const base={st:"play",t0:TS,at:TS,nm:Object.fromEntries(r.ps.map(u=>[u,nm(r,u)]))};
   if(r.mode==="spell"){
     const src=r.lv==="mix"?ALL:(W[r.lv]||W.kyodai),g={qn:-1,q:shuffle([...new Set(src.map(x=>x[0]))]).slice(0,40),pt:Object.fromEntries(r.ps.map(u=>[u,0])),ord:r.ps.slice(),gone:[],next:[],lock:[],rest:[]};
@@ -72,13 +73,14 @@ word(r,u,w){
   return turn(r,g,after(r,g,u));
 },
 timeout(r,now){
-  if(r.st!=="play"||this.clock(r,now).left>0)return null;const g=copy(r);
+  if(r.st!=="play"||PARTY.is(r.mode)||this.clock(r,now).left>0)return null;const g=copy(r);
   if(r.mode==="spell")return g.ans?miss(r,g,g.ans,"時間切れ"):newQ(r,g,{w:g.w,jp:g.jp,t:"時間切れ",ok:false});
   if(r.mode==="bomb")return boom(r,g,g.cur,"時間切れ");
   g.msg=`${nm(r,g.cur)} 時間切れで脱落`;return out(r,g,g.cur);
 },
 quit(r,u,now){
   if(r.st!=="play")return null;const g=copy(r);
+  if(PARTY.is(r.mode)){if(g.gone.includes(u))return null;g.gone.push(u);return{g}}
   if(r.mode!=="spell"){if(!g.alive.includes(u))return null;g.msg=`${nm(r,u)} が抜けました`;return out(r,g,u)}
   if(g.gone.includes(u))return null;g.gone.push(u);const a=r.ps.filter(x=>!g.gone.includes(x));
   if(a.length<2)return spEnd(r,g);

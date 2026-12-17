@@ -78,19 +78,28 @@ service cloud.firestore {
         && d.pt == o.get('pt', 0) + p && d.g == o.get('g', 0) + 1
         && d[a] == o.get(a, 0) + p && d[b] == o.get(b, 0) + 1;
     }
+    // ボス討伐の自己ベスト：終わった部屋の成績と同じ値で、前より良いときだけ
+    function epBoss(uid) {
+      let d = request.resource.data;
+      let o = resource.data;
+      let r = get(/databases/$(database)/documents/ep_rooms/$(d.room)).data;
+      return r.rm == 'boss' && uid in r.pl && d.boss is int && d.boss == r.bs && d.boss <= 6000
+        && d.boss > o.get('boss', 0) && d.ts == request.time
+        && d.diff(o).affectedKeys().hasOnly(['boss', 'room', 'ts']);
+    }
     match /ep_rank/{uid} {
       allow get: if true;
       allow list: if request.query.limit <= 60;
       allow delete: if me(uid);
       allow create: if me(uid) && epName() && request.resource.data.keys().hasOnly(['name', 'w', 'ts']);
-      allow update: if me(uid) && (epProfile() || epResult(uid));
+      allow update: if me(uid) && (epProfile() || epResult(uid) || epBoss(uid));
     }
 
     // 対戦の部屋：ログインした人だけ。入れるのは準備中で4人未満のとき、動かせるのは参加者だけ
     function epRoom() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['host', 'mode', 'lv', 'extra', 'rounds', 'pub', 'st', 'ps', 'nm', 'g', 'v', 'at', 'hb', 'open', 'res', 'endAt', 'rm', 'pl', 't0'])
-        && d.mode in ['spell', 'shiri', 'bomb'] && d.st in ['lobby', 'play', 'end']
+      return d.keys().hasOnly(['host', 'mode', 'lv', 'extra', 'rounds', 'pub', 'st', 'ps', 'nm', 'g', 'v', 'at', 'hb', 'open', 'res', 'endAt', 'rm', 'pl', 't0', 'bs'])
+        && d.mode in ['spell', 'shiri', 'bomb', 'boss', 'tug'] && d.st in ['lobby', 'play', 'end']
         && d.lv in ['kyotsu', 'handai', 'kyodai', 'mix'] && d.extra in [3, 7, 12] && d.rounds in [3, 5, 7]
         && d.ps is list && d.ps.size() >= 1 && d.ps.size() <= 4 && d.host in d.ps
         && d.nm is map && d.nm.size() <= 20 && d.g is map;
@@ -111,10 +120,10 @@ service cloud.firestore {
       return request.auth.uid in o.ps
         && o.ps.hasAll(d.ps)
         && (o.st != 'play' || d.ps == o.ps)
-        && (o.st == d.st || ends || (o.st == 'lobby' && d.st == 'play' && o.ps.size() >= 2) || (o.st == 'end' && d.st == 'lobby'))
+        && (o.st == d.st || ends || (o.st == 'lobby' && d.st == 'play' && (o.ps.size() >= 2 || d.mode in ['boss', 'tug'])) || (o.st == 'end' && d.st == 'lobby'))
         && (ends
           ? (d.endAt == request.time && d.rm == o.mode && d.mode == o.mode && d.res.keys().hasOnly(o.ps))
-          : !d.diff(o).affectedKeys().hasAny(['res', 'endAt', 'rm', 'pl']));
+          : !d.diff(o).affectedKeys().hasAny(['res', 'endAt', 'rm', 'pl', 'bs']));
     }
     match /ep_rooms/{id} {
       allow get: if request.auth != null;
@@ -124,6 +133,15 @@ service cloud.firestore {
         && request.resource.data.st == 'lobby' && !('res' in request.resource.data) && !('endAt' in request.resource.data);
       allow update: if request.auth != null && epRoom() && (epJoin() || epMove());
       allow delete: if request.auth != null && request.auth.uid in resource.data.ps;
+    }
+    // 協力・2v2の途中の成績：自分の分だけ書ける
+    match /ep_rooms/{id}/p/{uid} {
+      allow get: if request.auth != null;
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['k', 'd', 'c', 'u', 'dg', 'rs', 'hx', 'sh', 'fx'])
+        && num('d', 100000) && num('c', 5000) && num('u', 500)
+        && request.resource.data.dg.size() <= 40 && request.resource.data.rs.size() <= 40 && request.resource.data.hx.size() <= 40;
     }
   }
 }

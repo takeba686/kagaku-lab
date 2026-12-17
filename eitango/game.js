@@ -23,7 +23,7 @@ const fmt=n=>(n>0?"+":"")+(Math.round(n*10)/10);
 function show(id){SCR.forEach(x=>$(x).hidden=x!==id);
   const bar=id!=="game"&&id!=="shiri"&&id!=="room";$("bar").hidden=!bar;document.body.classList.toggle("hasbar",bar);
   document.querySelectorAll("#bar button").forEach(b=>b.classList.toggle("on",b.dataset.s===TABOF[id]));
-  window.scrollTo(0,0);$("pbtn").hidden=!(id==="game"||id==="shiri");$("pmenu").hidden=true;paused=false;clearTimeout(aiT);aiTok++;clearTimeout(adv)}
+  window.scrollTo(0,0);if(id!=="room"&&typeof PARTY!=="undefined")PARTY.close();$("pbtn").hidden=!(id==="game"||id==="shiri");$("pmenu").hidden=true;paused=false;clearTimeout(aiT);aiTok++;clearTimeout(adv)}
 function pick(box,opts,get,set){box.innerHTML="";opts.forEach(([v,t])=>{const b=document.createElement("button");b.className="alt"+(get()==v?" sel":"");b.textContent=t;b.onclick=()=>{set(v);pick(box,opts,get,set)};box.appendChild(b)})}
 function dim(){document.querySelectorAll("#names .tag").forEach((t,i)=>t.style.opacity=SEATS[cnt].includes(i)?1:.2)}
 function pickCnt(){pick($("cnt"),[[2,"2人"],[3,"3人"],[4,"4人"]],()=>cnt,v=>{cnt=v;dim()})}
