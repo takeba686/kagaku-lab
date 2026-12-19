@@ -11,4 +11,4 @@
 - `eitango/` 英単語パーティー（1台対戦・練習・オンライン対戦・協力のボス討伐・2v2の綱引き）。ログインは共通、覚えた単語は `users/{uid}/labs/eitango`、順位は `ep_rank`、対戦の部屋は `ep_rooms`。`rules.js` が個人戦の進行、`party.js` が協力と2v2、`art.js` が絵、`online.js` が通信と画面。更新時は `eitango/index.html` の `?v=` を増やす
 - `firestore.rules` 記録を守るルール（Firebase の画面に貼って使う）
 
-更新するときは、`index.html` の `?v=7` の数字を1つ増やす（古いファイルがブラウザに残って混ざるのを防ぐため）。
+更新するときは、`index.html` の `?v=8` の数字を1つ増やす（古いファイルがブラウザに残って混ざるのを防ぐため）。
