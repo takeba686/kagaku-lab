@@ -467,7 +467,7 @@ const term=(t,n=t.n)=>`<span class="f">${n>1?n:''}${F(t.f)}</span>`;
 const eqn=r=>r.a.map(t=>term(t)).join(' + ')+arrow(r)+r.b.map(t=>term(t)).join(' + ');
 
 /* 保存 */
-const KEY='muki-lab-1'+(window.LABUSER||'');const FRESH=()=>({box:{},t:{},xp:0,best:0,coef:true,ion:0,rs:0});let S=FRESH();
+const KEY='muki-lab-1'+(window.LABUSER||'');const FRESH=()=>({box:{},t:{},xp:0,best:0,coef:true,ion:0,mx:0,rs:0});let S=FRESH();
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // アカウントに保存できたと確かめられるまでは端末にも残す（リンクから開いた人は端末だけが頼り）。保存できたら端末側は消す
 const forget=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
@@ -478,13 +478,13 @@ const put=(x,v)=>{S.box[x.id]=v;S.t[x.id]=Date.now()};
 let dirty=false,wait=0,doc=null,ready=false,busy=false,cloud='wait',onHome=false;
 const hash=s=>{let h=5381,g=52711;for(const c of s){const n=c.codePointAt(0);h=(h*33^n)>>>0;g=(g*31^n)>>>0}return h.toString(36)+g.toString(36).slice(-3)};
 const HID=Object.fromEntries(ALL.map(x=>[hash(x.id),x.id]));
-const pack=()=>{const b={};for(const id in S.box)b[hash(id)]=[S.box[id],S.t[id]||0];return{json:JSON.stringify({b,xp:S.xp,best:S.best,ion:S.ion,coef:S.coef,rs:S.rs})}};
+const pack=()=>{const b={};for(const id in S.box)b[hash(id)]=[S.box[id],S.t[id]||0];return{json:JSON.stringify({b,xp:S.xp,best:S.best,ion:S.ion,mx:S.mx,coef:S.coef,rs:S.rs})}};
 // 問題ごとに新しい方を採用。戻り値：手元にだけ新しい記録があるか
 function merge(raw){let o;try{o=JSON.parse(raw)}catch(e){return true}if(!o||typeof o!='object'||!o.b)return true;const ors=+o.rs||0;
 if(ors>S.rs)S={...FRESH(),rs:ors,coef:S.coef};else if(ors<S.rs)return true;
 let more=false;const seen=new Set();for(const h in o.b){const id=HID[h];if(!id||!Array.isArray(o.b[h]))continue;seen.add(id);const v=Math.max(0,Math.min(3,+o.b[h][0]||0)),t=+o.b[h][1]||0,mt=S.t[id]||0;if(S.box[id]===undefined||t>mt){S.box[id]=v;S.t[id]=t}else if(mt>t)more=true}
 for(const id in S.box)if(!seen.has(id))more=true;
-for(const k of['xp','best','ion']){const v=+o[k]||0;if(S[k]>v)more=true;else S[k]=v}return more}
+for(const k of['xp','best','ion','mx']){const v=+o[k]||0;if(S[k]>v)more=true;else S[k]=v}return more}
 const note=()=>{const e=$('#sv');if(e)e.textContent={wait:'記録を読み込んでいます。',ok:'記録はアカウントに保存しています。',new:'解いた記録は自動で保存します。',off:kept?'記録はこの端末だけに保存しています。「順位」からログインすると、ほかの端末でも続きから使えます。':'この開き方では記録を保存できません。',err:'まだアカウントに保存できていません。閉じずにお待ちください。自動で送り直します。',slow:'記録の読み込みに時間がかかっています。通信を確認してください。'}[cloud]};
 async function push(){clearTimeout(wait);if(!doc||!ready||busy||!dirty)return;busy=true;dirty=false;try{await doc.set(pack());cloud='ok';forget()}catch(e){dirty=true;local();cloud=['invalid_argument','revoked','not_granted','capability_disabled','capability_removed','quota_exceeded'].includes(e?.code)?'off':'err';if(cloud=='off')doc=null}busy=false;note();if(dirty&&cloud!='off')wait=setTimeout(push,cloud=='ok'?300:5000)}
 async function connect(){try{const c=window.claude;if(!c?.use){cloud='off';return note()}const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user&&await user.id();if(!id){cloud='off';return note()}
@@ -506,12 +506,12 @@ const show=h=>{onHome=false;app.innerHTML=h;scrollTo(0,0)};
 const on=(s,f)=>app.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 function home(){clearInterval(timer);G=null;const ri=RANK.findLastIndex(r=>S.xp>=r[0]),nx=RANK[ri+1],w=weak().length;
 show(`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron">理論</a><a href="#muki" aria-current="page">無機</a><a href="#yuki">有機</a><a href="#rank">順位</a></nav><h1>無機化学ラボ</h1><div class="rank"><b>${RANK[ri][1]}</b><span>正解済み ${got(ALL)} / ${ALL.length}問</span></div><div class="bar"><i style="width:${nx?(S.xp-RANK[ri][0])/(nx[0]-RANK[ri][0])*100:100}%"></i></div><button class="go" id="auto">おまかせ10問を始める</button></div></header>
-<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>6分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button></div>
+<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>6分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button><button id="m-mx">${tube('赤褐')}<span><b>混合溶液の分析</b><small>系統分析で全部当てる</small></span></button></div>
 <div class="hd"><h2>反応式の棚</h2><div class="seg" role="group" aria-label="難しさ"><button id="lv0" aria-pressed="${!S.coef}">生成物だけ</button><button id="lv1" aria-pressed="${S.coef}">係数まで</button></div></div>
 <div class="shelf">${STAGES.map(([n,c],i)=>{const l=R.filter(r=>r.si==i),g=got(l);return`<button data-s="${i}">${flask(c,g/l.length)}<span class="bd">${n}<small>${g} / ${l.length}</small></span></button>`}).join('')}</div>
 <div style="padding-top:24px"><button class="sub" style="width:100%" id="weak" ${w?'':'disabled'}>${w?`間違えた${w}問を復習する`:'間違えた問題はまだありません'}</button></div>
 <div class="foot"><span id="sv"></span><button id="rs">記録を消す</button></div></div>`);
-onHome=true;note();$('#auto').onclick=()=>start('おまかせ',pick(BASE,10),()=>pick(BASE,10));$('#m-ion').onclick=()=>ionStart();$('#m-col').onclick=()=>start('色あて',pick(COL,10),()=>pick(COL,10));$('#m-kno').onclick=chapters;$('#m-th').onclick=think;$('#m-time').onclick=timeStart;$('#m-nt').onclick=()=>{onHome=false;NOTE(app,'muki',home)};
+onHome=true;note();$('#auto').onclick=()=>start('おまかせ',pick(BASE,10),()=>pick(BASE,10));$('#m-ion').onclick=()=>ionStart();$('#m-col').onclick=()=>start('色あて',pick(COL,10),()=>pick(COL,10));$('#m-kno').onclick=chapters;$('#m-th').onclick=think;$('#m-time').onclick=timeStart;$('#m-nt').onclick=()=>{onHome=false;NOTE(app,'muki',home)};$('#m-mx').onclick=()=>{onHome=false;MIXG(app,'muki',{back:home,xp:p=>{S.xp+=p;save()},best:()=>S.mx||0,setBest:v=>{S.mx=v;save()}})};
 $('#weak').onclick=()=>start('苦手の復習',mix(weak()).slice(0,10),()=>mix(weak()).slice(0,10));
 [0,1].forEach(v=>$('#lv'+v).onclick=()=>{S.coef=!!v;save();$('#lv0').setAttribute('aria-pressed',!v);$('#lv1').setAttribute('aria-pressed',!!v)});
 on('[data-s]',b=>{const l=R.filter(r=>r.si==b.dataset.s),n=STAGES[b.dataset.s][0];start(n,pick(l,10),()=>pick(l,10))});
