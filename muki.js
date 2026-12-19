@@ -506,12 +506,12 @@ const show=h=>{onHome=false;app.innerHTML=h;scrollTo(0,0)};
 const on=(s,f)=>app.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 function home(){clearInterval(timer);G=null;const ri=RANK.findLastIndex(r=>S.xp>=r[0]),nx=RANK[ri+1],w=weak().length;
 show(`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron">理論</a><a href="#muki" aria-current="page">無機</a><a href="#yuki">有機</a><a href="#rank">順位</a></nav><h1>無機化学ラボ</h1><div class="rank"><b>${RANK[ri][1]}</b><span>正解済み ${got(ALL)} / ${ALL.length}問</span></div><div class="bar"><i style="width:${nx?(S.xp-RANK[ri][0])/(nx[0]-RANK[ri][0])*100:100}%"></i></div><button class="go" id="auto">おまかせ10問を始める</button></div></header>
-<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>6分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button></div>
+<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>6分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button></div>
 <div class="hd"><h2>反応式の棚</h2><div class="seg" role="group" aria-label="難しさ"><button id="lv0" aria-pressed="${!S.coef}">生成物だけ</button><button id="lv1" aria-pressed="${S.coef}">係数まで</button></div></div>
 <div class="shelf">${STAGES.map(([n,c],i)=>{const l=R.filter(r=>r.si==i),g=got(l);return`<button data-s="${i}">${flask(c,g/l.length)}<span class="bd">${n}<small>${g} / ${l.length}</small></span></button>`}).join('')}</div>
 <div style="padding-top:24px"><button class="sub" style="width:100%" id="weak" ${w?'':'disabled'}>${w?`間違えた${w}問を復習する`:'間違えた問題はまだありません'}</button></div>
 <div class="foot"><span id="sv"></span><button id="rs">記録を消す</button></div></div>`);
-onHome=true;note();$('#auto').onclick=()=>start('おまかせ',pick(BASE,10),()=>pick(BASE,10));$('#m-ion').onclick=()=>ionStart();$('#m-col').onclick=()=>start('色あて',pick(COL,10),()=>pick(COL,10));$('#m-kno').onclick=chapters;$('#m-th').onclick=think;$('#m-time').onclick=timeStart;
+onHome=true;note();$('#auto').onclick=()=>start('おまかせ',pick(BASE,10),()=>pick(BASE,10));$('#m-ion').onclick=()=>ionStart();$('#m-col').onclick=()=>start('色あて',pick(COL,10),()=>pick(COL,10));$('#m-kno').onclick=chapters;$('#m-th').onclick=think;$('#m-time').onclick=timeStart;$('#m-nt').onclick=()=>{onHome=false;NOTE(app,'muki',home)};
 $('#weak').onclick=()=>start('苦手の復習',mix(weak()).slice(0,10),()=>mix(weak()).slice(0,10));
 [0,1].forEach(v=>$('#lv'+v).onclick=()=>{S.coef=!!v;save();$('#lv0').setAttribute('aria-pressed',!v);$('#lv1').setAttribute('aria-pressed',!!v)});
 on('[data-s]',b=>{const l=R.filter(r=>r.si==b.dataset.s),n=STAGES[b.dataset.s][0];start(n,pick(l,10),()=>pick(l,10))});
@@ -574,26 +574,31 @@ clearInterval(timer);timer=setInterval(()=>{const l=Math.max(0,end-Date.now());$
 show(`<header class="res"><div class="w"><p>60秒アタック</p><h2>${ok}問</h2><p>${nb?'自己ベスト更新':'自己ベスト '+S.best+'問'}</p></div></header><div class="w" style="max-width:680px;padding-top:20px"><div class="two"><button class="go" id="ag">もう一度挑戦</button>${ms.length?`<button class="sub" id="rt">間違えた${ms.length}問を解き直す</button>`:''}<button class="sub" id="hm">棚に戻る</button></div></div>`);$('#ag').onclick=timeStart;$('#hm').onclick=home;if(ms.length)$('#rt').onclick=()=>start('解き直し',ms,()=>pick([...COL,...K],10))}},200)}
 
 /* ---------- 未知イオン ---------- */
-const RG=[['hcl','希塩酸'],['h2so4','希硫酸'],['sa','H2S（酸性で）'],['sb','H2S（塩基性で）'],['na1','NaOH水溶液 少量'],['na2','NaOH水溶液 過剰'],['am1','アンモニア水 少量'],['am2','アンモニア水 過剰'],['cr','K2CrO4水溶液'],['fl','炎色反応（2回分）']];
+const RG=[['hcl','希塩酸'],['h2so4','希硫酸'],['sa','H2S（酸性で）'],['sb','H2S（塩基性で）'],['na1','NaOH水溶液 少量'],['na2','NaOH水溶液 過剰'],['am1','アンモニア水 少量'],['am2','アンモニア水 過剰'],['cr','K2CrO4水溶液'],['scn','KSCN水溶液'],['k4','K4[Fe(CN)6]水溶液'],['k3','K3[Fe(CN)6]水溶液'],['fl','炎色反応（2回分）']];
 // p=沈殿 s=溶液の色 f=炎
 const W=f=>['p','白',f],Z=f=>['s','無',f+' となって溶ける'];
 const ION={'Ag^+':['無',{hcl:W('AgCl'),sa:['p','黒','Ag2S'],sb:['p','黒','Ag2S'],na1:['p','褐','Ag2O'],na2:['p','褐','Ag2O'],am1:['p','褐','Ag2O'],am2:Z('[Ag(NH3)2]^+'),cr:['p','暗赤','Ag2CrO4']},'塩酸で白、アンモニア過剰で溶けるのが決め手。'],
 'Pb^2+':['無',{hcl:W('PbCl2'),h2so4:W('PbSO4'),sa:['p','黒','PbS'],sb:['p','黒','PbS'],na1:W('Pb(OH)2'),na2:Z('[Pb(OH)4]^2-'),am1:W('Pb(OH)2'),am2:W('Pb(OH)2'),cr:['p','黄','PbCrO4']},'塩酸でも硫酸でも白色沈殿になるのは Pb^2+。'],
-'Cu^2+':['青',{sa:['p','黒','CuS'],sb:['p','黒','CuS'],na1:['p','青白','Cu(OH)2'],na2:['p','青白','Cu(OH)2'],am1:['p','青白','Cu(OH)2'],am2:['s','深青','[Cu(NH3)4]^2+ となって溶ける'],fl:['f','青緑','']},'青い水溶液、アンモニア過剰で深青色。'],
-'Fe^2+':['淡緑',{sb:['p','黒','FeS'],na1:['p','緑白','Fe(OH)2'],na2:['p','緑白','Fe(OH)2'],am1:['p','緑白','Fe(OH)2'],am2:['p','緑白','Fe(OH)2']},'緑白色沈殿は過剰の塩基にも溶けない。'],
-'Fe^3+':['黄褐',{sa:['p','白','S（Fe^3+ は還元されて淡緑色の Fe^2+ に）'],sb:['p','黒','硫化鉄'],na1:['p','赤褐','水酸化鉄(III)'],na2:['p','赤褐','水酸化鉄(III)'],am1:['p','赤褐','水酸化鉄(III)'],am2:['p','赤褐','水酸化鉄(III)']},'赤褐色沈殿は過剰の塩基にも溶けない。'],
+'Cu^2+':['青',{k4:['p','赤褐','Cu2[Fe(CN)6]'],sa:['p','黒','CuS'],sb:['p','黒','CuS'],na1:['p','青白','Cu(OH)2'],na2:['p','青白','Cu(OH)2'],am1:['p','青白','Cu(OH)2'],am2:['s','深青','[Cu(NH3)4]^2+ となって溶ける'],fl:['f','青緑','']},'青い水溶液、アンモニア過剰で深青色。'],
+'Fe^2+':['淡緑',{k3:['p','濃青','ターンブルブルー'],k4:['p','青白','空気中で青くなる沈殿'],sb:['p','黒','FeS'],na1:['p','緑白','Fe(OH)2'],na2:['p','緑白','Fe(OH)2'],am1:['p','緑白','Fe(OH)2'],am2:['p','緑白','Fe(OH)2']},'緑白色沈殿は過剰の塩基にも溶けない。K3[Fe(CN)6] で濃青色の沈殿。'],
+'Fe^3+':['黄褐',{scn:['c','血赤','[Fe(SCN)]^2+ などの錯イオン'],k4:['p','濃青','ベルリンブルー'],k3:['c','褐','褐色の溶液'],sa:['p','白','S（Fe^3+ は還元されて淡緑色の Fe^2+ に）'],sb:['p','黒','硫化鉄'],na1:['p','赤褐','水酸化鉄(III)'],na2:['p','赤褐','水酸化鉄(III)'],am1:['p','赤褐','水酸化鉄(III)'],am2:['p','赤褐','水酸化鉄(III)']},'赤褐色沈殿は過剰の塩基にも溶けない。KSCN で血赤色、K4[Fe(CN)6] で濃青色の沈殿。'],
 'Al^3+':['無',{sb:W('Al(OH)3'),na1:W('Al(OH)3'),na2:Z('[Al(OH)4]^-'),am1:W('Al(OH)3'),am2:W('Al(OH)3')},'NaOH 過剰には溶け、アンモニア過剰には溶けない。'],
 'Zn^2+':['無',{sb:W('ZnS'),na1:W('Zn(OH)2'),na2:Z('[Zn(OH)4]^2-'),am1:W('Zn(OH)2'),am2:Z('[Zn(NH3)4]^2+')},'NaOH 過剰にもアンモニア過剰にも溶ける。'],
 'Ca^2+':['無',{h2so4:W('CaSO4'),fl:['f','橙赤','']},'硫酸で白、クロム酸では沈殿せず、炎は橙赤。'],
 'Ba^2+':['無',{h2so4:W('BaSO4'),cr:['p','黄','BaCrO4'],fl:['f','黄緑','']},'硫酸で白、クロム酸で黄、炎は黄緑。'],
 'Na^+':['無',{fl:['f','黄','']},'ほとんど沈殿をつくらない。炎色反応で見分ける。'],
-'K^+':['無',{fl:['f','赤紫','']},'ほとんど沈殿をつくらない。炎色反応で見分ける。']};
+'K^+':['無',{fl:['f','赤紫','']},'ほとんど沈殿をつくらない。炎色反応で見分ける。'],
+'Li^+':['無',{fl:['f','赤','']},'ほとんど沈殿をつくらない。炎色は赤（Sr の深赤と見分ける）。'],
+'Mg^2+':['無',{na1:W('Mg(OH)2'),na2:W('Mg(OH)2'),am1:W('Mg(OH)2'),am2:W('Mg(OH)2')},'NaOH でもアンモニア水でも白色沈殿で、過剰にしても溶けない。炎色反応はない。'],
+'Sr^2+':['無',{h2so4:W('SrSO4'),fl:['f','深赤','']},'硫酸で白色沈殿、炎色は深赤（紅色）。'],
+'Ni^2+':['緑',{sb:['p','黒','NiS'],na1:['p','緑','Ni(OH)2'],na2:['p','緑','Ni(OH)2'],am1:['p','緑','Ni(OH)2'],am2:['s','淡紫','[Ni(NH3)6]^2+ となって溶ける']},'緑色の水溶液。アンモニア水を過剰に加えると青紫色の錯イオンになって溶ける。'],
+'Mn^2+':['淡桃',{sb:['p','淡桃','MnS'],na1:W('Mn(OH)2'),na2:W('Mn(OH)2'),am1:W('Mn(OH)2'),am2:W('Mn(OH)2')},'ほぼ無色（淡桃色）。塩基性で H2S を通すと淡桃色の MnS が沈殿する。']};
 function ionStart(){G={ions:mix(Object.keys(ION)).slice(0,5),i:0,score:0,ok:0};ionAsk()}
 function ionAsk(){if(G.i>=5){const nb=G.score>S.ion;if(nb){S.ion=G.score;save()}const g=G;show(`<header class="res"><div class="w"><p>未知イオン</p><h2>${g.score}点</h2><p>5本中${g.ok}本を判定　${nb?'自己ベスト更新':'自己ベスト '+S.ion+'点'}</p></div></header><div class="w" style="max-width:680px;padding-top:20px"><div class="two"><button class="go" id="ag">次の5本を調べる</button><button class="sub" id="hm">棚に戻る</button></div></div>`);$('#ag').onclick=ionStart;$('#hm').onclick=home;return}
 const id=G.ions[G.i],[base,rx,why]=ION[id];let left=5,sel=null;
 show(hud(G.i/5*100,G.score+'点')+`<div class="w play"><p class="tag">試料 ${G.i+1} / 5</p><p class="q">金属イオンが1種類だけ入っている。正体は？</p><div class="bench"><div id="tb">${tube(base,'s')}</div><ul class="log" id="lg"><li><b>最初の水溶液</b>${base=='無'?'無色':base+'色'}</li></ul></div><p><b>試薬を加える</b>　<span class="tag" id="lf"></span></p><div class="rg">${RG.map(([k,n])=>`<button data-r="${k}">${F(n)}</button>`).join('')}</div><p><b>判定する</b></p><div class="ions">${Object.keys(ION).map(k=>`<button data-i="${k}" aria-pressed="false">${F(k)}</button>`).join('')}</div><button class="go" id="ok" disabled>このイオンで判定</button></div>`);
 $('#bk').onclick=home;const lf=()=>{$('#lf').textContent=`残り${left}回（少ないほど高得点・毎回新しい試料に加える）`;app.querySelectorAll('[data-r]').forEach(b=>{if(left<(b.dataset.r=='fl'?2:1))b.disabled=true})};lf();
-on('[data-r]',b=>{const k=b.dataset.r;b.disabled=true;left-=k=='fl'?2:1;lf();const r=rx[k];let t,svg;if(!r){t=k=='fl'?'特徴的な炎色は見られない':'入試で問われる沈殿は生じない';svg=tube(k=='fl'?'淡青':k=='cr'?'黄':base,k=='fl'?'f':'s')}else{const c=r[1]=='無'?'無色':r[1]+'色';t=r[0]=='f'?`${c}の炎`:r[0]=='p'?`${c}の${k=='sa'&&id=='Fe^3+'?'濁り':'沈殿'}`:`いったん沈殿し、${c}の溶液になる`;svg=tube(r[1],r[0],'drop')}
+on('[data-r]',b=>{const k=b.dataset.r;b.disabled=true;left-=k=='fl'?2:1;lf();const r=rx[k];let t,svg;if(!r){t=k=='fl'?'特徴的な炎色は見られない':['scn','k3','k4'].includes(k)?'変化は見られない':'入試で問われる沈殿は生じない';svg=tube(k=='fl'?'淡青':k=='cr'?'黄':base,k=='fl'?'f':'s')}else{const c=r[1]=='無'?'無色':r[1]+'色';t=r[0]=='f'?`${c}の炎`:r[0]=='p'?`${c}の${k=='sa'&&id=='Fe^3+'?'濁り':'沈殿'}`:r[0]=='c'?`${c}の溶液になる`:`いったん沈殿し、${c}の溶液になる`;svg=tube(r[1],r[0]=='c'?'s':r[0],'drop')}
 $('#tb').innerHTML=svg;$('#lg').insertAdjacentHTML('beforeend',`<li><b>${F(RG.find(q=>q[0]==k)[1])}</b>${t}</li>`);$('#lg').scrollTop=9999;$('.bench').scrollIntoView({block:'nearest'})});
 on('[data-i]',b=>{sel=b.dataset.i;app.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',e==b));$('#ok').disabled=false});
 $('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);G.score+=p;if(ok){G.ok++;S.xp+=p>>2;save()}$('#sc').textContent=G.score+'点';

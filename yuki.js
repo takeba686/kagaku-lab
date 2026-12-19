@@ -493,7 +493,11 @@ const ORG={'エタノール':['CH3CH2OH',{wat:Wt,na:H2,io:IO},'H2 が出てヨ�
 'サリチル酸':['#1OH,2COOH',{wat:SP0,na:H2,bic:CO2,fe:['s','赤紫','赤紫色になる'],oh:DS},'FeCl3 で呈色し、CO2 も出る。'],
 '安息香酸':['#1COOH',{wat:SP0,na:H2,bic:CO2,oh:DS},'水に溶けにくい固体で CO2 が出る。FeCl3 では呈色しない。'],
 'サリチル酸メチル':['#1OH,2COOCH3',{wat:['d','無','溶けずに油状で沈む'],na:H2,fe:['s','赤紫','赤紫色になる'],oh:['s','無','けん化されて均一になる']},'FeCl3 で呈色するが CO2 は出ない。'],
-'ニトロベンゼン':['#1NO2',{wat:['d','淡黄','淡黄色の油が沈む']},'淡黄色の油が沈み、ほかの試薬には反応しない。']};
+'ニトロベンゼン':['#1NO2',{wat:['d','淡黄','淡黄色の油が沈む']},'淡黄色の油が沈み、ほかの試薬には反応しない。'],
+'ベンズアルデヒド':['#1CHO',{wat:['d','無','溶けにくく油状で沈む'],ag:AG},'銀鏡反応は陽性、ヨードホルムは陰性。水より少し重い油。'],
+'乳酸':['CH3CH(OH)COOH',{wat:Wt,na:H2,bic:CO2,io:IO},'CO2 が出て、ヨードホルムも陽性（CH3CH(OH)- をもつ）。酢酸との違いはここ。'],
+'マレイン酸':['%MAc',{wat:Wt,na:H2,bic:CO2,br:['s','無','赤褐色が消える']},'水によく溶け、CO2 を出し、C=C があるので臭素水も脱色する。'],
+'フマル酸':['%FUM',{wat:SP0,na:H2,bic:CO2,br:['s','無','赤褐色が消える']},'マレイン酸と同じ反応をするが、水に溶けにくい（トランス形）。']};
 
 /* ---------- 思考問題 ---------- */
 // 題名|難度|分野|本文   続く行が小問: 問|正解|誤|誤|誤|ヒント|解説
@@ -782,14 +786,14 @@ const pick=(l,n)=>mix(l).sort((a,b)=>(box(a)??.5)-(box(b)??.5)).slice(0,n);
 const nextTh=()=>TH.find(t=>!S.th[t.id])||mix(TH).sort((a,b)=>S.th[a.id]-S.th[b.id])[0];
 function home(){clearInterval(timer);G=null;const ri=RANK.findLastIndex(r=>S.xp>=r[0]),nx=RANK[ri+1],w=weak().length,td=TH.filter(t=>S.th[t.id]).length,nt=nextTh();
 show(`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron">理論</a><a href="#muki">無機</a><a href="#yuki" aria-current="page">有機</a><a href="#rank">順位</a></nav><h1>有機化学ラボ</h1>${SP.AZO[1]()}<div class="rank"><b>${RANK[ri][1]}</b><span>正解済み ${got(ALL)} / ${ALL.length}問</span></div><div class="bar"><i style="width:${nx?(S.xp-RANK[ri][0])/(nx[0]-RANK[ri][0])*100:100}%"></i></div>${S.ses?`<button class="go" id="cont">続きから　${sesName()}</button>`:''}<button class="${S.ses?'sub':'go'}" id="auto">おまかせ10問を始める</button></div></header>
-<div class="w"><div class="modes"><button id="m-org">${tube('赤紫','s')}<span><b>未知化合物</b><small>試薬を加えて正体を推理</small></span></button><button id="m-rt">${icon('r')}<span><b>合成ルート</b><small>試薬を選んで目的物へ</small></span></button><button id="m-nm">${icon('h')}<span><b>構造と名前</b><small>${NAMES.length}種類の化合物</small></span></button><button id="m-col">${tube('黄','p')}<span><b>色あて</b><small>沈殿・呈色・銀鏡</small></span></button><button id="m-kno">${tube('橙赤','d')}<span><b>知識4択</b><small>${CH.length}分野 ${K.length}問</small></span></button><button id="m-time">${tube('青緑','f')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button></div></div>
+<div class="w"><div class="modes"><button id="m-org">${tube('赤紫','s')}<span><b>未知化合物</b><small>試薬を加えて正体を推理</small></span></button><button id="m-rt">${icon('r')}<span><b>合成ルート</b><small>試薬を選んで目的物へ</small></span></button><button id="m-nm">${icon('h')}<span><b>構造と名前</b><small>${NAMES.length}種類の化合物</small></span></button><button id="m-col">${tube('黄','p')}<span><b>色あて</b><small>沈殿・呈色・銀鏡</small></span></button><button id="m-kno">${tube('橙赤','d')}<span><b>知識4択</b><small>${CH.length}分野 ${K.length}問</small></span></button><button id="m-time">${tube('青緑','f')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button></div></div>
 <section class="think"><div class="w"><h2>思考問題</h2><p>構造決定や計算を、小問をつないで解く。${td} / ${TH.length}題クリア</p><div class="bar"><i style="width:${td/TH.length*100}%"></i></div><div class="two"><button class="go" id="th1">「${F(nt.t)}」を解く</button><button class="sub" id="thl">一覧から選ぶ</button></div></div></section>
 <div class="w"><div class="hd"><h2>反応式の棚</h2><div class="seg" role="group" aria-label="難しさ"><button id="lv0" aria-pressed="${!S.coef}">生成物だけ</button><button id="lv1" aria-pressed="${S.coef}">係数まで</button></div></div>
 <div class="shelf">${STAGES.map(([n,c],i)=>{const l=R.filter(r=>r.si==i),g=got(l);return`<button data-s="${i}">${flask(c,g/l.length)}<span class="bd">${n.replace(/と|ない/,"$&<wbr>")}<small>${g} / ${l.length}</small></span></button>`}).join('')}</div>
 <div style="padding-top:24px"><button class="sub" style="width:100%" id="weak" ${w?'':'disabled'}>${w?`間違えた${w}問を復習する`:'間違えた問題はまだありません'}</button></div>
 <div class="foot"><span id="sv"></span> <button id="rs">記録を消す</button></div></div>`);
 atHome=true;note();if(S.ses)$('#cont').onclick=resume;const go=n=>start(n,drawQ(n));
-$('#auto').onclick=()=>go('おまかせ');$('#m-org').onclick=orgStart;$('#m-rt').onclick=rtStart;$('#m-nm').onclick=()=>go('構造と名前');$('#m-col').onclick=()=>go('色あて');$('#m-kno').onclick=chapters;$('#m-time').onclick=timeStart;$('#th1').onclick=()=>think(nt);$('#thl').onclick=thList;
+$('#auto').onclick=()=>go('おまかせ');$('#m-org').onclick=orgStart;$('#m-rt').onclick=rtStart;$('#m-nm').onclick=()=>go('構造と名前');$('#m-col').onclick=()=>go('色あて');$('#m-kno').onclick=chapters;$('#m-time').onclick=timeStart;$('#m-nt').onclick=()=>{atHome=false;NOTE(app,'yuki',home)};$('#th1').onclick=()=>think(nt);$('#thl').onclick=thList;
 $('#weak').onclick=()=>go('苦手の復習');
 [0,1].forEach(v=>$('#lv'+v).onclick=()=>{S.coef=!!v;save();$('#lv0').setAttribute('aria-pressed',!v);$('#lv1').setAttribute('aria-pressed',!!v)});
 on('[data-s]',b=>go(STAGES[b.dataset.s][0]));

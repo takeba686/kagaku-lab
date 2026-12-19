@@ -507,8 +507,8 @@ ar:()=>fr(pg([[.1,.95],[.6,.08]])+pg([[.1,.62],[.95,.3]],C2)+tx(.31,.7,'P')+tx(.
 ks:()=>fr(`<path d="M${Array.from({length:41},(_,i)=>{const x=.1+i*.0225;return X(x)+' '+Y(.095/x)}).join('L')}L${X(1)} ${Y(.95)}Z" fill="var(--gas)"/>`+pl(x=>.095/x,.1,1)+dt(.6,.6,IK)+tx(.66,.62,'P')+tx(.42,.33,'曲線：飽和溶液','start'),'[Cl⁻]','[Ag⁺]'),
 tw:()=>phG(gl(.5,0,.5,1)+curve({w:[['x',.1]]},'b')+tX([0,5,10,15,20],v=>v/20))};
 /* pH：電荷のつり合いを二分法で解く */
-const KA={ac:2.7e-5,x:2.51e-5,am:4.35e-10};
-const pH=s=>{let lo=-1,hi=15;for(let i=0;i<60;i++){const p=(lo+hi)/2,h=10**-p;let q=h-1e-14/h+(s.c||0)-(s.a||0);for(const[k,c]of s.w||[]){if(k=='am')q+=c*h/(h+KA.am);else if(k=='ca'){const a=4.5e-7,b=4.7e-11;q-=c*(a*h+2*a*b)/(h*h+a*h+a*b)}else q-=c*KA[k]/(KA[k]+h)}if(q>0)lo=p;else hi=p}return(lo+hi)/2};
+const KA={ac:2.7e-5,x:2.51e-5,am:4.35e-10,hs:1.0e-2,al:1.1e-5,cu:1.0e-8,fe:1.0e-9,hp:2.4e-12},K2={ca:[4.5e-7,4.7e-11],ox:[5.6e-2,1.5e-4],s3:[1.4e-2,6.3e-8]};
+const pH=s=>{let lo=-1,hi=15;for(let i=0;i<60;i++){const p=(lo+hi)/2,h=10**-p;let q=h-1e-14/h+(s.c||0)-(s.a||0);for(const[k,c]of s.w||[]){if(k=='am')q+=c*h/(h+KA.am);else if(K2[k]){const[a,b]=K2[k];q-=c*(a*h+2*a*b)/(h*h+a*h+a*b)}else q-=c*KA[k]/(KA[k]+h)}if(q>0)lo=p;else hi=p}return(lo+hi)/2};
 const titr=(s,t,v)=>{const f=10/(10+v),d=.1*v/(10+v);return pH({c:(s.c||0)*f+(t=='b'?d:0),a:(s.a||0)*f+(t=='a'?d:0),w:(s.w||[]).map(([k,c])=>[k,c*f])})};
 const curve=(s,t,max=20,c)=>pg(Array.from({length:241},(_,i)=>[i/240,titr(s,t,i/240*max)/14]),c);
 /* ---------- ホーム ---------- */
@@ -521,14 +521,14 @@ const blend=(l,k,n,s)=>{const o=[...pick(l.filter(x=>kind(x)=='k'),k),...pick(l.
 const ask=(n,f)=>start(n,f(),f);
 function home(){clearInterval(timer);G=null;const ri=RANK.findLastIndex(r=>S.xp>=r[0]),nx=RANK[ri+1],w=weak().length;
 show(`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron" aria-current="page">理論</a><a href="#muki">無機</a><a href="#yuki">有機</a><a href="#rank">順位</a></nav><h1>理論化学ラボ</h1><div class="rank"><b>${RANK[ri][1]}</b><span>正解済み ${got(ALL)} / ${ALL.length}問</span></div><div class="bar"><i style="width:${nx?(S.xp-RANK[ri][0])/(nx[0]-RANK[ri][0])*100:100}%"></i></div><button class="go" id="auto">暗記・暗算・思考ミックス10問</button></div></header>
-<div class="w"><div class="modes"><button id="m-lab">${ICO.lab}<span><b>未知の水溶液</b><small>測って正体を推理</small></span></button><button id="m-eq">${ICO.eq}<span><b>平衡シフト</b><small>右・左・動かない</small></span></button><button id="m-n">${ICO.n}<span><b>暗算ラン</b><small>数値は毎回変わる</small></span></button><button id="m-s">${ICO.s}<span><b>思考問題</b><small>グラフと理由</small></span></button><button id="m-r">${ICO.r}<span><b>式の組み立て</b><small>電極・半反応式</small></span></button><button id="m-t">${ICO.t}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button></div>
+<div class="w"><div class="modes"><button id="m-lab">${ICO.lab}<span><b>未知の水溶液</b><small>知識で正体を絞る</small></span></button><button id="m-eq">${ICO.eq}<span><b>平衡シフト</b><small>右・左・動かない</small></span></button><button id="m-n">${ICO.n}<span><b>暗算ラン</b><small>数値は毎回変わる</small></span></button><button id="m-s">${ICO.s}<span><b>思考問題</b><small>グラフと理由</small></span></button><button id="m-r">${ICO.r}<span><b>式の組み立て</b><small>電極・半反応式</small></span></button><button id="m-t">${ICO.t}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button></div>
 <div class="hd"><h2>単元の棚</h2><div class="seg" role="group" aria-label="問題の種類">${[['','全部'],['k','暗記'],['n','暗算'],['s','思考']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${S.fl==k}">${n}</button>`).join('')}</div></div>
 <div class="shelf" id="sh"></div>
 <div style="padding-top:24px"><button class="sub" style="width:100%" id="weak" ${w?'':'disabled'}>${w?`間違えた${w}問を復習する`:'間違えた問題はまだありません'}</button></div>
 <div class="foot"><span id="st" role="status">${stat}</span><button id="rs">記録を消す</button></div></div>`);
 const shelf=()=>{$('#sh').innerHTML=U.map(([n,c],i)=>{const l=by(S.fl).filter(r=>r.u==i),g=got(l);return`<button data-s="${i}">${cyl(c,g/l.length)}<span class="bd">${n}<small>${g} / ${l.length}</small></span></button>`}).join('');on('[data-s]',b=>{const l=by(S.fl).filter(r=>r.u==b.dataset.s);ask(U[b.dataset.s][0],()=>S.fl?pick(l,10):blend(l,5,3,2))})};shelf();
 on('[data-f]',b=>{S.fl=b.dataset.f;save();app.querySelectorAll('[data-f]').forEach(e=>e.setAttribute('aria-pressed',e==b));shelf()});
-$('#auto').onclick=()=>ask('ミックス',()=>blend(ALL,4,3,3));$('#m-n').onclick=()=>ask('暗算ラン',()=>pick(by('n'),10));$('#m-s').onclick=()=>ask('思考問題',()=>pick(S3,10));$('#m-r').onclick=()=>ask('式の組み立て',()=>pick(R,10));$('#m-t').onclick=timeStart;$('#m-lab').onclick=labStart;$('#m-eq').onclick=eqStart;
+$('#auto').onclick=()=>ask('ミックス',()=>blend(ALL,4,3,3));$('#m-n').onclick=()=>ask('暗算ラン',()=>pick(by('n'),10));$('#m-s').onclick=()=>ask('思考問題',()=>pick(S3,10));$('#m-r').onclick=()=>ask('式の組み立て',()=>pick(R,10));$('#m-t').onclick=timeStart;$('#m-nt').onclick=()=>NOTE(app,'riron',home);$('#m-lab').onclick=labStart;$('#m-eq').onclick=eqStart;
 $('#weak').onclick=()=>ask('苦手の復習',()=>mix(weak()).slice(0,10));
 let arm=0;$('#rs').onclick=e=>{if(!arm){arm=1;e.target.textContent='もう一度押すと全部消えます';return}S=S0();S.rs=Date.now();save();home()}}
 /* ---------- 出題 ---------- */
@@ -598,24 +598,65 @@ const[q,op,a,m,h]=g.l[g.i];show(hud(g.i/g.l.length*100,g.score+'点')+`<div clas
 on('[data-v]',b=>{const ok=+b.dataset.v==a;app.querySelectorAll('[data-v]').forEach(e=>{e.disabled=true;e.style.opacity=1;if(+e.dataset.v==a)e.classList.add('y')});if(!ok)b.classList.add('n');$('#tl').style.transform=`translateY(${a*26}px)`;$('#tr').style.transform=`translateY(${-a*26}px)`;
 if(ok){g.combo++;g.ok++;const p=10+Math.min(g.combo-1,5)*2;g.score+=p;S.xp+=p>>2;save()}else{g.combo=0;g.miss.push({q:F(q)+'<br>'+F(op),a:DN[a]})}$('#sc').textContent=g.score+'点';sheet(ok,ok?okT():'不正解',`平衡は <b>${a?DN[a]+'移動する':'動かない'}</b>`,m,()=>{g.i++;eqAsk()})})}
 /* ---------- 未知の水溶液 ---------- */
-const SOL={'HCl':{a:.1,i:2,cl:1,b:2,y:'強酸で pH 1。薄めると pH が1上がる。'},'H2SO4':{a:.2,i:3,b:2,y:'2価の強酸なので、中和に NaOH が2倍（20 mL）必要。'},'CH3COOH':{w:[['ac',.1]],i:1,b:1,y:'弱酸。pH は約3で、10倍に薄めても0.5しか上がらない。'},'NaCl':{c:.1,a:.1,i:2,cl:1,b:2,y:'強酸と強塩基の塩で中性。'},'CaCl2':{c:.2,a:.2,i:3,cl:1,b:2,so:'白',y:'中性で、粒子の数が3倍。硫酸で CaSO4 が沈殿する。'},'グルコース':{i:1,b:0,y:'電離しないので電気を通さない。'},'CH3COONa':{c:.1,w:[['ac',.1]],i:2,b:2,y:'弱酸と強塩基の塩。加水分解で弱塩基性。'},'NH4Cl':{a:.1,w:[['am',.1]],i:2,cl:1,b:2,y:'強酸と弱塩基の塩。加水分解で弱酸性。'},'NaOH':{c:.1,i:2,b:2,y:'強塩基で pH 13。薄めると pH が1下がる。'},'Ba(OH)2':{c:.2,i:3,b:2,so:'白',y:'2価の強塩基。硫酸で BaSO4 が沈殿する。'},'NH3':{w:[['am',.1]],i:1,b:1,y:'弱塩基。中和点は酸性側。'},'Na2CO3':{c:.2,w:[['ca',.1]],i:3,b:2,so:'泡',y:'塩酸での滴定曲線が2段になる。酸で CO2 が出る。'}};
-const TS=[['lit','リトマス紙',1],['bulb','電気を通すか',1],['fp','凝固点を測る',1],['dil','10倍に薄めたときの pH の変化',1],['ag','硝酸で酸性にして AgNO3 水溶液',1],['so','希硫酸を加える',1],['ph','pH を測る（2回分）',2],['tb','NaOH で滴定（2回分）',2],['ta','塩酸で滴定（2回分）',2]];
+/* 未知の水溶液。候補は「pH の近い物質」から6つ出すので、pH と滴定だけでは決まらない。
+   an=陰イオン ca=金属イオン fl=炎色 sm=におい nh=NH3 が出る red=還元剤（h:H2O2 ox:シュウ酸 i:I- 1:その他） ox=酸化剤 sug=還元糖 col=色 */
+const SOL={'HCl':{a:.1,i:2,b:2,an:'Cl',y:'強酸。AgNO3 で白色の AgCl が沈殿し、炎色反応はない。'},
+'HNO3':{a:.1,i:2,b:2,an:'NO3',y:'強酸。AgNO3 でも BaCl2 でも沈殿しない。塩酸との違いはここ。'},
+'H2SO4':{a:.2,i:3,b:2,an:'SO4',y:'2価の強酸。BaCl2 で白色の BaSO4、中和に NaOH が 20 mL 必要。'},
+'NaHSO4':{c:.1,a:.1,w:[['hs',.1]],i:2.3,b:2,fl:'黄',an:'SO4',y:'酸性塩で強い酸性。BaCl2 で白色沈殿、炎色は黄。中和の NaOH は H2SO4 の半分の 10 mL。'},
+'CH3COOH':{w:[['ac',.1]],i:1,b:1,sm:'酢のにおいがする',y:'弱酸。pH は約3で、電気をわずかに通す。酢のにおい。'},
+'(COOH)2':{w:[['ox',.1]],i:1.5,b:1,an:'C2O4',red:'ox',y:'2価の酸で還元剤。硫酸酸性の KMnO4 を温めると脱色して CO2 を出す。BaCl2 で白色沈殿。'},
+'NaOH':{c:.1,i:2,b:2,fl:'黄',y:'強塩基。炎色は黄。'},
+'Ba(OH)2':{c:.2,i:3,b:2,fl:'黄緑',y:'2価の強塩基。炎色は黄緑で、中和に塩酸が 20 mL 必要。'},
+'NH3':{w:[['am',.1]],i:1,b:1,sm:'刺激臭がする',nh:1,y:'弱塩基。刺激臭があり、電気はわずかに通す。'},
+'Na2CO3':{c:.2,w:[['ca',.1]],i:3,b:2,fl:'黄',an:'CO3',y:'塩基性。塩酸で CO2、BaCl2 で白色の BaCO3。塩酸で滴定すると2段になる。'},
+'NaHCO3':{c:.1,w:[['ca',.1]],i:2,b:2,fl:'黄',an:'HCO3',y:'弱い塩基性（pH 約8）。塩酸で CO2 が出るが、BaCl2 では沈殿しない。'},
+'CH3COONa':{c:.1,w:[['ac',.1]],i:2,b:2,fl:'黄',y:'弱酸と強塩基の塩で弱塩基性。塩酸を加えても気体は出ない。'},
+'Na2SO3':{c:.2,w:[['s3',.1]],i:3,b:2,fl:'黄',an:'SO3',red:1,y:'塩基性で還元剤。塩酸で刺激臭の SO2、KMnO4 を脱色、BaCl2 で白色沈殿。'},
+'NaCl':{c:.1,a:.1,i:2,b:2,fl:'黄',an:'Cl',y:'中性。炎色は黄、AgNO3 で白色沈殿。'},
+'KCl':{c:.1,a:.1,i:2,b:2,fl:'赤紫',an:'Cl',y:'中性。炎色は赤紫、AgNO3 で白色沈殿。'},
+'KNO3':{c:.1,a:.1,i:2,b:2,fl:'赤紫',an:'NO3',y:'中性。炎色は赤紫で、AgNO3 でも BaCl2 でも沈殿しない。'},
+'Na2SO4':{c:.2,a:.2,i:3,b:2,fl:'黄',an:'SO4',y:'中性。BaCl2 で白色沈殿、炎色は黄。'},
+'NaBr':{c:.1,a:.1,i:2,b:2,fl:'黄',an:'Br',y:'中性。AgNO3 で淡黄色の AgBr が沈殿する。'},
+'KI':{c:.1,a:.1,i:2,b:2,fl:'赤紫',an:'I',red:'i',y:'中性。AgNO3 で黄色の AgI。KMnO4 に酸化されて褐色の I2 ができる。'},
+'CaCl2':{c:.2,a:.2,i:3,b:2,fl:'橙赤',an:'Cl',ca:'Ca',y:'中性。炎色は橙赤、AgNO3 で白色沈殿。'},
+'BaCl2':{c:.2,a:.2,i:3,b:2,fl:'黄緑',an:'Cl',y:'中性。炎色は黄緑、AgNO3 で白色沈殿。'},
+'NH4Cl':{a:.1,w:[['am',.1]],i:2,b:2,an:'Cl',nh:1,y:'弱酸性の塩。NaOH と温めると NH3（刺激臭）が出る。炎色反応はない。'},
+'AlCl3':{c:.3,a:.3,w:[['al',.1]],i:4,b:2,an:'Cl',ca:'Al',y:'加水分解で酸性。NaOH で白色沈殿（過剰で溶ける）、炎色反応はない。'},
+'CuSO4':{c:.2,a:.2,w:[['cu',.1]],i:2,b:2,col:'青',fl:'青緑',an:'SO4',ca:'Cu',ox:1,y:'青色の水溶液。NaOH で青白色沈殿、炎色は青緑。I^- を酸化して I2 を出す。'},
+'FeSO4':{c:.2,a:.2,w:[['fe',.1]],i:2,b:2,col:'淡緑',an:'SO4',ca:'Fe',red:1,y:'淡緑色の水溶液。NaOH で緑白色沈殿、還元剤なので KMnO4 を脱色する。'},
+'グルコース':{i:1,b:0,sug:1,y:'非電解質で中性。フェーリング液を還元して赤色の Cu2O が沈殿する。'},
+'スクロース':{i:1,b:0,y:'非電解質で中性。還元性がないので、フェーリング液は変化しない。'},
+'H2O2':{w:[['hp',.1]],i:1,b:0,ox:1,red:'h',y:'ほぼ中性で電気を通さない。KI とデンプンで青紫（酸化剤）、KMnO4 は脱色して O2 を出す（還元剤）。'}};
+const TS=[['ph','pH を測る',1],['sm','においをかぐ',1],['bulb','電気を通すか',1],['fp','凝固点を測る',1],['dil','10倍に薄めたときの pH の変化',1],['fl','炎色反応',1],['ag','硝酸で酸性にして AgNO3 水溶液',1],['ba','BaCl2 水溶液',1],['hcl','希塩酸を加える',1],['oh','NaOH 水溶液を加えて温める',1],['mn','硫酸酸性の KMnO4 水溶液',1],['ki','KI 水溶液とデンプン',1],['fe','フェーリング液を加えて加熱',1],['tb','NaOH で滴定（2回分）',2],['ta','塩酸で滴定（2回分）',2]];
+const CLR={白:'#fff',淡黄:'#f4ecac',黄:'#f7d21e',青白:'#a5d3ea',緑白:'#c3dcc0',赤:'#d62a22'},N='変化は見られない';
+// [結果, 試験管の絵, 滴定曲線, 液の色]
 const test=(k,id)=>{const s=SOL[id],p=pH(s);
-if(k=='lit')return p<6.5?['青色リトマス紙が赤色に変わる']:p>7.5?['赤色リトマス紙が青色に変わる']:['どちらの色も変わらない'];
-if(k=='bulb')return[['ほとんど電気を通さない','わずかに電気を通す','よく電気を通す'][s.b]];
-if(k=='fp')return[`凝固点は −${(.185*s.i).toFixed(3)} ℃（K_{f} = 1.85、0.10 mol/kg で、強電解質は完全電離とみなす）`];
-if(k=='dil'){const d=pH({c:(s.c||0)/10,a:(s.a||0)/10,w:(s.w||[]).map(([n,c])=>[n,c/10])})-p;return[Math.abs(d)<.02?'pH は変わらない':`pH が約 ${Math.abs(d).toFixed(1)} ${d>0?'大きく':'小さく'}なる`]}
-if(k=='ag')return s.cl?['白色の沈殿を生じる','p']:['見た目の変化なし'];
-if(k=='so')return s.so=='白'?['白色の沈殿を生じる','p']:s.so?['気体が発生する','g']:['見た目の変化なし'];
 if(k=='ph')return[`pH ${p.toFixed(1)}`];
+if(k=='sm')return[s.sm||'においはしない'];
+if(k=='bulb')return[['ほとんど電気を通さない','わずかに電気を通す','よく電気を通す'][s.b]];
+if(k=='fp')return[`凝固点は −${(.185*s.i).toFixed(3)} ℃（K_{f} = 1.85、0.10 mol/kg とする）`];
+if(k=='dil'){const d=pH({c:(s.c||0)/10,a:(s.a||0)/10,w:(s.w||[]).map(([n,c])=>[n,c/10])})-p;return[Math.abs(d)<.05?'pH はほとんど変わらない':`pH が約 ${Math.abs(d).toFixed(1)} ${d>0?'大きく':'小さく'}なる`]}
+if(k=='fl')return[s.fl?`${s.fl}色の炎`:'特徴的な炎色は見られない'];
+if(k=='ag'){const c={Cl:'白',Br:'淡黄',I:'黄'}[s.an];return c?[`${c}色の沈殿を生じる`,'p:'+CLR[c]]:['沈殿は生じない']}
+if(k=='ba')return['SO4','CO3','SO3','C2O4'].includes(s.an)?['白色の沈殿を生じる','p:#fff']:['沈殿は生じない'];
+if(k=='hcl')return s.an=='CO3'||s.an=='HCO3'?['においのない気体が出る（石灰水を白く濁らせる）','g']:s.an=='SO3'?['刺激臭のある気体が出る','g']:[N];
+if(k=='oh')return s.nh?['刺激臭のある気体が出る（湿った赤色リトマス紙が青くなる）','g']:s.ca=='Cu'?['青白色の沈殿を生じる','p:'+CLR.青白]:s.ca=='Fe'?['緑白色の沈殿を生じる','p:'+CLR.緑白]:s.ca=='Al'?['白色の沈殿を生じ、さらに加えると溶ける','p:#fff']:s.ca=='Ca'?['わずかに白く濁る','p:#fff']:[N];
+if(k=='mn')return({h:['赤紫色が消え、気体が出る','g',0,'#eef6f8'],ox:['温めると赤紫色が消え、気体が出る','g',0,'#eef6f8'],i:['赤紫色が消え、褐色になる','',0,'#9a5a1c'],1:['赤紫色が消える','',0,'#eef6f8']})[s.red]||['赤紫色のまま','',0,'#a0238a'];
+if(k=='ki')return s.ox?['青紫色になる','',0,'#3b2f8f']:[N];
+if(k=='fe')return s.sug?['赤色の沈殿を生じる','p:'+CLR.赤,0,'#2b8fe0']:['青色のまま','',0,'#2b8fe0'];
 return['下のグラフを見る','t',k=='tb'?'b':'a']};
 const EXT={p:'<path d="M12 122Q30 110 44 118T68 114V136Q68 142 62 142H18Q12 142 12 136Z" fill="#fff" stroke="#a9b7bb"/>',g:[[26,120],[40,104],[34,86],[50,94],[46,124],[28,98]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#7fa9b5"/>`).join('')};
+const ext=e=>e&&e.startsWith('p:')?EXT.p.replace('fill="#fff"',`fill="${e.slice(2)}"`):EXT[e]||'';
+const bin=id=>{const p=pH(SOL[id]);return p<2.5?0:p<6.5?1:p<=7.5?2:p<12.5?3:4};
+const cands=id=>{const b=bin(id);return mix([id,...mix(Object.keys(SOL).filter(k=>k!=id)).sort((x,y)=>Math.abs(bin(x)-b)-Math.abs(bin(y)-b)).slice(0,5)])};
+const BC={青:'#8fc3ee',淡緑:'#cfe8bf'};
 function labStart(){G={ids:mix(Object.keys(SOL)).slice(0,5),i:0,score:0,ok:0,miss:[]};labAsk()}
 function labAsk(){const g=G;if(g.i>=5){const nb=g.score>S.lab;if(nb){S.lab=g.score;save()}return fin('未知の水溶液',g.score+'点',`5本中${g.ok}本を判定　${nb?'自己ベスト更新':'自己ベスト '+S.lab+'点'}`,g.miss,[['次の5本を調べる',labStart]])}
-const id=g.ids[g.i];let left=5,sel=null,first=1;
-show(hud(g.i/5*100,g.score+'点')+`<div class="w play"><p class="tag">試料 ${g.i+1} / 5</p><p class="q">無色の 0.10 mol/L 水溶液が 10 mL ずつある。溶けているのは？</p><div class="bench"><div id="tb">${beaker('#cfe9f2')}</div><ul class="log" id="lg"><li>測定を選ぶと、ここに結果がたまる。少ない測定で当てるほど高得点。</li></ul></div><div id="gr"></div><p><b>測定する</b>　<span class="tag" id="lf"></span></p><div class="rg">${TS.map(([k,n])=>`<button data-r="${k}">${F(n)}</button>`).join('')}</div><p><b>判定する</b></p><div class="ions">${Object.keys(SOL).map(k=>`<button data-i="${k}" aria-pressed="false">${F(k)}</button>`).join('')}</div><button class="go" id="ok" disabled>この物質で判定</button></div>`);
+const id=g.ids[g.i],s0=SOL[id],bc=BC[s0.col]||'#cfe9f2',C6=cands(id);let left=5,sel=null;
+show(hud(g.i/5*100,g.score+'点')+`<div class="w play"><p class="tag">試料 ${g.i+1} / 5</p><p class="q">0.10 mol/L の水溶液が 10 mL ずつある。溶けているのは、下の6つのどれ？</p><div class="bench"><div id="tb">${beaker(bc)}</div><ul class="log" id="lg"><li><b>見た目</b>${s0.col?s0.col+'色':'無色'}の水溶液。測定の結果はここにたまる。少ない測定で当てるほど高得点。</li></ul></div><div id="gr"></div><p><b>候補</b>（pH の近いものが並ぶ）</p><div class="ions">${C6.map(k=>`<button data-i="${k}" aria-pressed="false">${F(k)}</button>`).join('')}</div><p><b>測定する</b>　<span class="tag" id="lf"></span></p><div class="rg">${TS.map(([k,n])=>`<button data-r="${k}">${F(n)}</button>`).join('')}</div><button class="go" id="ok" disabled>この物質で判定</button></div>`);
 $('#bk').onclick=home;const cost=k=>TS.find(t=>t[0]==k)[2],lf=()=>{$('#lf').textContent=`残り${left}回`;app.querySelectorAll('[data-r]').forEach(b=>{if(left<cost(b.dataset.r))b.disabled=true})};lf();
-on('[data-r]',b=>{const k=b.dataset.r,[t,e,gr]=test(k,id);b.disabled=true;left-=cost(k);lf();if(first){first=0;$('#lg').innerHTML=''}$('#lg').insertAdjacentHTML('beforeend',`<li><b>${F(TS.find(q=>q[0]==k)[1].replace('（2回分）',''))}</b>${F(t)}</li>`);$('#tb').innerHTML=beaker('#cfe9f2',EXT[e]||'');
+on('[data-r]',b=>{const k=b.dataset.r,[t,e,gr,c]=test(k,id);b.disabled=true;left-=cost(k);lf();$('#lg').insertAdjacentHTML('beforeend',`<li><b>${F(TS.find(q=>q[0]==k)[1].replace('（2回分）',''))}</b>${F(t)}</li>`);$('#tb').innerHTML=beaker(c||bc,ext(e));$('#lg').scrollTop=9999;
 if(gr)$('#gr').insertAdjacentHTML('beforeend',`<div class="fig">${phG(curve(SOL[id],gr,30)+tX([0,10,20,30],v=>v/30))}<p class="tag" style="text-align:center">0.10 mol/L の${gr=='b'?' NaOH 水溶液':'塩酸'}を滴下</p></div>`);$(gr?'#gr':'.bench').scrollIntoView({block:'nearest'})});
 on('[data-i]',b=>{sel=b.dataset.i;app.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',e==b));$('#ok').disabled=false});
 $('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);g.score+=p;if(ok){g.ok++;S.xp+=p>>2;save()}else g.miss.push({q:`${F(sel)} と答えた試料`,a:F(id)});$('#sc').textContent=g.score+'点';sheet(ok,ok?`正解　+${p}点`:'不正解',`正体は <b>${F(id)}</b>（pH ${pH(SOL[id]).toFixed(1)}）`,SOL[id].y,()=>{g.i++;labAsk()})}}
