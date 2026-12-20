@@ -7,7 +7,7 @@ service cloud.firestore {
     match /users/{uid}/labs/{lab} {
       allow read, delete: if me(uid);
       allow write: if me(uid)
-        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango']
+        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri']
         && request.resource.data.json is string
         && request.resource.data.json.size() < 200000;
     }
@@ -49,6 +49,32 @@ service cloud.firestore {
       allow delete: if me(uid);
       allow create: if me(uid) && kanbunRow();
       allow update: if me(uid) && kanbunRow()
+        && request.resource.data.xp >= resource.data.get('xp', 0)
+        && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
+    }
+
+    // ===== 物理ラボの順位 =====
+    // ログインした人は全員読める。書けるのは自分の行だけ。
+    // 経験値(xp)は増える一方で、1回の更新で増やせるのは20000ptまで。tsはサーバーの時刻でなければならない
+    function butsuriRow() {
+      let d = request.resource.data;
+      let ks = ['name', 'xp', 'wk', 'wx', 's_all', 'ch', 'ts',
+        's_mech', 's_thermo', 's_wave', 's_em', 's_atom', 's_calc',
+        't_mech', 't_thermo', 't_wave', 't_em', 't_atom', 't_calc'];
+      return d.keys().hasOnly(ks) && d.keys().hasAll(ks)
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+        && d.wk is string && d.wk.size() == 10
+        && num('xp', 10000000) && num('wx', 10000000) && d.wx <= d.xp
+        && num('s_all', 2000) && num('ch', 200)
+        && num('s_mech', 500) && num('s_thermo', 500) && num('s_wave', 500) && num('s_em', 500) && num('s_atom', 500) && num('s_calc', 500)
+        && num('t_mech', 300) && num('t_thermo', 300) && num('t_wave', 300) && num('t_em', 300) && num('t_atom', 300) && num('t_calc', 300)
+        && d.ts == request.time;
+    }
+    match /butsuri_rank/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create: if me(uid) && butsuriRow();
+      allow update: if me(uid) && butsuriRow()
         && request.resource.data.xp >= resource.data.get('xp', 0)
         && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
     }

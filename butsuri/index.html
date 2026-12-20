@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物理ラボ</title>
+<meta name="description" content="力学・熱力学・波動・電磁気・原子・微積物理。京大の穴埋め誘導形式で大学受験物理を鍛えるゲーム。">
+<meta name="theme-color" content="#1d5296">
+<meta name="claude:search" content="京大志望者向けの大学受験物理クイズゲーム。力学・熱力学・波動・電磁気・原子・微積物理の6分野を、穴埋め誘導形式の大問、数値が毎回変わる暗算ラン、次元と極限の検算、図とグラフ、60秒アタック、赤シートの暗記ノートで鍛える。単元ごとの棚に進み具合のメーターが並び、間違えた問題を復習でき、記録は保存される。化学ラボの物理版にあたる学習アプリ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css?v=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1316);--ink:light-dark(#0d2630,#e5eef1);--mut:light-dark(#566a72,#9db0b7);--line:light-dark(#b9cdd2,#2d3c42);--yel:#ffd23f;--yink:#231c00;--ok:light-dark(#12733b,#4cc77f);--ng:light-dark(#b0123f,#ff6d8c);--red:#d63a2f;--fc:#1d5296;--tint:color-mix(in srgb,var(--fc) 11%,var(--bg));--tint2:color-mix(in srgb,var(--fc) 22%,var(--bg))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-f=mech]{--fc:#1d5296}body[data-f=thermo]{--fc:#b23b2b}body[data-f=wave]{--fc:#00727c}body[data-f=em]{--fc:#5b3ea3}body[data-f=atom]{--fc:#34495e}body[data-f=calc]{--fc:#7d2c64}body[data-f=rec],body[data-f=rank]{--fc:#0d4f5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:500;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.katex{font-size:1.06em}.katex-display{margin:.4em 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-f="mech">
+
+<style>
+.hd{background:var(--fc);color:#fff;padding:14px 0 18px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:rgba(0,0,0,.22);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;color:#fff;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+.tabs a[aria-current=page]{background:#fff;color:var(--fc)}
+.ttl{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(32px,8.5vw,46px);line-height:1.1;margin:6px 0 10px;letter-spacing:.01em}
+.rank{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:8px}.rank b{font-weight:800}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.25);margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel);border-radius:8px;transition:width .5s}
+.cta{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--yel);color:var(--yink);font-weight:800;font-size:17px}
+.sub{font-size:13px;opacity:.85;margin:-4px 0 10px}
+</style>
+<div id="app"><header class="hd"><div class="wrap"><h1 class="ttl">物理ラボ</h1><p>読み込んでいます…</p></div></header></div>
+
+<style>
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.mode{display:flex;align-items:center;gap:8px;min-height:72px;padding:10px;border:0;border-radius:14px;background:var(--tint);text-align:left}
+.mode svg{flex:none;width:34px;height:34px}.mode b{display:block;font-weight:800;font-size:15.5px;line-height:1.3}.mode small{display:block;color:var(--mut);font-size:13px;line-height:1.35;text-wrap:pretty}
+@media(min-width:520px){.mode{padding:12px 14px;gap:12px}.mode svg{width:40px;height:40px}.mode b{font-size:17px}}
+.mode.wide{grid-column:1/-1}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 6px;flex-wrap:wrap}.shead h2{margin:0;font-size:20px;font-weight:800}
+.chips{display:flex;background:var(--tint);border-radius:12px;padding:4px}.chips button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 12px;font-size:14px;font-weight:800;color:var(--mut)}.chips button[aria-pressed=true]{background:var(--fc);color:#fff}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6px}
+.unit{border:0;background:none;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;border-top:6px solid transparent;position:relative}
+.unit::before{content:"";position:absolute;left:-3px;right:-3px;top:78px;height:6px;background:color-mix(in srgb,var(--mut) 70%,var(--bg))}
+.unit svg{width:76px;height:70px}.unit b{font-size:14px;font-weight:800;line-height:1.3;margin-top:10px}.unit small{font-size:13px;color:var(--mut)}
+.review{display:block;width:100%;min-height:48px;margin:16px 0 8px;border:2px solid var(--line);background:none;border-radius:12px;font-weight:800;color:var(--fc)}.review:disabled{color:var(--mut);cursor:default}
+.foot{font-size:13px;color:var(--mut);margin:14px 0 40px;line-height:1.8}.link{border:0;background:none;padding:0;text-decoration:underline;color:var(--mut);font-size:13px;min-height:32px}
+</style>
+
+<style>
+.qbar{position:sticky;top:0;z-index:5;background:var(--fc);color:#fff}.qbar .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.qbar button{border:0;background:none;color:#fff;font-size:15px;min-height:44px;padding:0 4px}.qbar .bar{flex:1;margin:0;background:rgba(255,255,255,.25)}.qbar .pt{font-weight:800;min-width:3.5em;text-align:right}
+.meta{color:var(--mut);font-size:14px;margin:18px 0 4px}.qt{font-size:18px;font-weight:800;line-height:1.65;margin:0 0 12px}
+.fig{margin:4px 0 14px;padding:10px;border-radius:12px;background:var(--tint);color:var(--ink)}.fig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.fig .ac,svg .ac{stroke:var(--fc)}.fig .acf,svg .acf{fill:var(--fc)}.fig .mu,svg .mu{stroke:var(--mut)}
+.ch{display:grid;gap:10px;margin-bottom:12px}.ch.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ch button{min-height:54px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:800;font-size:16px;text-align:left;line-height:1.45}.ch.two button{text-align:center}
+.ch button:disabled{cursor:default}.ch button.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.ch button.ng{border-color:var(--ng);box-shadow:inset 0 0 0 1px var(--ng)}.ch button.dim{opacity:.55}
+.hint{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:none;font-weight:800;font-size:15px}.hbox{background:var(--tint);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:5px solid var(--ok);box-shadow:0 -8px 24px rgba(0,0,0,.12);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+.sheet.ng{border-top-color:var(--ng)}.sheet h3{margin:0;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:19px;color:var(--ok)}.sheet.ng h3{color:var(--ng)}
+.sheet p{margin:4px 0;font-size:15px}.sheet .ex{max-height:34vh;overflow:auto}.sheet .cta{margin-top:10px}
+.pad{height:52vh}
+</style>
+
+<style>
+.card{background:var(--tint);border-radius:14px;padding:14px 16px;margin:14px 0}.card h2,.card h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.ans{list-style:none;padding:0;margin:8px 0 0}.ans li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.ans li b{flex:none;color:var(--fc)}.ans .x{color:var(--ng)}.ans .o{color:var(--ok)}
+.list{display:grid;gap:10px;margin:14px 0}.item{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;min-height:56px}.item b{display:block;font-weight:800}.item small{color:var(--mut);font-size:13px}
+.big{font-family:"Dela Gothic One",sans-serif;font-size:56px;line-height:1;margin:22px 0 4px;color:var(--fc)}
+.miss{border-top:1px solid var(--line);padding:10px 0;font-size:15px}.miss .qq{font-weight:800}
+.two-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 40px}.ghost{min-height:50px;border:2px solid var(--line);border-radius:12px;background:none;font-weight:800}
+table.note{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}.note th{text-align:left;font-size:13px;color:var(--mut);padding:6px;border-bottom:2px solid var(--line)}.note td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}.note td:first-child{font-weight:800;width:44%}
+.rs{display:block;width:100%;min-height:40px;border:0;border-radius:8px;background:none;text-align:left;padding:4px 8px;font-weight:500}.rs.on{background:var(--red);color:transparent}.rs.on *{visibility:hidden}
+.tool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.timer{font-family:"Dela Gothic One",sans-serif;font-size:20px;min-width:2.6em;text-align:right}
+</style>
+
+<style>
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.stat div{background:var(--tint);border-radius:14px;padding:12px}.stat b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:28px;line-height:1.1;color:var(--fc)}.stat small{font-size:13px;color:var(--mut)}
+.frow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.6em;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 0;text-align:left;min-height:44px}.frow .bar{margin:0;background:var(--tint2)}.frow .bar i{background:var(--c)}.frow span:last-child{text-align:right;font-size:14px;color:var(--mut)}
+.tips{margin:6px 0 0;padding-left:1.2em}.tips li{margin:4px 0}
+textarea{width:100%;min-height:84px;font:14px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}.dlg div{background:var(--bg);border-radius:16px;padding:18px;max-width:380px;width:100%}.dlg p{margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
+</style>
+
+<style>
+.lform{display:grid;gap:8px}.lform input{width:100%;min-height:48px;font:16px/1.4 inherit;font-family:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.lform input:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.card.me{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.card.me b{font-size:20px;display:block}.card.me small{color:var(--mut)}.card.me .ghost{min-height:44px;padding:0 12px;font-size:14px}
+.bgrp h2{font-size:14px;color:var(--mut);margin:14px 0 6px;font-weight:800}.bchips{display:flex;flex-wrap:wrap;gap:6px}.bchips button{min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;font-weight:800}.bchips button[aria-pressed=true]{background:var(--fc);border-color:var(--fc);color:#fff}
+.myrank{display:flex;align-items:baseline;gap:12px;background:var(--yel);color:var(--yink);border-radius:14px;padding:10px 16px;margin:6px 0 10px}.myrank b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:30px}
+.rlist{list-style:none;padding:0;margin:0 0 16px}.rlist li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}.rlist li.me{background:var(--tint);border-radius:10px}
+.rlist .pos{font-family:"Dela Gothic One",sans-serif;text-align:center;font-size:18px;color:var(--mut)}.rlist .p1{color:#c99700}.rlist .p2{color:#8a9aa5}.rlist .p3{color:#b06a3b}.rlist .nm{font-weight:800;overflow-wrap:anywhere}.rlist b{font-size:18px}.rlist small{font-size:13px;color:var(--mut);margin-left:2px}
+details.card summary{cursor:pointer;min-height:32px}
+</style>
+<script src="../config.js?v=6"></script>
+<script>window.PHYS={fields:[],field(f){this.fields.push(f)}};</script>
+<script defer src="katex/katex.min.js?v=1"></script>
+<script defer src="data/mech.js?v=1"></script>
+<script defer src="data/thermo.js?v=1"></script>
+<script defer src="data/wave.js?v=1"></script>
+<script defer src="data/em.js?v=1"></script>
+<script defer src="data/atom.js?v=1"></script>
+<script defer src="data/calc.js?v=1"></script>
+<script defer src="app.js?v=1"></script>
+</body>
+</html>
