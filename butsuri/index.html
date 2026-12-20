@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>物理ラボ</title>
-<meta name="description" content="力学・熱力学・波動・電磁気・原子・微積物理。京大の穴埋め誘導形式で大学受験物理を鍛えるゲーム。">
+<meta name="description" content="力学・熱力学・波動・電磁気・原子・微積物理。京大の穴埋め誘導形式と共通テスト型の大問で大学受験物理を鍛えるゲーム。">
 <meta name="theme-color" content="#1d5296">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="物理ラボ">
 <meta name="claude:search" content="京大志望者向けの大学受験物理クイズゲーム。力学・熱力学・波動・電磁気・原子・微積物理の6分野を、穴埋め誘導形式の大問、数値が毎回変わる暗算ラン、次元と極限の検算、図とグラフ、60秒アタック、赤シートの暗記ノートで鍛える。単元ごとの棚に進み具合のメーターが並び、間違えた問題を復習でき、記録は保存される。化学ラボの物理版にあたる学習アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
-<link rel="stylesheet" href="katex/katex.min.css?v=2">
+<link rel="stylesheet" href="katex/katex.min.css?v=3">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1316);--ink:light-dark(#0d2630,#e5eef1);--mut:light-dark(#566a72,#9db0b7);--line:light-dark(#b9cdd2,#2d3c42);--yel:#ffd23f;--yink:#231c00;--ok:light-dark(#12733b,#4cc77f);--ng:light-dark(#b0123f,#ff6d8c);--red:#d63a2f;--fc:#1d5296;--tint:color-mix(in srgb,var(--fc) 11%,var(--bg));--tint2:color-mix(in srgb,var(--fc) 22%,var(--bg))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -119,15 +119,28 @@ ol.rl{list-style:none;margin:8px 0 22px;padding:0}.rl li{display:grid;grid-templ
 .two-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.kv{list-style:none;margin:0;padding:0}.kv li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .two-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two-c .ghost{min-height:46px;font-size:14px}
 </style>
+<style>
+.ktq{border-top:2px solid var(--line);padding-top:14px;margin-top:18px}.ktn{font-family:"Dela Gothic One",sans-serif;color:var(--fc);margin:0 0 4px;font-size:18px}.ktn small{font-family:inherit;font-size:13px;color:var(--mut);margin-left:6px}
+.ktc button{display:flex;gap:10px;align-items:flex-start;text-align:left}.ktc .mk{flex:none;font-size:18px;color:var(--fc)}.ktc button[aria-pressed=true]{border-color:var(--fc);background:var(--tint);box-shadow:inset 0 0 0 2px var(--fc)}
+table.ktt{border-collapse:collapse;margin:10px 0;font-size:15px;min-width:100%}.ktt th,.ktt td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}.ktt th{background:var(--tint2);font-size:13px}
+.scroll{overflow-x:auto;max-width:100%}.scroll table{width:auto}
+.timer.warn{color:var(--yel)}.okc{color:var(--ok);font-weight:800}.ngc{color:var(--ng);font-weight:800}
+</style>
 <script src="../config.js?v=6"></script>
-<script>window.PHYS={fields:[],field(f){this.fields.push(f)}};</script>
-<script defer src="katex/katex.min.js?v=2"></script>
-<script defer src="data/mech.js?v=2"></script>
-<script defer src="data/thermo.js?v=2"></script>
-<script defer src="data/wave.js?v=2"></script>
-<script defer src="data/em.js?v=2"></script>
-<script defer src="data/atom.js?v=2"></script>
-<script defer src="data/calc.js?v=2"></script>
-<script defer src="app.js?v=2"></script>
+<script>window.PHYS={fields:[],kt:{},field(f){this.fields.push(f)},kyotei(f,a){this.kt[f]=a}};</script>
+<script defer src="katex/katex.min.js?v=3"></script>
+<script defer src="data/mech.js?v=3"></script>
+<script defer src="data/thermo.js?v=3"></script>
+<script defer src="data/wave.js?v=3"></script>
+<script defer src="data/em.js?v=3"></script>
+<script defer src="data/atom.js?v=3"></script>
+<script defer src="data/calc.js?v=3"></script>
+<script defer src="data/kt_mech.js?v=3"></script>
+<script defer src="data/kt_thermo.js?v=3"></script>
+<script defer src="data/kt_wave.js?v=3"></script>
+<script defer src="data/kt_em.js?v=3"></script>
+<script defer src="data/kt_atom.js?v=3"></script>
+<script defer src="data/kt_calc.js?v=3"></script>
+<script defer src="app.js?v=3"></script>
 </body>
 </html>

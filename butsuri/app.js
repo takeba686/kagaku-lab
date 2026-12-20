@@ -10,7 +10,7 @@ const IT = {};   // id -> item
 for (const fid of FIELDS) {
   const f = F[fid];
   f.q = f.q || []; f.gen = f.gen || []; f.chains = f.chains || []; f.notes = f.notes || [];
-  f.U = {}; f.items = [];
+  f.U = {}; f.items = []; f.kt = (PHYS.kt && PHYS.kt[fid]) || [];
   f.units.forEach(u => { u.items = []; f.U[u.id] = u; });
   const add = it => { if (!f.U[it.u]) return; IT[it.id] = it; f.items.push(it); f.U[it.u].items.push(it); };
   f.q.forEach(q => add({ id: q.id, f: fid, u: q.u, k: q.k, src: q, t: q.t || [], fig: !!q.fig }));
@@ -64,13 +64,13 @@ const FB = !!window.FIREBASE_CONFIG;
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
 const WAS = FB ? (ls.get('butsuri-uid') || '') : '';
 const BASEK = 'physlab.v1', LK = BASEK + (WAS ? '@' + WAS : '');
-const blank = () => ({ v: 1, solved: {}, st: {}, wr: {}, b60: {}, ch: {}, chd: {}, days: {}, upd: 0, rs: 0, xp: -1, wkK: '', wkB: 0, name: '' });
+const blank = () => ({ v: 1, solved: {}, st: {}, wr: {}, b60: {}, ch: {}, chd: {}, days: {}, kt: {}, upd: 0, rs: 0, xp: -1, wkK: '', wkB: 0, name: '' });
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function norm(o) {
   const s = blank();
   if (!isObj(o)) return s;
   const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : 0;
-  for (const k of ['solved', 'b60', 'ch', 'chd', 'days', 'wr']) if (isObj(o[k])) for (const [a, b] of Object.entries(o[k])) if (typeof b === 'number' && isFinite(b)) s[k][a] = b;
+  for (const k of ['solved', 'b60', 'ch', 'chd', 'days', 'wr', 'kt']) if (isObj(o[k])) for (const [a, b] of Object.entries(o[k])) if (typeof b === 'number' && isFinite(b)) s[k][a] = b;
   if (isObj(o.st)) for (const [a, b] of Object.entries(o.st)) if (Array.isArray(b) && b.length === 2) s.st[a] = [num(b[0]), num(b[1])];
   s.upd = num(o.upd); s.rs = num(o.rs);
   s.xp = typeof o.xp === 'number' && isFinite(o.xp) ? Math.round(o.xp) : -1;
@@ -86,6 +86,7 @@ function merge(a, b) {
   const s = blank();
   const mx = k => { for (const o of [a, b]) for (const [i, v] of Object.entries(o[k])) s[k][i] = Math.max(s[k][i] || 0, v); };
   ['solved', 'b60', 'ch', 'chd', 'days'].forEach(mx);
+  for (const o of [a, b]) for (const [i, v] of Object.entries(o.kt)) s.kt[i] = Math.max(i in s.kt ? s.kt[i] : -1, v);
   for (const o of [a, b]) for (const [i, v] of Object.entries(o.st)) { const c = s.st[i] || [0, 0]; s.st[i] = [Math.max(c[0], v[0]), Math.max(c[1], v[1])]; }
   for (const o of [a, b]) for (const [i, v] of Object.entries(o.wr)) if (!(i in s.wr) || Math.abs(v) > Math.abs(s.wr[i])) s.wr[i] = v;
   s.upd = Math.max(a.upd, b.upd); s.rs = Math.max(a.rs, b.rs);
@@ -306,6 +307,7 @@ const IC = {
   dim: '<svg viewBox="0 0 40 40"><rect x="3" y="13" width="34" height="14" rx="2" fill="var(--yel)"/><g stroke="#231c00" stroke-width="1.6">' + [7, 12, 17, 22, 27, 32].map((x, i) => `<line x1="${x}" y1="13" x2="${x}" y2="${i % 2 ? 18 : 21}"/>`).join('') + '</g><text x="20" y="9" font-size="9" text-anchor="middle" fill="currentColor" font-weight="800">[L・T]</text><text x="20" y="38" font-size="9" text-anchor="middle" fill="var(--fc)" font-weight="800">→∞</text></svg>',
   graph: '<svg viewBox="0 0 40 40"><path d="M6 4v30h30" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 32c8-1 10-24 26-26" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/></svg>',
   clock: '<svg viewBox="0 0 40 40"><rect x="17" y="1" width="6" height="5" rx="1" fill="currentColor"/><circle cx="20" cy="23" r="14" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M20 23V12a11 11 0 0 1 9.5 16.5z" fill="var(--yel)"/></svg>',
+  kt: '<svg viewBox="0 0 40 40"><rect x="6" y="3" width="28" height="34" rx="3" fill="#fff" stroke="currentColor" stroke-width="2.4"/>' + [0, 1, 2, 3].map(r => [0, 1, 2].map(c => `<ellipse cx="${14 + c * 6}" cy="${11 + r * 7}" rx="2.2" ry="2.8" fill="${(r + c) % 3 === 0 ? 'var(--fc)' : 'none'}" stroke="var(--fc)" stroke-width="1.3"/>`).join('')).join('') + '</svg>',
   note: '<svg viewBox="0 0 40 40"><rect x="8" y="3" width="25" height="34" rx="3" fill="#c0392b"/><rect x="8" y="3" width="5" height="34" fill="#8e2a1f"/><rect x="16" y="10" width="13" height="3" rx="1" fill="#fff" opacity=".85"/><rect x="16" y="16" width="13" height="3" rx="1" fill="#fff" opacity=".85"/></svg>',
   sp: {
     mech: '<svg viewBox="0 0 40 40"><circle cx="12" cy="22" r="8" fill="var(--fc)"/><circle cx="30" cy="22" r="6" fill="var(--yel)"/><path d="M2 12h12M26 32h12" stroke="currentColor" stroke-width="2.4"/><path d="M11 9l3 3-3 3M35 29l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
@@ -348,7 +350,8 @@ function renderHome(fid) {
     <button class="cta" data-act="mix">暗記・暗算・思考ミックス10問</button>`) +
     `<main class="wrap">
     <div class="modes">
-      ${md('chains', IC.chain, '京大誘導ラン', `穴埋めで流れを追う　完走 ${chDone} / ${f.chains.length}`, true)}
+      ${md('chains', IC.chain, '京大誘導ラン', `京大型の穴埋め・完走 ${chDone} / ${f.chains.length}`)}
+      ${md('kts', IC.kt, '共テラン', `大問1つ・15分・25点`)}
       ${md('calcrun', IC.calc, '暗算ラン', '数値は毎回変わる')}
       ${md('dim', IC.dim, '次元・極限', '式の正誤を見抜く')}
       ${md('fig', IC.graph, '図とグラフ', '読み取って考える')}
@@ -419,6 +422,69 @@ function renderResult() {
     `<main class="wrap"><p class="meta">${esc(sess.title)}</p><div class="big">${ok} / ${n}</div><p>${ok === n ? '全問正解です。' : `正解 ${ok}問。間違えた問題は下にまとめています${sess.noRec ? '' : '（復習リストにも入っています）'}。`}</p>
     ${miss.map(r => `<div class="miss"><div class="qq">${M(r.c.q)}</div><p>正解：${M(r.c.c[r.c.ans])}</p>${r.c.e ? `<p style="color:var(--mut)">${M(r.c.e)}</p>` : ''}</div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="home">棚に戻る</button><button class="cta" data-act="again">もう一度</button></div></main>`;
+  window.scrollTo(0, 0);
+}
+
+// ===== 共テラン（共通テスト型の大問・時間制限つき・まとめて採点） =====
+const MARU = '①②③④⑤⑥⑦⑧';
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function renderKtList(fid) {
+  const f = F[fid];
+  view = { type: 'list' };
+  app.innerHTML = qbar(`<button data-act="home">戻る</button>`, `<b style="flex:1">共テラン</b>`, '') +
+    `<main class="wrap"><p class="meta">大学入学共通テスト「物理」と同じ形の大問を、時間を計って解きます。設定文・図・データを読み、小問すべてに答えてから「採点する」。時間切れになると、その時点で採点します。</p>
+    <div class="list">${f.kt.length ? f.kt.map(b => `<button class="item" data-act="kt" data-id="${b.id}"><b>${M(b.title)}</b><small>${f.U[b.u] ? f.U[b.u].name : ''}・小問${b.qs.length}・${Math.round((b.time || 900) / 60)}分　${S.kt[b.id] != null && S.kt[b.id] >= 0 ? `最高 ${S.kt[b.id]} / ${b.qs.reduce((a, q) => a + q.pt, 0)}点` : '未挑戦'}</small></button>`).join('') : '<p class="tag">この分野の大問は準備中です。</p>'}</div></main>`;
+  window.scrollTo(0, 0);
+}
+function startKt(id) {
+  const fid = curF(), b = F[fid].kt.find(x => x.id === id); if (!b) return;
+  sess = { kind: 'kt', b, fid, ans: b.qs.map(() => -1), t0: Date.now(), end: Date.now() + (b.time || 900) * 1000, timer: 0, back: fid };
+  sess.timer = setInterval(ktTick, 250);
+  renderKt();
+}
+function ktTick() {
+  if (!sess || sess.kind !== 'kt') return;
+  const left = Math.max(0, (sess.end - Date.now()) / 1000), t = document.getElementById('ktt');
+  if (t) { t.textContent = mmss(Math.ceil(left)); t.classList.toggle('warn', left <= 60); }
+  const bar = document.getElementById('ktb'); if (bar) bar.style.width = (left / (sess.b.time || 900) * 100) + '%';
+  if (left <= 0) gradeKt(true);
+}
+function renderKt() {
+  const b = sess.b, total = b.qs.reduce((a, q) => a + q.pt, 0);
+  view = { type: 'kt' };
+  const tbl = b.table ? `<div class="scroll"><table class="ktt"><thead><tr>${b.table.cols.map(c => `<th>${M(c)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r => `<tr>${r.map(c => `<td>${M(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  app.innerHTML = qbar(`<button data-act="quit">やめる</button>`, `<div class="bar"><i id="ktb" style="width:100%"></i></div>`, `<span class="timer" id="ktt">${mmss(b.time || 900)}</span>`) +
+    `<main class="wrap"><p class="meta">共テラン・${F[sess.fid].name}（${total}点・${Math.round((b.time || 900) / 60)}分）</p>
+    <div class="card"><h2>${M(b.title)}</h2><div>${M(b.intro)}</div>${b.fig ? `<div class="fig" style="background:var(--bg)">${b.fig}</div>` : ''}${tbl}</div>
+    ${b.qs.map((q, j) => `<section class="ktq" id="ktq${j}"><p class="ktn">問${j + 1}<small>（${q.pt}点）</small></p><div class="qt">${M(q.q.replace(/^問\s*\d+\s*/, ''))}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}
+      <div class="ch ktc">${q.c.map((x, k) => `<button data-act="kta" data-q="${j}" data-k="${k}" aria-pressed="false"><span class="mk">${MARU[k]}</span><span>${M(x)}</span></button>`).join('')}</div></section>`).join('')}
+    <p class="tag" id="ktn" style="text-align:center">解答 0 / ${b.qs.length}</p>
+    <button class="cta" data-act="ktgo" style="margin:6px 0 48px">採点する</button></main>`;
+  window.scrollTo(0, 0); ktTick();
+}
+function ktPick(j, k) {
+  sess.ans[j] = k;
+  app.querySelectorAll(`[data-act=kta][data-q="${j}"]`).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === k)));
+  const n = sess.ans.filter(a => a >= 0).length, el = document.getElementById('ktn'); if (el) el.textContent = `解答 ${n} / ${sess.ans.length}`;
+}
+function gradeKt(timeUp) {
+  const s = sess; if (!s || s.kind !== 'kt') return;
+  clearInterval(s.timer);
+  const b = s.b, total = b.qs.reduce((a, q) => a + q.pt, 0);
+  let score = 0;
+  const res = b.qs.map((q, j) => { const ok = s.ans[j] === q.a; if (ok) score += q.pt; return ok; });
+  res.forEach((ok, j) => record(b.id + '-q' + (j + 1), ok));
+  const prev = S.kt[b.id];
+  S.kt[b.id] = Math.max(prev == null ? -1 : prev, score); save();
+  const used = Math.min((Date.now() - s.t0) / 1000, b.time || 900);
+  sess = { ...s, kind: 'kt-end' };
+  view = { type: 'result' };
+  app.innerHTML = qbar(`<button data-act="kts">戻る</button>`, `<div class="bar"><i style="width:${score / total * 100}%"></i></div>`, `<span class="pt">${score}点</span>`) +
+    `<main class="wrap"><p class="meta">共テラン・${M(b.title)}</p><div class="big">${score} / ${total}点</div>
+    <p>${timeUp ? '時間切れです。' : ''}かかった時間 ${mmss(used)}。${prev != null && prev >= 0 ? (score > prev ? '自己ベストを更新しました。' : `自己ベストは ${prev}点です。`) : ''}</p>
+    ${b.qs.map((q, j) => `<div class="miss"><div class="qq">問${j + 1}　<span class="${res[j] ? 'okc' : 'ngc'}">${res[j] ? '○' : '×'}</span>　<small>（${q.pt}点）</small></div>
+      <p>あなた：${s.ans[j] >= 0 ? MARU[s.ans[j]] + ' ' + M(q.c[s.ans[j]]) : '未解答'}<br>正解：${MARU[q.a]} ${M(q.c[q.a])}</p><p style="color:var(--mut)">${M(q.e)}</p></div>`).join('')}
+    <div class="two-b"><button class="ghost" data-act="kts">ほかの大問</button><button class="cta" data-act="kt" data-id="${b.id}">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
 }
 
@@ -739,6 +805,10 @@ app.addEventListener('click', e => {
     case 'home': if (sess && sess.timer) clearInterval(sess.timer); sess = null; route(); break;
     case 'again': again(); break;
     case 'chains': renderChainList(fid); break;
+    case 'kts': if (sess && sess.timer) clearInterval(sess.timer); sess = null; renderKtList(fid); break;
+    case 'kt': startKt(b.dataset.id); break;
+    case 'kta': ktPick(+b.dataset.q, +b.dataset.k); break;
+    case 'ktgo': { const n = sess.ans.filter(a => a < 0).length; if (n) ask(`まだ${n}問答えていません。このまま採点しますか？`, '採点する', () => gradeKt(false)); else gradeKt(false); break; }
     case 'chain': startChain(b.dataset.id); break;
     case 'cans': chainAns(+b.dataset.j); break;
     case 'cnext': sess.i++; nextStep(); break;
@@ -761,7 +831,7 @@ app.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (!sess || e.target.tagName === 'TEXTAREA') return;
+  if (!sess || sess.kind === 'kt' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= 5) { const btns = app.querySelectorAll('.ch button:not(:disabled)'); if (btns[n - 1]) btns[n - 1].click(); }
 });
