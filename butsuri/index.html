@@ -6,11 +6,12 @@
 <title>物理ラボ</title>
 <meta name="description" content="力学・熱力学・波動・電磁気・原子・微積物理。京大の穴埋め誘導形式で大学受験物理を鍛えるゲーム。">
 <meta name="theme-color" content="#1d5296">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="物理ラボ">
 <meta name="claude:search" content="京大志望者向けの大学受験物理クイズゲーム。力学・熱力学・波動・電磁気・原子・微積物理の6分野を、穴埋め誘導形式の大問、数値が毎回変わる暗算ラン、次元と極限の検算、図とグラフ、60秒アタック、赤シートの暗記ノートで鍛える。単元ごとの棚に進み具合のメーターが並び、間違えた問題を復習でき、記録は保存される。化学ラボの物理版にあたる学習アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
-<link rel="stylesheet" href="katex/katex.min.css?v=1">
+<link rel="stylesheet" href="katex/katex.min.css?v=2">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1316);--ink:light-dark(#0d2630,#e5eef1);--mut:light-dark(#566a72,#9db0b7);--line:light-dark(#b9cdd2,#2d3c42);--yel:#ffd23f;--yink:#231c00;--ok:light-dark(#12733b,#4cc77f);--ng:light-dark(#b0123f,#ff6d8c);--red:#d63a2f;--fc:#1d5296;--tint:color-mix(in srgb,var(--fc) 11%,var(--bg));--tint2:color-mix(in srgb,var(--fc) 22%,var(--bg))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -101,15 +102,32 @@ textarea{width:100%;min-height:84px;font:14px/1.4 ui-monospace,monospace;border:
 .rlist .pos{font-family:"Dela Gothic One",sans-serif;text-align:center;font-size:18px;color:var(--mut)}.rlist .p1{color:#c99700}.rlist .p2{color:#8a9aa5}.rlist .p3{color:#b06a3b}.rlist .nm{font-weight:800;overflow-wrap:anywhere}.rlist b{font-size:18px}.rlist small{font-size:13px;color:var(--mut);margin-left:2px}
 details.card summary{cursor:pointer;min-height:32px}
 </style>
+<style>
+.hd .hp{margin:4px 0 0;font-size:15px;line-height:1.7}
+.sw2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;border-bottom:2px solid #ffffff40}.sw2 button{border:0;background:none;color:#fff;min-height:44px;font-weight:600;font-size:16px;border-bottom:4px solid transparent;margin-bottom:-2px}.sw2 [aria-pressed=true]{border-color:var(--yel);font-weight:800}
+.lf{display:grid;gap:6px;margin-top:14px}.lf label{font-size:15px}.lf input:not([type=checkbox]){width:100%;min-height:48px;font:16px/1.4 inherit;font-family:inherit;padding:8px 12px;border:2px solid #b9d3d8;border-radius:12px;background:#fff;color:#0d2630}.lf .ck{display:flex;align-items:center;gap:10px;min-height:44px}.lf .ck input{width:22px;height:22px}.lf .cta{margin-top:6px}.lf #lmsg{margin:6px 0 0;color:#ffd6d6;font-size:14px;min-height:1em}
+.lf.in-body{margin-top:16px}.lf.in-body input:not([type=checkbox]){border-color:var(--line);background:var(--bg);color:var(--ink)}
+.nr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nr .cta{width:auto;padding:0 20px;min-height:48px}
+.hd .me{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:20px;margin:6px 0 0}.hd .me b{font-weight:800}.hd .me span b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:30px;color:var(--yel)}
+.hd .gap{background:var(--yel);color:#231c00;font-weight:800;border-radius:12px;padding:10px 14px;margin:14px 0 0}
+.rk .sec{font-size:20px;font-weight:800;margin:26px 0 6px}.rk .sec.big{font-size:24px;padding-top:18px;border-top:2px solid var(--line)}.tag{font-size:14px;color:var(--mut);margin:0 0 4px}
+ol.rl{list-style:none;margin:8px 0 22px;padding:0}.rl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.rl i{font:400 20px "Dela Gothic One",sans-serif;font-style:normal;text-align:center}.rl b{overflow-wrap:anywhere;font-weight:800}.rl span{font-weight:800;font-variant-numeric:tabular-nums}
+.rl .p1,.rl .p2,.rl .p3{background:var(--tint)}.rl .p1 i{background:var(--yel);color:#231c00;border-radius:10px;font-size:24px;line-height:1.5}.rl .mine{box-shadow:inset 4px 0 0 var(--fc)}
+.dt{border-top:1px solid var(--line);padding:10px 0}.dt summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+.sel{width:100%;min-height:46px;font:16px inherit;font-family:inherit;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);margin:4px 0 8px}
+.two-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.kv{list-style:none;margin:0;padding:0}.kv li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.two-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two-c .ghost{min-height:46px;font-size:14px}
+</style>
 <script src="../config.js?v=6"></script>
 <script>window.PHYS={fields:[],field(f){this.fields.push(f)}};</script>
-<script defer src="katex/katex.min.js?v=1"></script>
-<script defer src="data/mech.js?v=1"></script>
-<script defer src="data/thermo.js?v=1"></script>
-<script defer src="data/wave.js?v=1"></script>
-<script defer src="data/em.js?v=1"></script>
-<script defer src="data/atom.js?v=1"></script>
-<script defer src="data/calc.js?v=1"></script>
-<script defer src="app.js?v=1"></script>
+<script defer src="katex/katex.min.js?v=2"></script>
+<script defer src="data/mech.js?v=2"></script>
+<script defer src="data/thermo.js?v=2"></script>
+<script defer src="data/wave.js?v=2"></script>
+<script defer src="data/em.js?v=2"></script>
+<script defer src="data/atom.js?v=2"></script>
+<script defer src="data/calc.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
 </body>
 </html>

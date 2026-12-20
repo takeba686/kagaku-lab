@@ -288,7 +288,7 @@ let view = { type: 'home' };
 let kindF = '全部';
 let sess = null;
 const app = document.getElementById('app');
-const curF = () => { const h = location.hash.slice(1); return (h === 'rec' || (h === 'rank' && FB) || F[h]) ? h : FIELDS[0]; };
+const curF = () => { const h = location.hash.slice(1); if (FB && h === 'rec') return 'rank'; return ((h === 'rec' && !FB) || (h === 'rank' && FB) || F[h]) ? h : FIELDS[0]; };
 function setField(fid) { document.body.dataset.f = fid; }
 
 function route() {
@@ -327,7 +327,7 @@ function meter(p) {
 
 // ===== ホーム =====
 function header(fid, inner) {
-  const tabs = [...FIELDS, 'rec', ...(FB ? ['rank'] : [])].map(id => `<a href="#${id}" ${id === fid ? 'aria-current="page"' : ''}>${TABN[id]}</a>`).join('');
+  const tabs = [...FIELDS, FB ? 'rank' : 'rec'].map(id => `<a href="#${id}" ${id === fid ? 'aria-current="page"' : ''}>${TABN[id]}</a>`).join('');
   return `<header class="hd"><div class="wrap"><nav class="tabs" aria-label="分野の切り替え">${tabs}</nav>${inner}</div></header>`;
 }
 function renderHome(fid) {
@@ -568,8 +568,8 @@ function noteQs(fid, idxs, n) {
   });
 }
 
-// ===== 記録タブ =====
-function renderRec() {
+// ===== 記録（Claude版は「記録」タブ、GitHub版は「順位」タブの下半分） =====
+function recBody(withBackup) {
   const all = FIELDS.flatMap(f => F[f].items);
   const sol = solvedIn(all);
   let a = 0, c = 0; for (const v of Object.values(S.st)) { a += v[0]; c += v[1]; }
@@ -581,94 +581,125 @@ function renderRec() {
     if (ua >= 3) weak.push({ fid, u, acc: uc / ua, ua });
   }
   weak.sort((x, y) => x.acc - y.acc);
-  const best = FIELDS.map(fid => `${F[fid].name} ${S.b60[fid] || 0}問`).join('　');
-  const chs = FIELDS.map(fid => { const f = F[fid]; return `${f.name} ${f.chains.filter(c => S.chd[c.id]).length}/${f.chains.length}`; }).join('　');
-  view = { type: 'home' };
-  app.innerHTML = header('rec', `<h1 class="ttl">学習の記録</h1><div class="rank"><b>${rankName(all.length ? sol / all.length : 0)}</b><span>全分野 ${sol} / ${all.length}問・経験値 ${(rollWeek(), S.xp)}pt</span></div><div class="bar"><i style="width:${all.length ? sol / all.length * 100 : 0}%"></i></div>`) +
-    `<main class="wrap">
-    <div class="stat"><div><b>${a ? Math.round(c / a * 100) : 0}%</b><small>正答率（${a}回答）</small></div><div><b>${streak()}日</b><small>連続で学習</small></div><div><b>${days}日</b><small>学習した日</small></div></div>
-    <div class="shead"><h2>分野ごとの進み具合</h2></div>${rows}
-    <div class="card"><h3>苦手な単元</h3>${weak.length ? `<div class="list" style="margin:8px 0 0">${weak.slice(0, 5).map(w => `<button class="item" data-act="weak" data-f="${w.fid}" data-u="${w.u.id}"><b>${F[w.fid].name}・${w.u.name}</b><small>正答率 ${Math.round(w.acc * 100)}%（${w.ua}回答）　押すとこの単元を10問</small></button>`).join('')}</div>` : '<p style="margin:0;color:var(--mut)">単元ごとに3回以上答えると、正答率の低い単元がここに並びます。</p>'}</div>
-    <div class="card"><h3>60秒アタックの最高記録</h3><p style="margin:0">${best}</p><h3 style="margin-top:12px">京大誘導ランの完走</h3><p style="margin:0">${chs}</p></div>
-    <div class="card"><h3>京大物理で効く確かめ方</h3><ul class="tips">
+  const b60 = FIELDS.map(fid => `<li><span>${F[fid].name}</span><b>${S.b60[fid] || 0}問</b></li>`).join('');
+  const chs = FIELDS.map(fid => { const f = F[fid]; return `<li><span>${f.name}</span><b>${f.chains.filter(c => S.chd[c.id]).length} / ${f.chains.length}</b></li>`; }).join('');
+  return `<div class="stat"><div><b>${(rollWeek(), S.xp)}</b><small>経験値 pt</small></div><div><b>${a ? Math.round(c / a * 100) : 0}%</b><small>正答率（${a}回）</small></div><div><b>${streak()}日</b><small>連続（計${days}日）</small></div></div>
+    <h2 class="sec">分野ごとの進み具合</h2><p class="tag">全分野 ${sol} / ${all.length}問　称号「${rankName(all.length ? sol / all.length : 0)}」</p>${rows}
+    <h2 class="sec">苦手な単元</h2>${weak.length ? `<div class="list" style="margin:8px 0 0">${weak.slice(0, 5).map(w => `<button class="item" data-act="weak" data-f="${w.fid}" data-u="${w.u.id}"><b>${F[w.fid].name}・${w.u.name}</b><small>正答率 ${Math.round(w.acc * 100)}%（${w.ua}回答）　押すとこの単元を10問</small></button>`).join('')}</div>` : '<p class="tag">単元ごとに3回以上答えると、正答率の低い単元がここに並びます。</p>'}
+    <div class="two-l"><div><h2 class="sec">60秒アタック最高</h2><ul class="kv">${b60}</ul></div><div><h2 class="sec">京大誘導ラン完走</h2><ul class="kv">${chs}</ul></div></div>
+    <details class="dt"><summary>京大物理で効く確かめ方</summary><ul class="tips">
       <li>答えは文字式。出したら<b>次元</b>（単位）をそろえて確認する。</li>
       <li>質量を∞・角度を0・抵抗を0などにした<b>極限</b>で、知っている結果に戻るか見る。</li>
       <li>${M('$|x|\\ll1$ なら $(1+x)^n\\approx1+nx$、$\\sin\\theta\\approx\\theta$。誘導に「近似せよ」とあれば1次まで。')}</li>
-      <li>前の空欄の結果は次で使う前提。詰まったら前の（ア）（イ）を見直す。</li></ul></div>
-    <div class="card"><h3>バックアップ</h3><p style="margin:0 0 8px;font-size:14px">記録は自動で保存されます。念のため、コードを控えておくと別のブラウザでも戻せます。</p>
+      <li>前の空欄の結果は次で使う前提。詰まったら前の（ア）（イ）を見直す。</li></ul></details>
+    ${withBackup ? `<details class="dt"><summary>記録のバックアップ</summary><p class="tag">記録は自動で保存されます。念のため、コードを控えておくと別のブラウザでも戻せます。</p>
       <div class="tool" style="margin:8px 0"><button class="ghost" data-act="bk">コードをコピー</button><button class="ghost" data-act="rsto">コードから復元</button></div>
-      <textarea id="bkt" aria-label="バックアップ用コード" placeholder="ここにコードが出ます／復元するコードを貼り付けます"></textarea></div>
-    <p class="foot"><span id="sync">${syncText()}</span> <button class="link" data-act="reset">記録を消す</button><br><claude-share></claude-share></p>
-    </main>`;
+      <textarea id="bkt" aria-label="バックアップ用コード" placeholder="ここにコードが出ます／復元するコードを貼り付けます"></textarea></details>` : ''}`;
+}
+function renderRec() {
+  view = { type: 'home' };
+  app.innerHTML = header('rec', `<h1 class="ttl">学習の記録</h1>`) +
+    `<main class="wrap">${recBody(true)}<p class="foot"><span id="sync">${syncText()}</span> <button class="link" data-act="reset">記録を消す</button><br><claude-share></claude-share></p></main>`;
 }
 
-// ===== 順位タブ（GitHub 版だけ） =====
-let boardK = 'wx';
-const BOARDS = () => [
-  ['総合', [['wx', '今週の経験値', 'pt'], ['xp', '合計の経験値', 'pt'], ['s_all', '正解数（全分野）', '問'], ['ch', '京大誘導ランの完走', '本']]],
-  ['分野別の正解数', FIELDS.map(f => ['s_' + f, F[f].name + 'の正解数', '問'])],
-  ['60秒アタック', FIELDS.map(f => ['t_' + f, '60秒アタック ' + F[f].name, '問'])]
-];
-const authWhy = x => ({ 'auth/email-already-in-use': 'このIDはもう使われています。別のIDにしてください。', 'auth/invalid-credential': 'IDかパスワードが違います。', 'auth/invalid-login-credentials': 'IDかパスワードが違います。', 'auth/wrong-password': 'IDかパスワードが違います。', 'auth/user-not-found': 'IDかパスワードが違います。', 'auth/weak-password': 'パスワードは6文字以上にしてください。', 'auth/too-many-requests': '失敗が続いたため一時的に止まっています。しばらく待ってから試してください。', 'auth/network-request-failed': '通信できませんでした。電波を確認してください。' })[x && x.code] || 'うまくいきませんでした。少し待ってからもう一度試してください。';
-function authPanel() {
+// ===== 順位タブ（GitHub 版）：ログイン・ランキング・記録 =====
+let boardK = 'xp', loginMode = 0;
+const BOARDS = () => [['xp', '合計の経験値', 'pt'], ['s_all', '正解数（全分野）', '問'], ['ch', '京大誘導ランの完走', '本'],
+  ...FIELDS.map(f => ['s_' + f, F[f].name + 'の正解数', '問']), ...FIELDS.map(f => ['t_' + f, '60秒アタック（' + F[f].name + '）', '問'])];
+const authWhy = x => ({ 'auth/email-already-in-use': 'このIDはもう使われています。別のIDにしてください。', 'auth/invalid-credential': 'IDかパスワードが違います。', 'auth/invalid-login-credentials': 'IDかパスワードが違います。', 'auth/wrong-password': 'IDかパスワードが違います。', 'auth/user-not-found': 'IDかパスワードが違います。', 'auth/weak-password': 'もっと長く、推測されにくいパスワードにしてください。', 'auth/password-does-not-meet-requirements': 'もっと長く、推測されにくいパスワードにしてください。', 'auth/too-many-requests': '失敗が続いたため一時的に止まっています。しばらく待ってから試してください。', 'auth/network-request-failed': '通信できませんでした。電波を確認してください。' })[x && x.code] || 'うまくいきませんでした。少し待ってからもう一度試してください。';
+function rankTop() {
   const st = FBS.state;
-  if (st === 'checking') return '<div class="card"><p style="margin:0">ログイン状態を確認しています…</p></div>';
-  if (st === 'err') return '<div class="card"><h3>通信できません</h3><p style="margin:0">いまはログインできないため、記録はこの端末にだけ保存しています。電波のよい場所で開き直してください。</p></div>';
-  if (st === 'out') return `<div class="card"><h3>ログイン</h3><p style="margin:0 0 10px;font-size:14px">化学ラボと同じID・パスワードで入れます。ログインすると記録がどの端末でも続きから使え、ランキングに参加できます。ログイン前にこの端末で解いた記録も引き継がれます。</p>
-    <form id="lf" class="lform"><input id="lid" autocomplete="username" autocapitalize="off" placeholder="ID（半角英数字 4〜20字）" aria-label="ID"><input id="lpw" type="password" autocomplete="current-password" placeholder="パスワード（6字以上）" aria-label="パスワード">
-    <div class="tool" style="margin:4px 0 0"><button class="cta" type="submit" data-act="lin">ログイン</button><button class="ghost" type="button" data-act="lup">新しく登録</button></div></form>
-    <p id="lmsg" role="status" style="margin:8px 0 0;color:var(--ng);font-size:14px">${esc(FBS.err)}</p></div>`;
-  if (!FBS.ready) return '<div class="card"><p style="margin:0">アカウントの記録を読み込んでいます…</p></div>';
-  if (!S.name) return `<div class="card"><h3>ランキングに出る名前</h3><p style="margin:0 0 8px;font-size:14px">12字まで。あとから変えられます。本名は避けてください。</p>
-    <form id="nf" class="lform"><input id="nm" maxlength="12" placeholder="名前（12字まで）" aria-label="ランキングに出る名前" value="${esc(FBS.suggest)}"><button class="cta" type="submit" data-act="nmok">この名前で参加する</button></form></div>`;
-  return `<div class="card me"><div><b>${esc(S.name)}</b><small>ID: ${esc(FBS.id)}</small></div><div class="tool" style="margin:0"><button class="ghost" data-act="nmed">名前を変える</button><button class="ghost" data-act="lout">${FBS.sure ? 'もう一度押すとログアウト' : 'ログアウト'}</button></div></div>`;
+  if (st === 'checking') return '<p class="hp" role="status">つないでいます…</p>';
+  if (st === 'err') return '<p class="hp">サーバーにつながりませんでした。問題は解けます。記録はこの端末に残り、次につながったときに合わせます。</p><button class="cta" data-act="reload" style="margin-top:14px">もう一度つなぐ</button>';
+  if (st === 'out') return `<p class="hp">ログインすると、ほかの端末でも続きから解けて、ランキングに参加できます。化学ラボと同じIDで入れます。</p>
+    <div class="sw2" role="group" aria-label="ログインか新規登録か">${[[0, 'ログイン'], [1, 'はじめて使う']].map(([v, t]) => `<button data-act="lmode" data-m="${v}" aria-pressed="${loginMode == v}">${t}</button>`).join('')}</div>
+    <form id="lf" class="lf"><label for="lid">ID${loginMode ? '（半角の英数字と _ - で4〜20文字）' : ''}</label><input id="lid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+    <label for="lpw">パスワード${loginMode ? '（8文字以上）' : ''}</label><input id="lpw" type="password" autocomplete="${loginMode ? 'new-password' : 'current-password'}">
+    ${loginMode ? '<label for="lp2">パスワードをもう一度</label><input id="lp2" type="password" autocomplete="new-password">' : ''}
+    <label class="ck"><input type="checkbox" id="lsp" data-act="showpw">パスワードを表示</label>
+    <button class="cta" type="submit" id="lgo">${loginMode ? '登録して始める' : 'ログイン'}</button><p id="lmsg" role="alert">${esc(FBS.err)}</p></form>`;
+  if (!FBS.ready) return '<p class="hp" role="status">アカウントの記録を読み込んでいます…</p>';
+  if (!S.name || FBS.editName) return `<form id="nf" class="lf"><label for="nm">ランキングに出す名前（12文字まで）</label><div class="nr"><input id="nm" maxlength="12" autocomplete="off" value="${esc(S.name || FBS.suggest)}"><button class="cta" type="submit">${S.name ? '変更' : '参加する'}</button></div><p class="hp" style="font-size:14px">本名は使わないでください。ログインした全員に見えます。</p></form>`;
+  return `<p class="me"><b>${esc(S.name)}</b><span>今週 <b>${weekXp()}</b>pt</span></p><p class="gap" id="gp" hidden></p>`;
 }
 function renderRank() {
-  const all = BOARDS().flatMap(g => g[1]);
-  const cur = all.find(b => b[0] === boardK) || all[0];
   view = { type: 'home' };
-  app.innerHTML = header('rank', `<h1 class="ttl">ランキング</h1><div class="rank"><b>${S.name ? esc(S.name) : (FBS.state === 'in' ? '名前未設定' : 'ゲスト')}</b><span>経験値 ${(rollWeek(), S.xp)}pt（今週 ${weekXp()}pt）</span></div><div class="bar"><i style="width:${Math.min(100, weekXp() / 5)}%"></i></div>`) +
-    `<main class="wrap">${authPanel()}
-    ${BOARDS().map(([g, bs]) => `<div class="bgrp"><h2>${g}</h2><div class="bchips">${bs.map(b => `<button data-act="board" data-k="${b[0]}" aria-pressed="${b[0] === cur[0]}">${b[1].replace(/^60秒アタック /, '').replace(/の正解数$/, '').replace('（全分野）', '')}</button>`).join('')}</div></div>`).join('')}
-    <div class="shead"><h2>${cur[1]}</h2></div><div id="rk"><p class="meta">${FBS.state === 'in' && FBS.ready ? 'ランキングを読み込んでいます…' : 'ランキングはログインすると見られます。'}</p></div>
-    <details class="card"><summary><b>経験値のつけ方</b></summary><ul class="tips"><li>初めて正解した問題 <b>10pt</b></li><li>前に間違えた問題を正解し直す <b>8pt</b></li><li>正解済みの問題をまた正解 <b>2pt</b></li><li>ヒントを見て正解したら半分</li><li>京大誘導ランは、初めて完走するまで空欄ごとに <b>10pt</b>（完走後は 2pt）</li><li>「今週」は毎週月曜0時（日本時間）に0から</li></ul></details>
-    <p class="foot"><span id="sync">${syncText()}</span></p></main>`;
-  if (FBS.state === 'in' && FBS.ready) loadBoard(cur);
+  const ok = FBS.state === 'in' && FBS.ready, joined = ok && S.name && !FBS.editName;
+  const bs = BOARDS(), cur = bs.find(b => b[0] === boardK) || bs[0];
+  let body = '';
+  if (ok) body += `<h2 class="sec">今週の順位</h2><p class="tag">解くほど増える。初めての正解は10pt、解き直しは8pt。月曜0時に0から。</p><p class="tag" id="nt" role="status">読み込んでいます…</p><ol class="rl" id="ls"></ol>
+    <details class="dt" id="dv"${FBS.openDv ? ' open' : ''}><summary>部門別の順位</summary><label class="tag" for="bd">部門</label><select id="bd" class="sel">${bs.map(b => `<option value="${b[0]}"${b[0] === cur[0] ? ' selected' : ''}>${b[1]}</option>`).join('')}</select><p class="tag" id="n2" role="status"></p><ol class="rl" id="l2"></ol></details>`;
+  else if (FBS.state === 'out') body += '<p class="tag" style="margin-top:18px">ログインしなくても問題は解けます。この端末で解いた記録は、ログインしたときに引き継がれます。</p>';
+  body += `<h2 class="sec big">あなたの記録</h2>${recBody(!ok)}`;
+  if (ok) body += `<details class="dt"><summary>アカウントと設定</summary><p style="margin:8px 0 12px">ログイン中のID：<b>${esc(FBS.id)}</b></p><div class="two-c">
+    ${S.name ? '<button class="ghost" data-act="nmed">名前を変える</button><button class="ghost" data-act="quit-rank">ランキングから抜ける</button>' : ''}<button class="ghost" data-act="lout">ログアウト</button></div>
+    <form id="cf" class="lf in-body"><b>パスワードを変える</b><label for="o1">今のパスワード</label><input id="o1" type="password" autocomplete="current-password"><label for="n1">新しいパスワード（8文字以上）</label><input id="n1" type="password" autocomplete="new-password"><button class="ghost" type="submit">変える</button><p id="ce" role="status"></p></form></details>`;
+  app.innerHTML = header('rank', `<h1 class="ttl">ランキング</h1>${rankTop()}`) +
+    `<main class="wrap rk">${body}<p class="foot"><span id="sync">${syncText()}</span> <button class="link" data-act="reset">記録を消す</button></p></main>`;
+  if (joined || ok) { loadWeek(); if (FBS.openDv) loadPart(); }
+  const dv = document.getElementById('dv'); if (dv) dv.addEventListener('toggle', () => { FBS.openDv = dv.open; if (dv.open) loadPart(); });
+  const bd = document.getElementById('bd'); if (bd) bd.addEventListener('change', () => { boardK = bd.value; loadPart(); });
 }
-let boardReq = 0;
-function loadBoard(cur) {
-  const k = cur[0], req = ++boardReq, f = FBS.f, c = f.collection(FBS.db, 'butsuri_rank'), wk = weekKey();
+let boardReq = 0, partReq = 0;
+function fetchBoard(k) {
+  const f = FBS.f, c = f.collection(FBS.db, 'butsuri_rank'), wk = weekKey();
   const q = k === 'wx' ? f.query(c, f.where('wk', '==', wk), f.limit(300)) : f.query(c, f.orderBy(k, 'desc'), f.limit(50));
-  limit(f.getDocs(q), 10000).then(snap => {
-    if (req !== boardReq) return;
+  return limit(f.getDocs(q), 10000).then(snap => {
     let rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => typeof r.name === 'string');
     if (k === 'wx') rows = rows.filter(r => r.wk === wk);
     rows = rows.filter(r => r.id !== FBS.uid);
     if (S.name) rows.push({ id: FBS.uid, ...myRow() });
-    rows = rows.filter(r => (+r[k] || 0) > 0 || r.id === FBS.uid).sort((x, y) => (+y[k] || 0) - (+x[k] || 0));
-    const me = rows.findIndex(r => r.id === FBS.uid);
-    let h = '';
-    if (!S.name) h += '<p class="meta">上で名前を決めると、ランキングに載ります。</p>';
-    if (me >= 0) h += `<div class="myrank"><span>あなたの順位</span><b>${me + 1}位</b><span>${+rows[me][k] || 0}${cur[2]}</span></div>`;
-    h += rows.length ? `<ol class="rlist">${rows.slice(0, 50).map((r, i) => `<li class="${r.id === FBS.uid ? 'me' : ''}"><span class="pos p${i + 1}">${i + 1}</span><span class="nm">${esc(r.name)}</span><b>${+r[k] || 0}<small>${cur[2]}</small></b></li>`).join('')}</ol>` : '<p class="meta">まだ誰も載っていません。最初の1人になりましょう。</p>';
-    const el = document.getElementById('rk'); if (el) el.innerHTML = h;
-  }).catch(e => {
-    const el = document.getElementById('rk'); if (el) el.innerHTML = `<p class="meta">${e && e.code === 'permission-denied' ? 'ランキングの読み取りが許可されていません（Firestoreのルールの更新が必要です）。' : 'ランキングを読み込めませんでした。少し待って開き直してください。'}</p>`;
+    rows = rows.map(r => ({ id: r.id, name: r.name, v: Math.max(0, Math.round(+r[k] || 0)) })).filter(r => r.v > 0 || r.id === FBS.uid).sort((x, y) => y.v - x.v);
+    let p = 0, last = null; rows.forEach((r, i) => { if (r.v !== last) { p = i + 1; last = r.v; } r.p = p; });
+    return rows;
   });
 }
-function authGo(up) {
-  const id = cleanId(document.getElementById('lid').value), pw = document.getElementById('lpw').value;
+const rlist = (rows, u) => rows.filter((r, i) => i < 50 || r.id === FBS.uid).map(r => `<li class="p${r.p}${r.id === FBS.uid ? ' mine' : ''}"><i>${r.p}</i><b>${esc(r.name)}${r.id === FBS.uid ? '（自分）' : ''}</b><span>${r.v}${u}</span></li>`).join('');
+const rankErr = e => e && e.code === 'permission-denied' ? 'ランキングの読み取りが許可されていません（Firestoreのルールの更新が必要です）。' : '順位を読み込めませんでした。通信を確認して、開き直してください。';
+function loadWeek() {
+  const id = ++boardReq;
+  fetchBoard('wx').then(r => {
+    if (id !== boardReq || !document.getElementById('ls')) return;
+    document.getElementById('nt').textContent = r.some(x => x.v > 0) ? '' : '今週はまだ誰も解いていません。1問解けば1位です。';
+    document.getElementById('ls').innerHTML = rlist(r, 'pt');
+    const g = document.getElementById('gp'); if (!g) return;
+    const m = r.find(x => x.id === FBS.uid), up = m && r.filter(x => x.v > m.v).pop(), dn = m && r.find(x => x.v < m.v), tie = m && r.filter(x => x.v === m.v).length > 1;
+    g.hidden = false;
+    g.textContent = !m || !m.v ? '1問正解すると順位がつきます' : up ? `あと${up.v - m.v + 1}ptで${up.p}位` : tie ? '同点で1位。あと1ptで単独1位' : dn ? `1位。2位と${m.v - dn.v}pt差` : '今のところ1位';
+  }).catch(e => { if (id === boardReq && document.getElementById('nt')) document.getElementById('nt').textContent = rankErr(e); });
+}
+function loadPart() {
+  const k = boardK, cur = BOARDS().find(b => b[0] === k), id = ++partReq, n2 = document.getElementById('n2'), l2 = document.getElementById('l2');
+  if (!n2) return; n2.textContent = '読み込んでいます…'; l2.innerHTML = '';
+  fetchBoard(k).then(r => { if (id !== partReq || !document.getElementById('l2')) return; n2.textContent = r.some(x => x.v > 0) ? '' : 'まだ記録がありません。'; document.getElementById('l2').innerHTML = rlist(r, cur[2]); })
+    .catch(e => { if (id === partReq && document.getElementById('n2')) document.getElementById('n2').textContent = rankErr(e); });
+}
+function authGo() {
+  const v = i => (document.getElementById(i) || {}).value || '';
+  const id = cleanId(v('lid')), pw = v('lpw'), up = loginMode === 1;
   const msg = t => { FBS.err = t; const m = document.getElementById('lmsg'); if (m) m.textContent = t; };
-  if (!okId(id)) return msg('IDは半角の英小文字・数字・_ - で4〜20字にしてください。');
-  if (pw.length < 6) return msg('パスワードは6字以上にしてください。');
-  msg(up ? '登録しています…' : 'ログインしています…');
-  (up ? FBS.f.createUserWithEmailAndPassword(FBS.auth, mail(id), pw) : FBS.f.signInWithEmailAndPassword(FBS.auth, mail(id), pw)).catch(e => msg(authWhy(e)));
+  if (!okId(id)) return msg('IDは半角の英数字と _ - で4〜20文字です。');
+  if (!pw) return msg('パスワードを入れてください。');
+  if (up && pw.length < 8) return msg('パスワードは8文字以上にしてください。');
+  if (up && pw !== v('lp2')) return msg('2つのパスワードが違います。');
+  msg('確認しています…'); const b = document.getElementById('lgo'); if (b) b.disabled = true;
+  (up ? FBS.f.createUserWithEmailAndPassword(FBS.auth, mail(id), pw) : FBS.f.signInWithEmailAndPassword(FBS.auth, mail(id), pw)).catch(e => { if (b) b.disabled = false; msg(authWhy(e)); });
 }
 app.addEventListener('submit', e => {
   e.preventDefault();
-  if (e.target.id === 'lf') authGo(e.submitter && e.submitter.dataset.act === 'lup');
-  if (e.target.id === 'nf') { const v = document.getElementById('nm').value.trim().slice(0, 12); if (!v) return; S.name = v; save(); renderRank(); toast('ランキングに参加しました'); }
+  if (e.target.id === 'lf') authGo();
+  if (e.target.id === 'nf') { const v = document.getElementById('nm').value.trim().slice(0, 12); if (!v) return; S.name = v; FBS.editName = false; save(); renderRank(); toast('ランキングに参加しました'); }
+  if (e.target.id === 'cf') {
+    const o = document.getElementById('o1').value, n = document.getElementById('n1').value, ce = document.getElementById('ce');
+    if (n.length < 8) { ce.textContent = '新しいパスワードは8文字以上にしてください。'; return; }
+    ce.textContent = '変えています…';
+    const f = FBS.f, u = FBS.auth.currentUser;
+    f.reauthenticateWithCredential(u, f.EmailAuthProvider.credential(u.email, o)).then(() => f.updatePassword(u, n))
+      .then(() => { e.target.reset(); ce.textContent = 'パスワードを変えました。'; })
+      .catch(x => { ce.textContent = /credential|wrong/.test(x && x.code) ? '今のパスワードが違います。' : authWhy(x); });
+  }
 });
+app.addEventListener('change', e => { if (e.target.id === 'lsp') ['lpw', 'lp2'].forEach(i => { const x = document.getElementById(i); if (x) x.type = e.target.checked ? 'text' : 'password'; }); });
 
 // ===== 小物 =====
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
@@ -719,10 +750,11 @@ app.addEventListener('click', e => {
     case 'rs': b.classList.toggle('on'); break;
     case 'ntest': { const i = +b.dataset.i; startQuiz(f.notes[i].title.replace(/\$/g, ''), noteQs(fid, [i], 10), { noRec: true, noteIdx: [i] }); break; }
     case 'ntestall': { const idx = f.notes.map((_, i) => i); startQuiz('暗記ノート 全部から', noteQs(fid, idx, 10), { noRec: true, noteIdx: idx }); break; }
-    case 'board': boardK = b.dataset.k; renderRank(); break;
-    case 'lup': if (b.type === 'button') authGo(true); break;
-    case 'nmed': FBS.suggest = S.name; S.name = ''; renderRank(); break;
-    case 'lout': if (FBS.sure) FBS.f.signOut(FBS.auth); else { FBS.sure = 1; b.textContent = 'もう一度押すとログアウト'; } break;
+    case 'lmode': { const v = (document.getElementById('lid') || {}).value || ''; loginMode = +b.dataset.m; FBS.err = ''; renderRank(); document.getElementById('lid').value = v; break; }
+    case 'reload': location.reload(); break;
+    case 'nmed': FBS.editName = true; renderRank(); { const n = document.getElementById('nm'); if (n) n.focus(); } break;
+    case 'quit-rank': if (!FBS.sureQ) { FBS.sureQ = 1; b.textContent = 'もう一度押すと順位表から消えます（記録は残ります）'; } else { FBS.sureQ = 0; clearTimeout(FBS.rt); S.name = ''; save(); clearTimeout(FBS.rt); FBS.f.deleteDoc(FBS.f.doc(FBS.db, 'butsuri_rank', FBS.uid)).catch(() => { }); renderRank(); toast('ランキングから抜けました'); } break;
+    case 'lout': if (FBS.sure) FBS.f.signOut(FBS.auth); else { FBS.sure = 1; b.textContent = 'もう一度押すとログアウト（化学ラボも）'; } break;
     case 'reset': ask('すべての分野の記録（正解済み・復習リスト・最高記録）を消します。元に戻せません。消しますか？', '消す', () => { const rs = Date.now(), nm = S.name; S = blank(); S.rs = rs; S.name = nm; save(); if (FBS.ready) FBS.f.deleteDoc(FBS.f.doc(FBS.db, 'butsuri_rank', FBS.uid)).catch(() => { }); if (cloud.ready) { clearTimeout(cloud.t); push(); } route(); toast('記録を消しました'); }); break;
     case 'bk': { const code = 'PL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); const t = document.getElementById('bkt'); t.value = code; t.select(); try { navigator.clipboard.writeText(code).then(() => toast('コピーしました'), () => toast('上の欄から手動でコピーしてください')); } catch (err) { toast('上の欄から手動でコピーしてください'); } break; }
     case 'rsto': { const v = document.getElementById('bkt').value.trim(); try { const o = norm(JSON.parse(decodeURIComponent(escape(atob(v.replace(/^PL1:/, '')))))); ask('このコードの記録を今の記録に合わせて復元します。よろしいですか？', '復元する', () => { S = merge(S, o); save(); route(); toast('復元しました'); }); } catch (err) { toast('コードを読み取れませんでした'); } break; }
