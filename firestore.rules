@@ -177,6 +177,10 @@ service cloud.firestore {
     function kyodaiMember() {
       return request.auth != null && exists(/databases/$(database)/documents/kyodai_players/$(request.auth.uid));
     }
+    function kyodaiWarned(uid) {
+      return exists(/databases/$(database)/documents/kyodai_notices/$(uid))
+        && 'w' in get(/databases/$(database)/documents/kyodai_notices/$(uid)).data;
+    }
     function kyodaiPlayer() {
       let d = request.resource.data;
       return d.keys().hasOnly(['nick', 'fac', 'year', 'goal', 'e', 'du', 'rv', 'at'])
@@ -192,11 +196,25 @@ service cloud.firestore {
     match /kyodai_players/{uid} {
       allow get: if me(uid) || kyodaiMember();
       allow list: if kyodaiMember() && request.query.limit <= 300;
-      // 管理者が消せるのは、1回も点数を記録していない人だけ
-      allow delete: if me(uid) || (kyodaiAdmin() && resource.data.e.size() == 0);
+      // 管理者が消せるのは、1回も点数を記録していない人と、警告した人だけ
+      allow delete: if me(uid) || (kyodaiAdmin() && (resource.data.e.size() == 0 || kyodaiWarned(uid)));
       allow create: if me(uid) && kyodaiPlayer()
         && !exists(/databases/$(database)/documents/kyodai_bans/$(uid));
       allow update: if me(uid) && kyodaiPlayer();
+    }
+    // 警告と開示の記録：書けるのは管理者だけ。本人は読めて、確認した印(ok, an)だけ付けられる
+    match /kyodai_notices/{uid} {
+      allow get: if me(uid) || kyodaiAdmin();
+      allow list: if kyodaiAdmin() && request.query.limit <= 200;
+      allow delete: if kyodaiAdmin();
+      allow create, update: if kyodaiAdmin()
+        && request.resource.data.keys().hasOnly(['w', 'd', 'ok', 'an'])
+        && request.resource.data.get('w', {}) is map && request.resource.data.get('w', {}).size() <= 7
+        && request.resource.data.get('d', {}) is map && request.resource.data.get('d', {}).size() <= 2;
+      allow update: if me(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'an'])
+        && request.resource.data.ok is int
+        && request.resource.data.an in ['fix', 'true', 'ok'];
     }
     // 再登録を止めた人の一覧：管理者だけ
     match /kyodai_bans/{uid} {
