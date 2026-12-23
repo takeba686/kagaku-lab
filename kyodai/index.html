@@ -205,8 +205,8 @@ const subOpts=(v,l=Object.keys(SUB))=>[['all','総合'],...l.map(k=>[k,SUB[k]])]
 const fcN=p=>FAC[p.fac][0]+(/[)]$/.test(FAC[p.fac][0])?'':'学部'),bn=p=>FAC[p.fac][1]==='r'?'理系':'文系',facN=p=>p.un==='k'?fcN(p):UN[p.un]+'志望',wtN=p=>(p.un==='k'?'':'京大')+fcN(p),aimN=p=>p.un==='k'?fcN(p)+'志望':UN[p.un]+'志望・'+bn(p),tag=p=>p.sample?'<span class="tag">サンプル</span>':'';
 // 名前は全員「匿名」。同じ人だと分かる番号・学部・ほかの記録も出さない。たがいにライバル登録した相手だけ見える
 const codeOf=id=>{let h=2166136261,o='';for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;for(let i=0;i<6;i++){o+='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[h&31];h=(Math.imul(h,48271)^(h>>>15))>>>0}return o};
-// 管理者(ログインIDのハッシュで指定)だけ、不審な登録の確認用に名前の一覧を見られる。順位や点数とは結びつけない
-const ADM=['96KE5D'],isAdm=()=>S.mode==='fb'&&ADM.includes(codeOf(store?.who?.()||''));
+// 管理者(ライバルコードで指定)だけ、不審な登録の確認用に名前の一覧を見られる。順位や点数とは結びつけない
+const ADM=['KRAYYQ'],isAdm=()=>!!S.uid&&ADM.includes(codeOf(S.uid));
 const admL=()=>{const a=[S.me,...others()].map(p=>p.nick).sort((x,y)=>x.localeCompare(y,'ja'));return`<section><h2>登録している人の名前</h2><p class="s">管理者のあなたにだけ出ています。${a.length}人、名前順です。順位や点数とは関係ありません。</p><ul class="nl">${a.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>`};
 const mutual=p=>!!S.me&&S.me.rv.includes(p.id)&&p.rv.includes(S.uid);
 const known=p=>p.id===S.uid||mutual(p);
