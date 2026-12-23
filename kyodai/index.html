@@ -71,7 +71,7 @@ const EX={},GR=[];
 const grp=(n,a)=>{GR.push([n,a.map(x=>x[0])]);a.forEach(([k,v])=>EX[k]=v)};
 grp('京大 過去問',Array.from({length:20},(_,i)=>FY-i).map(y=>['k'+y,y+'年度 過去問']));
 [['s','駿台 京大入試実戦模試',2],['w','河合塾 京大入試オープン',2],['y','代ゼミ 京大入試プレ',1],['t','東進 京大本番レベル模試',4]].forEach(([c,n,m])=>
- grp(n,[0,1,2].flatMap(d=>Array.from({length:m},(_,i)=>[c+(FY-d)+'-'+(i+1),(FY-d)+'年度 '+n+(m>1?' 第'+(i+1)+'回':'')]))));
+ grp(n,Array.from({length:m},(_,i)=>[c+FY+'-'+(i+1),FY+'年度 '+n+(m>1?' 第'+(i+1)+'回':'')])));
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)},left=s=>Math.round((new Date(s+'T00:00')-new Date(ymd()+'T00:00'))/864e5);
