@@ -220,7 +220,7 @@ const SAMPLES=[['みかん','eng',58],['鴨川デルタ','sci',63],['百万遍',
 const S={phase:'load',mode:'',uid:null,me:null,raw:null,all:[],msg:'',rep:false};
 const V={view:'ranking',ex:'k'+FY,sub:'all',flt:'',gsub:'all',gm:'r',qs:'ma',rx:'sum',mm:'2',mk:'sum'};let draft=null,store=null;
 let showS=true;try{showS=localStorage.getItem('kc-sample')!=='0'}catch{}
-const others=()=>S.all.filter(p=>p.id!==S.uid),people=()=>[...(S.me?[S.me]:[]),...others(),...(S.mode!=='fb'&&showS?SAMPLES:[])];
+const others=()=>S.all.filter(p=>p.id!==S.uid),people=()=>[...(S.me?[S.me]:[]),...others(),...(S.mode!=='fb'&&showS?SAMPLES.filter(q=>{const l=Object.entries(S.me?.e||{});return!l.length||!l.every(([x,v])=>Object.entries(v.m).every(([k,o])=>q.e[x]?.m[k]?.s===o.s))}):[])];
 const push=o=>{Object.assign(S,o);if('raw'in o)S.me=norm(S.uid,S.raw);if(o.rows)S.all=o.rows.map(([i,d])=>norm(i,d)).filter(Boolean);render()};
 
 // ===== 保存先:① Firebase ② Claude アーティファクトの共有DB ③ この端末 =====
@@ -502,7 +502,7 @@ const gate=()=>{const h={load:'<p>読み込んでいます…</p>',err:`<p class
  ready:'<h2>まず志望大学を教えてください</h2><p>点数の換算と順位に使います。</p>'+profForm()}[S.phase];return`<div id="gate">${h}</div>`};
 let gk='';
 // 新しい版が公開されたら、自分で読み込み直す(入力の途中では待つ)
-const VER='202612240754',busy=()=>$('#dlg').open||[...document.querySelectorAll('#main input:not([type=checkbox])')].some(i=>i===document.activeElement||S.phase!=='ready'&&i.value);
+const VER='202612240756',busy=()=>$('#dlg').open||[...document.querySelectorAll('#main input:not([type=checkbox])')].some(i=>i===document.activeElement||S.phase!=='ready'&&i.value);
 let upd=0;const chkVer=async()=>{if(S.mode!=='fb'||upd||document.hidden)return;upd=1;try{const v=(await(await fetch(location.pathname+location.search,{cache:'no-cache'})).text()).match(/const VER='(\d+)'/)?.[1];if(v&&v>VER&&!busy()&&sessionStorage['kc-rv']!==v){sessionStorage['kc-rv']=v;location.reload()}}catch{}upd=0};
 // みんなで対決:event.json に {"x":"k2025","s":"ma"(省略可),"until":"2026-12-31"(省略可)} があれば全員の画面に出す
 let EV=null;const loadEv=async()=>{try{const j=await(await fetch('event.json?t='+Date.now(),{cache:'no-store'})).json(),o=Object.hasOwn(EX,j.x||'')&&!['sum','sumc'].includes(j.x)?{x:j.x,s:j.s&&j.s!=='all'&&has(j.x,j.s)?j.s:'',u:/^\d{4}-\d\d-\d\d$/.test(j.until||'')?j.until:''}:null;if(JSON.stringify(o)!==JSON.stringify(EV)){EV=o;drawEv()}}catch{}};
