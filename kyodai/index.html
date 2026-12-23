@@ -112,7 +112,7 @@ const norm=(id,d,sample)=>{
     m[s]={q};if(typeof a.n==='string'&&a.n.trim())m[s].n=a.n.slice(0,600);if(q.every(o=>o.s!==null)){m[s].s=q.reduce((t,o)=>t+o.s,0);m[s].x=q.reduce((t,o)=>t+o.x,0)}if(a.o&&a.s!=null&&x>0&&x<=1000&&p>=0&&p<=x)Object.assign(m[s],{s:p,x,o:1})}
    else if(a.s!=null&&x>0&&x<=1000&&p>=0&&p<=x){m[s]={s:p,x};if(typeof a.n==='string'&&a.n.trim())m[s].n=a.n.slice(0,600)}}
   const T=v.T&&!isB(k)&&+v.T.x>0&&+v.T.x<=3000&&+v.T.s>=0&&+v.T.s<=+v.T.x?{s:+v.T.s,x:+v.T.x}:null;if(Object.keys(m).length||T){e[k]={d:v.d,m,...(T?{T}:{})};if(+v.h>=20&&+v.h<=100)e[k].h=+v.h}}
- return{id,sample,nick:String(d.nick||'名無し').slice(0,12),fac:d.fac,un:Object.hasOwn(UN,d.du?.un||'')?d.du.un:'k',year:+d.year||FY+1,goal:Math.min(100,Math.max(0,+d.goal||60)),gc:Math.min(100,Math.max(1,+d.du?.gc||80)),e,rv:Array.isArray(d.rv)?d.rv.filter(x=>typeof x==='string').slice(0,30):[]}};
+ return{id,sample,at:+d.at||0,nick:String(d.nick||'名無し').slice(0,12),fac:d.fac,un:Object.hasOwn(UN,d.du?.un||'')?d.du.un:'k',year:+d.year||FY+1,goal:Math.min(100,Math.max(0,+d.goal||60)),gc:Math.min(100,Math.max(1,+d.du?.gc||80)),e,rv:Array.isArray(d.rv)?d.rv.filter(x=>typeof x==='string').slice(0,30):[]}};
 
 const subsOf=(f,x='k')=>isC(x)?['c_ja','c_m1','c_m2','c_er','c_el',...(FAC[f][1]==='b'?['c_kb']:[]),...CSCI,...CSOC,'c_if']:['ja','ma','en',...(FAC[f][3]?SCI:[]),...(FAC[f][2][4]?SOC:[])];
 const goalOf=(p,c)=>(c?p.gc:p.goal)/100;
@@ -161,17 +161,19 @@ const mail=id=>id+'@kagaku-lab.invalid',cleanId=v=>String(v).normalize('NFKC').t
 const limit=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'auth/network-request-failed'}),ms))]);
 const fbStore=async cfg=>{
  const u='https://www.gstatic.com/firebasejs/10.14.1/firebase-',[A,B,C]=await limit(Promise.all(['app','auth','firestore'].map(x=>import(u+x+'.js'))),12000);
- const app=A.initializeApp(cfg),au=B.getAuth(app),db=C.getFirestore(app);let off=[];
+ const app=A.initializeApp(cfg),au=B.getAuth(app),db=C.getFirestore(app);let off=[],sub=null;const stop=()=>{sub?.();sub=null;ban?.();ban=null};let ban=null;
  const fail=e=>{off.forEach(f=>f());off=[];push({phase:'err',msg:e.code==='permission-denied'?'データベースのルールがまだ更新されていません。':'データを読み込めませんでした。通信を確認してください。'})};
  const mine=()=>C.doc(db,'kyodai_players',S.uid);
- B.onAuthStateChanged(au,us=>{off.forEach(f=>f());off=[];if(!us)return push({phase:'login',uid:null,raw:null,all:[]});
+ B.onAuthStateChanged(au,us=>{off.forEach(f=>f());off=[];if(!us)return push({phase:'login',uid:null,raw:null,all:[],adm:'',bans:[]});
   push({phase:'load',uid:us.uid,raw:null,all:[]});
   const w=setTimeout(()=>push({phase:'err',msg:'サーバーの応答がありません。通信を確認してください。'}),12000);
-  off=[()=>clearTimeout(w),C.onSnapshot(mine(),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache&&!s.metadata.hasPendingWrites)return;clearTimeout(w);push({phase:'ready',raw:s.exists()?s.data():null})},fail),
-   C.onSnapshot(C.query(C.collection(db,'kyodai_players'),C.orderBy('at','desc'),C.limit(300)),q=>push({rows:q.docs.map(d=>[d.id,d.data()])}),fail)]});
+  const watch=()=>{if(sub)return;sub=C.onSnapshot(C.query(C.collection(db,'kyodai_players'),C.orderBy('at','desc'),C.limit(300)),q=>push({rows:q.docs.map(d=>[d.id,d.data()])}),e=>S.raw&&fail(e));
+    if(isAdm())ban=C.onSnapshot(C.query(C.collection(db,'kyodai_bans'),C.limit(200)),q=>push({adm:'ok',bans:q.docs.map(d=>({id:d.id,nick:String(d.data().nick)}))}),()=>{push({adm:'need'});loadRules()})};
+  off=[()=>clearTimeout(w),stop,C.onSnapshot(mine(),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache&&!s.metadata.hasPendingWrites)return;clearTimeout(w);const x=s.exists();push({phase:'ready',raw:x?s.data():null,...(x?{}:{all:[]})});if(!x)stop();else if(!s.metadata.hasPendingWrites)watch()},fail)]});
  return{login:(id,p)=>B.signInWithEmailAndPassword(au,mail(id),p),signup:(id,p)=>B.createUserWithEmailAndPassword(au,mail(id),p),logout:()=>B.signOut(au),
   who:()=>(au.currentUser?.email||'').split('@')[0],
   repass:async(o,p)=>{const x=au.currentUser;await B.reauthenticateWithCredential(x,B.EmailAuthProvider.credential(x.email,o));await B.updatePassword(x,p)},
+  kick:(p,b)=>{const t=C.writeBatch(db);if(b)t.set(C.doc(db,'kyodai_bans',p.id),{nick:p.nick,at:Date.now()});t.delete(C.doc(db,'kyodai_players',p.id));return t.commit()},unban:id=>C.deleteDoc(C.doc(db,'kyodai_bans',id)),
   save:d=>C.setDoc(mine(),d),remove:()=>C.deleteDoc(mine()),
   report:(target,why)=>C.addDoc(C.collection(db,'kyodai_reports'),{by:S.uid,target,why,at:Date.now()})}};
 const artStore=async()=>{
@@ -188,7 +190,7 @@ const lsStore=()=>{const K='kc-me';S.uid='local';let r=null;try{r=JSON.parse(loc
 let chain=Promise.resolve();
 const save=fn=>chain=chain.catch(()=>{}).then(async()=>{const d=JSON.parse(JSON.stringify(S.raw||{}));d.e??={};d.du??={};d.rv??=[];fn(d);d.at=Date.now();await store.save(d);S.raw=d;S.me=norm(S.uid,d);render()});
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
-const guard=async(p,ok)=>{try{await p;if(ok)toast(ok);return true}catch(e){toast('保存できませんでした('+(e.code||e.message)+')');return false}};
+const guard=async(p,ok)=>{try{await p;if(ok)toast(ok);return true}catch(e){toast(e.code==='permission-denied'&&S.mode==='fb'&&!S.me?'このIDでは登録できません。管理者に確認してください。':'保存できませんでした('+(e.code||e.message)+')');return false}};
 
 // ===== 画面 =====
 // 試験の選び方:2次/共通テスト → 通算・過去問・模試・問題集 → その中の試験だけ
@@ -207,7 +209,11 @@ const fcN=p=>FAC[p.fac][0]+(/[)]$/.test(FAC[p.fac][0])?'':'学部'),bn=p=>FAC[p.
 const codeOf=id=>{let h=2166136261,o='';for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;for(let i=0;i<6;i++){o+='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[h&31];h=(Math.imul(h,48271)^(h>>>15))>>>0}return o};
 // 管理者(ライバルコードで指定)だけ、不審な登録の確認用に名前の一覧を見られる。順位や点数とは結びつけない
 const ADM=['KRAYYQ'],isAdm=()=>!!S.uid&&ADM.includes(codeOf(S.uid));
-const admL=()=>{const a=[S.me,...others()].map(p=>p.nick).sort((x,y)=>x.localeCompare(y,'ja'));return`<section><h2>登録している人の名前</h2><p class="s">管理者のあなたにだけ出ています。${a.length}人、名前順です。順位や点数とは関係ありません。</p><ul class="nl">${a.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>`};
+const idle=p=>p.id!==S.uid&&!Object.keys(p.e).length,jd=t=>{const d=new Date(t);return d.getMonth()+1+'月'+d.getDate()+'日'};
+let RT='';const loadRules=async()=>{if(RT)return;try{const r=await fetch('../firestore.rules?t='+Date.now(),{cache:'no-store'}),t=r.ok?await r.text():'';if(t.includes('__KYODAI_ADMIN__'))RT=t.replaceAll('__KYODAI_ADMIN__',S.uid)}catch{}};
+const admL=()=>{const a=[S.me,...others()].map(p=>p.nick).sort((x,y)=>x.localeCompare(y,'ja')),z=others().filter(idle).sort((x,y)=>x.at-y.at),B=S.bans||[];
+ return`<section><h2>登録している人の名前</h2><p class="s">管理者のあなたにだけ出ています。${a.length}人、名前順です。順位や点数とは関係ありません。</p><ul class="nl">${a.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>
+ <section><h2>見るだけの人</h2><p class="s">登録したあと、1回も点数を記録していない人です。${z.length}人います。</p>${S.adm==='need'?`<div class="note"><b>消すには、Firebaseのルールの貼り替えが1回必要です。</b><ol style="margin:8px 0 12px;padding-left:20px;font-size:14px"><li>下のボタンでルールをコピー</li><li>Firebaseの「Firestore Database」→「ルール」を開く</li><li>全部消して貼り付け、「公開」を押す</li><li>このページを読み込み直す</li></ol><button class="p" data-act="rules" style="width:100%">新しいルールをコピー</button><p style="margin-top:10px"><a href="https://console.firebase.google.com/project/chemistry-labo/firestore/rules" target="_blank" rel="noopener">Firebaseのルールを開く</a></p></div>`:''}${z.map(p=>`<div class="dl row sp"><span class="nm"><b>${esc(p.nick)}</b><small>${p.at?'最後の操作 '+jd(p.at):''}</small></span>${S.adm==='ok'?`<button data-act="kick" data-k="${esc(p.id)}">消す</button>`:''}</div>`).join('')}${B.length?`<h3 style="margin-top:18px">再登録を止めている人</h3>${B.map(b=>`<div class="dl row sp"><span class="nm"><b>${esc(b.nick)}</b></span><button data-act="unban" data-k="${esc(b.id)}">解除</button></div>`).join('')}`:''}</section>`};
 const mutual=p=>!!S.me&&S.me.rv.includes(p.id)&&p.rv.includes(S.uid);
 const known=p=>p.id===S.uid||mutual(p);
 const nmOf=p=>p.id===S.uid?p.nick:mutual(p)?p.nick:'匿名';
@@ -503,7 +509,9 @@ const go=v=>{V.view=['ranking','report','me','apps'].includes(v)?v:'ranking';if(
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!==V.view)go(location.hash.slice(1))});
 
 const authMsg=e=>({'auth/email-already-in-use':'このIDはもう使われています。別のIDにしてください。','auth/invalid-credential':'IDかパスワードが違います。','auth/invalid-login-credentials':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/user-disabled':'このIDは止められています。','auth/weak-password':'もっと長く、推測されにくいパスワードにしてください。','auth/password-does-not-meet-requirements':'もっと長く、推測されにくいパスワードにしてください。','auth/too-many-requests':'失敗が続いたため一時的に止まっています。しばらく待ってから試してください。','auth/network-request-failed':'通信できませんでした。電波を確認してください。'}[e?.code]||'うまくいきませんでした。少し待ってからもう一度試してください。');
-const ACT={evgo:()=>{V.ex=EV.x;V.sub=EV.s||'all';go('ranking')},rec:b=>rec(b.dataset.x||(V.ex==='sum'?'k'+FY:V.ex==='sumc'?'c'+FY+'h':V.ex),null,b.dataset.s0),
+const kick=async(id,b)=>{const p=others().find(q=>q.id===id);if(!p||!idle(p)){dlg.close();return toast('この人は点数を記録したので、消せません')}if(await guard(store.kick(p,b),b?'消して、再登録も止めました':'消しました'))dlg.close()};
+const ACT={kick:b=>{const p=others().find(q=>q.id===b.dataset.k);if(p)open('登録を消す',`<p style="margin:12px 0"><b>${esc(p.nick)}</b>さんの登録を消します。消された人は、登録し直すまで順位を見られません。化学ラボなど、ほかのアプリには影響しません。</p><button class="p" data-act="kick1" data-k="${esc(p.id)}" style="width:100%">消す(また登録できる)</button><button data-act="kick2" data-k="${esc(p.id)}" style="width:100%;margin-top:10px">消して、再登録も止める</button>`)},kick1:b=>kick(b.dataset.k,false),kick2:b=>kick(b.dataset.k,true),unban:b=>guard(store.unban(b.dataset.k),'解除しました'),
+ rules:async()=>{if(!RT){await loadRules();return toast(RT?'準備できました。もう一度押してください。':'ルールを読み込めませんでした。通信を確認してください。')}try{await navigator.clipboard.writeText(RT);toast('ルールをコピーしました')}catch{open('ルールをコピー',`<p style="margin:12px 0">下の文字をすべて選んでコピーしてください。</p><textarea id="rt2" rows="10" readonly>${esc(RT)}</textarea>`);$('#rt2').select()}},evgo:()=>{V.ex=EV.x;V.sub=EV.s||'all';go('ranking')},rec:b=>rec(b.dataset.x||(V.ex==='sum'?'k'+FY:V.ex==='sumc'?'c'+FY+'h':V.ex),null,b.dataset.s0),
  q:b=>{const s=b.dataset.k,v=draft.v[s];if(v.q){const t=sumQ(v);v.s=t.n===v.q.length?t.s:'';v.x=t.x||v.x;v.q=null}else{v.q=lastMax(s,draft.x);v.s=''}redo(s)},
  qadd:b=>{const q=draft.v[b.dataset.k].q;if(q.length<12)q.push({s:'',x:q.at(-1).x});redo(b.dataset.k)},qdel:b=>{const q=draft.v[b.dataset.k].q;if(q.length>1)q.pop();redo(b.dataset.k)},close:()=>dlg.close(),prof:()=>open('プロフィール',profForm(S.me)),
  subj:b=>{document.getElementById('r-'+draft.a).hidden=true;draft.a=b.dataset.k;document.getElementById('r-'+draft.a).hidden=false;calc()},moresj:()=>{draft.all=1;calc()},

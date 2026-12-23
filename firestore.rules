@@ -171,7 +171,12 @@ service cloud.firestore {
     }
 
     // ===== 京大クラブ =====
-    // ログインした人は読める。書けるのは自分の記録だけ
+    // 京大クラブに登録した人だけが読める。書けるのは自分の記録だけ
+    // __KYODAI_ADMIN__ は管理者のユーザーID。京大クラブの管理者画面の「新しいルールをコピー」で入れ替わる
+    function kyodaiAdmin() { return request.auth != null && request.auth.uid == '__KYODAI_ADMIN__'; }
+    function kyodaiMember() {
+      return request.auth != null && exists(/databases/$(database)/documents/kyodai_players/$(request.auth.uid));
+    }
     function kyodaiPlayer() {
       let d = request.resource.data;
       return d.keys().hasOnly(['nick', 'fac', 'year', 'goal', 'e', 'du', 'rv', 'at'])
@@ -185,10 +190,22 @@ service cloud.firestore {
         && d.at is int && d.at <= request.time.toMillis() + 300000;
     }
     match /kyodai_players/{uid} {
-      allow get: if request.auth != null;
-      allow list: if request.auth != null && request.query.limit <= 300;
-      allow delete: if me(uid);
-      allow create, update: if me(uid) && kyodaiPlayer();
+      allow get: if me(uid) || kyodaiMember();
+      allow list: if kyodaiMember() && request.query.limit <= 300;
+      // 管理者が消せるのは、1回も点数を記録していない人だけ
+      allow delete: if me(uid) || (kyodaiAdmin() && resource.data.e.size() == 0);
+      allow create: if me(uid) && kyodaiPlayer()
+        && !exists(/databases/$(database)/documents/kyodai_bans/$(uid));
+      allow update: if me(uid) && kyodaiPlayer();
+    }
+    // 再登録を止めた人の一覧：管理者だけ
+    match /kyodai_bans/{uid} {
+      allow get, delete: if kyodaiAdmin();
+      allow list: if kyodaiAdmin() && request.query.limit <= 200;
+      allow create, update: if kyodaiAdmin()
+        && request.resource.data.keys().hasOnly(['nick', 'at'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 12
+        && request.resource.data.at is int;
     }
     // 通報：書くだけ。確認は Firebase の画面で行う
     match /kyodai_reports/{id} {
