@@ -35,7 +35,7 @@ nav button{white-space:nowrap;border:0;background:none;color:var(--mut);height:5
 </style>
 <header><div class="w row sp"><h1>奈良学園京大クラブ</h1><div id="cd"></div></div><div id="hd" class="w"></div></header>
 <style>
-#hd{padding-block:16px 20px}#hd select{background:#fff;color:#151a2b;border:0;font-weight:900;font-size:18px;min-height:52px}
+#hd{padding-block:16px 20px}select{text-overflow:ellipsis}#hd select{background:#fff;color:#151a2b;border:0;font-weight:900;font-size:18px;min-height:52px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;scrollbar-width:none}.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff66;background:none;color:#fff}.chips [aria-pressed=true]{background:#fff;color:#15357e}
 main{padding-block:18px 32px}
 .pk{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;margin-bottom:12px}#hd .seg{background:#ffffff26}#hd .seg button{color:#fff}#hd .seg [aria-pressed=true]{background:#fff;color:#15357e}
@@ -193,7 +193,7 @@ const guard=async(p,ok)=>{try{await p;if(ok)toast(ok);return true}catch(e){toast
 // ===== 画面 =====
 // 試験の選び方:2次/共通テスト → 通算・過去問・模試・問題集 → その中の試験だけ
 const stOf=x=>x==='sumc'||isC(x)?'c':'2',kdOf=x=>x==='sum'||x==='sumc'?'sum':isC(x)?(x.includes('-')?'m':'k'):x[0]==='k'?'k':isB(x)?'b':'m';
-const exOf=(a,k)=>Object.keys(EX).filter(x=>stOf(x)===a&&kdOf(x)===k),exOpts=v=>exOf(stOf(v),kdOf(v)).map(k=>`<option value="${k}"${k===v?' selected':''}>${EX[k]}</option>`).join('');
+const exOf=(a,k)=>Object.keys(EX).filter(x=>stOf(x)===a&&kdOf(x)===k),exOpts=v=>exOf(stOf(v),kdOf(v)).map(k=>`<option value="${k}"${k===v?' selected':''}>${EX[k]}(${S.me?.e[k]?'記録ずみ・':''}${people().filter(p=>p.e[k]).length}人)</option>`).join('');
 const PM={},exFor=(a,k,ctx)=>{if(k==='sum')return a==='c'?'sumc':'sum';if(a==='c'&&k==='b')k='k';const l=exOf(a,k),m=PM[ctx+a+k];if(m)return m;return l.filter(x=>S.me.e[x]).sort((x,y)=>S.me.e[y].d.localeCompare(S.me.e[x].d))[0]||(k==='k'?(a==='c'?'c'+FY+'h':'k'+FY):l[0])};
 const pickRow=(ctx,a,k,first,off=[])=>`<div class="pk"><div class="seg">${[['2','2次'],['c','共テ']].map(([v,n])=>`<button type="button" data-pk="${ctx}" data-a="${v}" data-k="${k}" aria-pressed="${a===v}">${n}</button>`).join('')}</div><div class="seg">${[...(first?[['sum',first]]:[]),['k','過去問'],['m','模試'],...(a==='c'?[]:[['b','問題集']])].map(([v,n])=>`<button type="button" data-pk="${ctx}" data-a="${a}" data-k="${v}" aria-pressed="${k===v}"${off.includes(v)?' disabled':''}>${n}</button>`).join('')}</div></div>`;
 const doPick=(ctx,a,k)=>{if(ctx==='me'){V.mm=a;V.mk=a==='c'&&k==='b'?'sum':k;return render()}
