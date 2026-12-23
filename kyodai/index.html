@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>奈良学園京大クラブ</title>
+<meta name="claude:search" content="京大志望の受験生が、京大2次の過去問と京大模試の自己採点を記録して順位を競うアプリ。学部別配点で換算したランキング、期限つきの対決、偏差値と通算順位、ライバルとの戦績、年度×科目の過去問進捗表がある。濃青の帯と白い順位表、朱色の自分の行。受験ランキング、点数記録、過去問トラッカー。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="京大2次の過去問と京大模試の自己採点で、順位と偏差値を競うアプリ。">
+<meta name="theme-color" content="#15357e"><meta name="apple-mobile-web-app-title" content="京大クラブ">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1326);--ink:light-dark(#151a2b,#edf0fa);--mut:light-dark(#5a6179,#a5adc6);--line:light-dark(#dfe2ec,#2a3454);--band:light-dark(#15357e,#122a66);--soft:light-dark(#eef1f9,#18223f);--bar:light-dark(#b9c7ea,#38508f);--red:light-dark(#d93a20,#ff7257);--redbg:light-dark(#fdece8,#3a1d20);--on:light-dark(#fff,#1a0906)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.w{max-width:880px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1,h2,h3,p{margin:0}h2{font-size:22px;font-weight:900;line-height:1.3}h3{font-size:16px;font-weight:700}
+b,.n{font-weight:700}.n{font-family:"Barlow Semi Condensed","Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}
+small,.s{font-size:13px;color:var(--mut);line-height:1.5}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
+button{width:auto;cursor:pointer;font-weight:700}button.p{background:var(--red);border-color:var(--red);color:var(--on)}button.t{border:0;background:none;color:var(--mut);padding:0 8px}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:700}label>*{margin-top:4px}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{font-size:20px;font-weight:900}
+#cd{white-space:nowrap;font-size:14px;font-weight:700}#cd .n{font-size:26px;line-height:1;margin:0 2px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:4px;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;color:var(--mut);height:50px;padding:0;font-size:15px}nav [aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px var(--red);border-radius:0}nav .p{background:var(--red);color:var(--on)}
+@media(min-width:760px){nav{max-width:520px;margin:auto;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+</style>
+<header><div class="w row sp"><h1>奈良学園京大クラブ</h1><div id="cd"></div></div><div id="hd" class="w"></div></header>
+<style>
+#hd{padding-block:16px 20px}#hd select{background:#fff;color:#151a2b;border:0;font-weight:900;font-size:18px;min-height:52px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;scrollbar-width:none}.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff66;background:none;color:#fff}.chips [aria-pressed=true]{background:#fff;color:#15357e}
+main{padding-block:18px 32px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:0 4px;font-size:14px;color:var(--mut)}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.bd{list-style:none;margin:10px 0 0;padding:0}.bd button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 6px;background:none}
+.bd .k{font-size:26px;grid-row:span 2;text-align:center;line-height:1}.bd .r{font-size:24px;line-height:1.1;text-align:right}.bd .r i{font-size:14px;font-style:normal}
+.bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bar);border-radius:5px}
+.bd .me{background:var(--redbg)}.me .bar i{background:var(--red)}.me .k,.me .r{color:var(--red)}.nm{overflow-wrap:anywhere}.nm small{font-weight:500;margin-left:6px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mut);font-weight:500;margin-left:6px;white-space:nowrap}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px}.empty{padding:36px 12px;text-align:center}.empty p{margin:6px 0 16px;color:var(--mut)}
+section+section{margin-top:34px}.dl{border-bottom:1px solid var(--line);padding:16px 0}.dl ol{list-style:none;margin:8px 0;padding:0}.dl li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.end{color:var(--red);font-weight:700;white-space:nowrap;font-size:14px}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}.st .n{display:block;font-size:clamp(24px,7vw,34px);line-height:1.1}.st small{color:inherit;opacity:.85}
+.grid{overflow-x:auto;margin-top:10px}.grid table{border-collapse:separate;border-spacing:3px;width:100%}.grid th{font-size:13px;color:var(--mut);font-weight:700;padding:0 2px;white-space:nowrap}.grid td{padding:0}.grid td button{width:100%;min-width:42px;min-height:44px;padding:0;border:0;border-radius:5px;background:var(--soft);font-size:16px}
+#ch{width:100%;height:210px;display:block;margin-top:8px}#ch text{font:500 13px "Barlow Semi Condensed",sans-serif;fill:var(--mut)}
+dialog{border:0;border-radius:16px 16px 0 0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto}dialog::backdrop{background:#060b1ccc}@media(min-width:760px){dialog{margin:auto;border-radius:16px;padding:24px}}
+dialog form,#gate form{display:grid;gap:14px;margin-top:12px}.sc{display:grid;grid-template-columns:4.6em minmax(0,1fr) 1em minmax(0,.8fr);gap:8px;align-items:center}.sc+.sc{margin-top:8px}.sc input{text-align:right}
+.vs{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);text-align:center}.win{color:var(--red)}
+#gate{max-width:480px;margin:auto}.err{color:var(--red);font-weight:700}#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;z-index:9;text-align:center}
+</style>
+<main class="w" id="main"><p>読み込んでいます…</p></main>
+<nav id="nav" hidden><button data-go="ranking">順位</button><button data-go="duel">対決</button><button class="p" data-act="rec">点数を記録</button><button data-go="me">自分</button></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden></div>
+<script src="../config.js?v=13"></script>
+<script>
+{
+// ===== 配点:令和9年度(2027年度)一般選抜・個別学力検査。w=[国語,数学,外国語,理科,地歴] sci=理科の科目数 =====
+const FAC={
+ 'sj-b':['総合人間(文系)','b',[150,200,200,0,100],0],'sj-r':['総合人間(理系)','r',[150,200,150,200,0],2],
+ 'bun':['文','b',[150,100,150,0,100],0],'ed-b':['教育(文系)','b',[200,150,200,0,100],0],'ed-r':['教育(理系)','r',[150,200,200,100,0],1],
+ 'law':['法','b',[150,150,200,0,100],0],'ec-b':['経済(文系)','b',[150,150,150,0,100],0],'ec-r':['経済(理系)','r',[150,300,200,0,0],0],
+ 'sci':['理','r',[150,300,225,300,0],2],'med':['医(医)','r',[150,250,300,300,0],2],'hhs':['医(人間健康)','r',[150,200,200,200,0],2],
+ 'pha':['薬','r',[100,200,200,200,0],2],'eng':['工','r',[100,250,200,250,0],2],'agr':['農','r',[100,200,200,200,0],2]};
+const SUB={ja:'国語',ma:'数学',en:'英語',ph:'物理',ch:'化学',bi:'生物',ea:'地学',jh:'日本史',wh:'世界史',ge:'地理'},SCI=['ph','ch','bi','ea'],SOC=['jh','wh','ge'];
+const NOW=new Date(),FY=NOW.getMonth()>2?NOW.getFullYear():NOW.getFullYear()-1; // 学年度(4月始まり)
+const EX={},GR=[];
+const grp=(n,a)=>{GR.push([n,a.map(x=>x[0])]);a.forEach(([k,v])=>EX[k]=v)};
+grp('京大 過去問',Array.from({length:20},(_,i)=>FY-i).map(y=>['k'+y,y+'年度 過去問']));
+[['s','駿台 京大入試実戦模試',2],['w','河合塾 京大入試オープン',2],['y','代ゼミ 京大入試プレ',1],['t','東進 京大本番レベル模試',4]].forEach(([c,n,m])=>
+ grp(n,[0,1,2].flatMap(d=>Array.from({length:m},(_,i)=>[c+(FY-d)+'-'+(i+1),(FY-d)+'年度 '+n+(m>1?' 第'+(i+1)+'回':'')]))));
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)},left=s=>Math.round((new Date(s+'T00:00')-new Date(ymd()+'T00:00'))/864e5);
+const md=s=>+s.slice(5,7)+'/'+ +s.slice(8),isD=s=>/^\d{4}-\d\d-\d\d$/.test(s),pc=r=>(r*100).toFixed(1);
+
+// 他人のデータは信用せず、形を整えてから使う
+const norm=(id,d,sample)=>{
+ if(!d||!Object.hasOwn(FAC,d.fac))return null;const e={},du={};
+ for(const[k,v]of Object.entries(d.e||{})){if(!Object.hasOwn(EX,k)||!v||!isD(v.d))continue;const m={};
+  for(const[s,a]of Object.entries(v.m||{})){const x=+a?.x,p=+a?.s;if(Object.hasOwn(SUB,s)&&x>0&&x<=1000&&p>=0&&p<=x)m[s]={s:p,x}}
+  if(Object.keys(m).length){e[k]={d:v.d,m};if(+v.h>=20&&+v.h<=100)e[k].h=+v.h}}
+ for(const[k,v]of Object.entries(d.du||{}))if(/^\w{4,20}$/.test(k)&&v&&Object.hasOwn(EX,v.x)&&(v.s==='all'||Object.hasOwn(SUB,v.s))&&isD(v.a)&&isD(v.b))du[k]={x:v.x,s:v.s,a:v.a,b:v.b};
+ return{id,sample,nick:String(d.nick||'名無し').slice(0,12),fac:d.fac,year:+d.year||FY+1,goal:Math.min(100,Math.max(0,+d.goal||60)),e,du,rv:Array.isArray(d.rv)?d.rv.filter(x=>typeof x==='string').slice(0,30):[]}};
+
+const subsOf=f=>['ja','ma','en',...(FAC[f][3]?SCI:[]),...(FAC[f][2][4]?SOC:[])];
+const weight=(f,s)=>{const[,,w,n]=FAC[f];return s==='ja'?w[0]:s==='ma'?w[1]:s==='en'?w[2]:SCI.includes(s)?(n?w[3]/n:100):w[4]||100};
+// 総合は「全科目そろった人」だけ。自分の学部の配点に換算した得点率で比べる
+const rate=(p,ex,s)=>{const m=p.e[ex]?.m;if(!m)return null;
+ if(s!=='all')return m[s]?{r:m[s].s/m[s].x,t:m[s].s+' / '+m[s].x+'点'}:null;
+ const[,,w,n]=FAC[p.fac],use=['ja','ma','en'],sc=SCI.filter(k=>m[k]).slice(0,n),so=SOC.filter(k=>m[k]).slice(0,1);
+ if(use.some(k=>!m[k])||sc.length<n||(w[4]&&!so.length))return null;
+ use.push(...sc,...(w[4]?so:[]));let a=0,b=0;use.forEach(k=>{const q=weight(p.fac,k);a+=q*m[k].s/m[k].x;b+=q});return{r:a/b,t:a.toFixed(0)+' / '+b+'点(学部配点)'}};
+const rank=(ps,ex,s,ok=()=>1)=>{const a=ps.filter(ok).map(p=>({p,v:rate(p,ex,s)})).filter(x=>x.v).sort((x,y)=>y.v.r-x.v.r);a.forEach((x,i)=>x.k=i&&pc(a[i-1].v.r)===pc(x.v.r)?a[i-1].k:i+1);return a};
+
+// クラブ内偏差値 = 50+10×(得点率−平均)÷標準偏差。文系・理系それぞれの中で、MINN人以上そろったら計算する
+const MINN=5;let memo={};
+const pop=(tr,ex,s)=>memo[tr+ex+s]??=(()=>{const a=people().filter(p=>FAC[p.fac][1]===tr).map(p=>rate(p,ex,s)?.r).filter(v=>v!=null),n=a.length,u=a.reduce((x,y)=>x+y,0)/n;return{n,u,sd:Math.sqrt(a.reduce((x,y)=>x+(y-u)**2,0)/n)}})();
+const dev=(p,ex,s)=>{const v=rate(p,ex,s);if(!v)return null;const o=pop(FAC[p.fac][1],ex,s);return o.n<MINN?null:o.sd<1e-9?50:50+10*(v.r-o.u)/o.sd};
+const avgDev=(p,s)=>{const a=Object.keys(p.e).map(x=>dev(p,x,s)).filter(v=>v!=null);return a.length?{h:a.reduce((x,y)=>x+y,0)/a.length,n:a.length}:null};
+const rankSum=(ps,s,ok)=>{const a=ps.filter(ok).map(p=>({p,v:avgDev(p,s)})).filter(x=>x.v).sort((x,y)=>y.v.h-x.v.h);a.forEach((x,i)=>x.k=i&&a[i-1].v.h.toFixed(1)===x.v.h.toFixed(1)?a[i-1].k:i+1);return a};
+
+// 試作モード専用の架空プレイヤー。保存データには一切混ざらない
+const SAMPLES=[['みかん','eng',58],['鴨川デルタ','sci',63],['百万遍','med',74],['数弱卒業','eng',51],['哲学の道','bun',60],['吉田の夜','law',66],['くすのき','agr',55],['今出川','ec-b',57],['コーヒー党','pha',61],['六法','law',52]].map(([nick,fac,b],i)=>{
+ let q=i*7919+13;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;const e={};
+ [['k'+FY,-6],['k'+(FY-1),-20],['k'+(FY-2),-34],['s'+FY+'-2',-38],['w'+FY+'-2',-45]].forEach(([x,o],j)=>{if(j>1&&rnd()<.25)return;const m={},ss=['ja','ma','en'];const n=FAC[fac][3];if(n)ss.push('ph','ch');if(FAC[fac][2][4])ss.push(['jh','wh','ge'][i%3]);
+  ss.forEach(s=>{const w=weight(fac,s);m[s]={x:w,s:Math.round(w*Math.min(.95,Math.max(.15,(b+(rnd()-.5)*30)/100)))}});e[x]={d:plus(o+(i%4)),m}});
+ return norm('sample'+i,{nick,fac,year:FY+1,e,du:i===1?{demo1:{x:'k'+FY,s:'ma',a:plus(-9),b:plus(5)}}:{}},true)});
+
+// ===== 状態 =====
+const S={phase:'load',mode:'',uid:null,me:null,raw:null,all:[],msg:'',rep:false};
+const V={view:'ranking',ex:'k'+FY,sub:'all',flt:'',gsub:'all',gm:'r'};let draft=null,store=null;
+let showS=true;try{showS=localStorage.getItem('kc-sample')!=='0'}catch{}
+const others=()=>S.all.filter(p=>p.id!==S.uid),people=()=>[...(S.me?[S.me]:[]),...others(),...(S.mode!=='fb'&&showS?SAMPLES:[])];
+const push=o=>{Object.assign(S,o);if('raw'in o)S.me=norm(S.uid,S.raw);if(o.rows)S.all=o.rows.map(([i,d])=>norm(i,d)).filter(Boolean);render()};
+
+// ===== 保存先:① Firebase ② Claude アーティファクトの共有DB ③ この端末 =====
+// 化学ラボと同じログイン(IDとパスワード)。FirebaseはメールアドレスをIDに求めるので、届かない宛先を付けて使う
+const mail=id=>id+'@kagaku-lab.invalid',cleanId=v=>String(v).normalize('NFKC').trim().toLowerCase(),okId=id=>/^[a-z0-9_-]{4,20}$/.test(id);
+const limit=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'auth/network-request-failed'}),ms))]);
+const fbStore=async cfg=>{
+ const u='https://www.gstatic.com/firebasejs/10.14.1/firebase-',[A,B,C]=await limit(Promise.all(['app','auth','firestore'].map(x=>import(u+x+'.js'))),12000);
+ const app=A.initializeApp(cfg),au=B.getAuth(app),db=C.getFirestore(app);let off=[];
+ const fail=e=>{off.forEach(f=>f());off=[];push({phase:'err',msg:e.code==='permission-denied'?'データベースのルールがまだ更新されていません。':'データを読み込めませんでした。通信を確認してください。'})};
+ const mine=()=>C.doc(db,'kyodai_players',S.uid);
+ B.onAuthStateChanged(au,us=>{off.forEach(f=>f());off=[];if(!us)return push({phase:'login',uid:null,raw:null,all:[]});
+  push({phase:'load',uid:us.uid,raw:null,all:[]});
+  const w=setTimeout(()=>push({phase:'err',msg:'サーバーの応答がありません。通信を確認してください。'}),12000);
+  off=[()=>clearTimeout(w),C.onSnapshot(mine(),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache&&!s.metadata.hasPendingWrites)return;clearTimeout(w);push({phase:'ready',raw:s.exists()?s.data():null})},fail),
+   C.onSnapshot(C.query(C.collection(db,'kyodai_players'),C.orderBy('at','desc'),C.limit(300)),q=>push({rows:q.docs.map(d=>[d.id,d.data()])}),fail)]});
+ return{login:(id,p)=>B.signInWithEmailAndPassword(au,mail(id),p),signup:(id,p)=>B.createUserWithEmailAndPassword(au,mail(id),p),logout:()=>B.signOut(au),
+  who:()=>(au.currentUser?.email||'').split('@')[0],
+  repass:async(o,p)=>{const x=au.currentUser;await B.reauthenticateWithCredential(x,B.EmailAuthProvider.credential(x.email,o));await B.updatePassword(x,p)},
+  save:d=>C.setDoc(mine(),d),remove:()=>C.deleteDoc(mine()),
+  report:(target,why)=>C.addDoc(C.collection(db,'kyodai_reports'),{by:S.uid,target,why,at:Date.now()})}};
+const artStore=async()=>{
+ const[db,us]=await Promise.all([claude.use('db'),claude.use('user')]),id=await us?.id();
+ if(!db||!id){push({phase:'err',msg:'保存先に接続できませんでした。Claudeにログインした状態で開き直してください。'});return null}
+ S.uid=id;const tm=setTimeout(()=>push({phase:'err',msg:'保存先の応答がありません。通信環境を確認して、しばらくお待ちください。'}),10000);
+ const ref=db.doc('players/'+id),fail=e=>{clearTimeout(tm);push({phase:'err',msg:'データを読み込めませんでした('+e.code+')。開き直してください。'})};
+ ref.onSnapshot(s=>{if(s.metadata.fromCache&&!s.metadata.hasPendingWrites)return;clearTimeout(tm);push({phase:'ready',raw:s.exists?s.data():null})},fail);
+ db.collection('players').limit(300).onSnapshot(q=>push({rows:q.docs.map(d=>[d.id,d.data()])}),fail);
+ return{save:d=>ref.set(d),remove:()=>ref.delete()}};
+const lsStore=()=>{const K='kc-me';S.uid='local';let r=null;try{r=JSON.parse(localStorage.getItem(K))}catch{}setTimeout(()=>push({phase:'ready',raw:r}));
+ return{save:async d=>{localStorage.setItem(K,JSON.stringify(d));push({raw:d})},remove:async()=>{localStorage.removeItem(K);push({raw:null})}}};
+
+let chain=Promise.resolve();
+const save=fn=>chain=chain.catch(()=>{}).then(async()=>{const d=JSON.parse(JSON.stringify(S.raw||{}));d.e??={};d.du??={};d.rv??=[];fn(d);d.at=Date.now();await store.save(d);S.raw=d;S.me=norm(S.uid,d);render()});
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
+const guard=async(p,ok)=>{try{await p;if(ok)toast(ok);return true}catch(e){toast('保存できませんでした('+(e.code||e.message)+')');return false}};
+
+// ===== 画面 =====
+const exOpts=v=>GR.map(([n,ks])=>`<optgroup label="${n}">${ks.map(k=>`<option value="${k}"${k===v?' selected':''}>${EX[k]}</option>`).join('')}</optgroup>`).join('');
+const facOpts=v=>Object.entries(FAC).map(([k,f])=>`<option value="${k}"${k===v?' selected':''}>${f[0]}</option>`).join('');
+const subOpts=(v,l=Object.keys(SUB))=>[['all','総合'],...l.map(k=>[k,SUB[k]])].map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+const facN=p=>FAC[p.fac][0]+(/[)]$/.test(FAC[p.fac][0])?'':'学部'),tag=p=>p.sample?'<span class="tag">サンプル</span>':'';
+const profForm=p=>`<form data-f="prof"><label>ニックネーム(12文字まで)<input id="pn" required maxlength="12" autocomplete="off" value="${esc(p?.nick||'')}"></label><small>本名は入れないでください。ほかの人に表示されます。</small><label>志望学部<select id="pf">${facOpts(p?.fac||'eng')}</select></label><div class="g2"><label>受験する年<select id="py">${[0,1,2,3].map(i=>`<option${(p?.year||FY+1)===FY+1+i?' selected':''}>${FY+1+i}</option>`).join('')}</select></label><label>目標得点率(%)<input id="pg" type="number" inputmode="numeric" min="1" max="100" required value="${p?.goal||60}"></label></div><button class="p">${p?'保存':'はじめる'}</button></form>`;
+
+const vRank=()=>{
+ $('#hd').innerHTML=`<select id="ex" aria-label="試験を選ぶ"><option value="sum"${V.ex==='sum'?' selected':''}>通算ランキング(平均偏差値)</option>${exOpts(V.ex)}</select><div class="chips">${['all',...Object.keys(SUB)].map(k=>`<button data-sub="${k}" aria-pressed="${V.sub===k}">${SUB[k]||'総合'}</button>`).join('')}</div>`;
+ const me=S.me,tr=FAC[me.fac][1],f=V.flt||tr,sm=V.ex==='sum',ok=p=>f==='all'||(f==='fac'?p.fac===me.fac:FAC[p.fac][1]===f),a=sm?rankSum(people(),V.sub,ok):rank(people(),V.ex,V.sub,ok);
+ const mine=a.find(x=>x.p.id===S.uid),nx=mine&&a.filter(x=>x.k<mine.k).pop(),h=mine&&(sm?mine.v.h:dev(me,V.ex,V.sub)),gap=nx&&(sm?nx.v.h-mine.v.h:(nx.v.r-mine.v.r)*100);
+ return`<div class="seg">${[['r','理系'],['b','文系'],['fac','同じ学部'],['all','全員']].map(([k,n])=>`<button data-flt="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div>
+ ${mine?`<p class="note"><b>${a.length}人中 ${mine.k}位${h!=null?'、偏差値 '+h.toFixed(1):''}</b>${nx?`。${esc(nx.p.nick)}さんまであと${gap.toFixed(1)}ポイントです。`:'。首位です。'}</p>`:sm?`<div class="note row sp"><span>${MINN}人以上が記録した試験を解くと、通算順位がつきます。</span><button data-act="rec">記録する</button></div>`:me.e[V.ex]&&V.sub==='all'?`<div class="note row sp"><span>全科目を入力すると総合順位がつきます。</span><button data-act="rec" data-x="${V.ex}">続きを入力</button></div>`:`<div class="note row sp"><span>まだこの試験の記録がありません。</span><button data-act="rec" data-x="${V.ex}">記録する</button></div>`}
+ ${a.length?`<ol class="bd">${a.map(x=>`<li><button data-p="${esc(x.p.id)}" class="${x.p.id===S.uid?'me':''}"><span class="k n">${x.k}</span><span class="nm"><b>${esc(x.p.nick)}</b><small>${facN(x.p)}</small>${tag(x.p)}${sm?'':`<br><small class="n" style="margin:0">${x.v.t.replace('(学部配点)','')}</small>`}</span><span class="r n">${sm?x.v.h.toFixed(1):pc(x.v.r)+'<i>%</i>'}</span><span class="bar"><i style="width:${sm?Math.min(100,Math.max(2,(x.v.h-25)*2)):x.v.r*100}%"></i></span><small class="n" style="text-align:right">${sm?x.v.n+'回の平均':'偏差値 '+(dev(x.p,V.ex,V.sub)?.toFixed(1)??'—')}</small></button></li>`).join('')}</ol>`:`<div class="empty"><h2>まだ誰も記録していません</h2><p>最初の1人になれます。</p></div>`}
+ <p class="s" style="margin-top:12px">${sm?'試験ごとの偏差値を平均した順位です。':V.sub==='all'?'総合は各自の学部の2次配点に換算した得点率です。':'得点率で比べています。'}偏差値は文系・理系それぞれのクラブ内で計算し、${MINN}人以上で表示します。点数は自己採点・自己申告です。${!sm&&f==='all'&&['all','ja','ma'].includes(V.sub)?'国語と数学は文系と理系で問題が違います。':''}</p>
+ ${S.mode!=='fb'?`<p><button class="t" data-act="sample">サンプルの選手を${showS?'隠す':'表示する'}</button></p>`:''}`};
+
+const duels=()=>people().flatMap(p=>Object.entries(p.du).map(([k,d])=>({...d,k,p}))).filter(d=>left(d.b)>=-7&&left(d.a)<=0).sort((a,b)=>(left(a.b)<0)-(left(b.b)<0)||a.b.localeCompare(b.b));
+const common=(a,b)=>{const o=[];for(const x in a.e)for(const s in a.e[x].m)if(b.e[x]?.m[s]){const p=rate(a,x,s).r,q=rate(b,x,s).r;o.push({x,s,p,q})}return o};
+const wl=c=>{let w=0,l=0;c.forEach(o=>{const d=pc(o.p)-pc(o.q);d>0?w++:d<0&&l++});return[w,l]};
+const vDuel=()=>{$('#hd').innerHTML='<h2>対決</h2><p style="font-size:14px">期間中に解いた得点率で勝負します。</p>';
+ const ds=duels(),rv=S.me.rv.map(i=>people().find(p=>p.id===i)).filter(Boolean);
+ return`<section><div class="row sp"><h2>開催中</h2><button data-act="newduel">対決を開く</button></div>${ds.map(d=>{const n=left(d.b),a=rank(people(),d.x,d.s,p=>p.e[d.x]?.d>=d.a&&p.e[d.x].d<=d.b),m=a.find(z=>z.p.id===S.uid);
+ return`<div class="dl"><div class="row sp"><h3>${EX[d.x]} ${SUB[d.s]||'総合'}</h3><span class="end">${n<0?'終了':n?'あと'+n+'日':'今日まで'}</span></div><small>${esc(d.p.nick)}さんが開催 ${md(d.a)}〜${md(d.b)}</small>${tag(d.p)}
+ <ol>${a.slice(0,3).map(z=>`<li><span class="nm"><b class="n">${z.k}位</b> ${esc(z.p.nick)}${tag(z.p)}</span><b class="n">${pc(z.v.r)}%</b></li>`).join('')||'<li><small>参加者はまだいません</small></li>'}</ol>
+ <div class="row sp"><small>${a.length}人参加${m?'。あなたは'+m.k+'位':''}</small><span>${d.p.id===S.uid?`<button class="t" data-act="deldu" data-k="${d.k}">取り消す</button>`:''}${n>=0&&!m?`<button data-act="rec" data-x="${d.x}">参加する</button>`:''}</span></div></div>`}).join('')||'<div class="empty"><p>開催中の対決はありません。過去問の年度と科目を決めて、最初の対決を開けます。</p></div>'}</section>
+ <section><h2>ライバル</h2>${rv.map(p=>{const[w,l]=wl(common(S.me,p));return`<div class="dl row sp"><span class="nm"><b>${esc(p.nick)}</b><small>${facN(p)}</small>${tag(p)}</span><button data-p="${esc(p.id)}">${w}勝${l}敗</button></div>`}).join('')||'<p class="s">順位表で相手をタップすると、ライバルに登録できます。</p>'}</section>`};
+
+const vMe=()=>{const p=S.me,ks=Object.keys(p.e),ok=ks.map(k=>rate(p,k,'all')).filter(Boolean),yr=ks.filter(k=>k[0]==='k').length,sb=subsOf(p.fac).filter(s=>['ja','ma','en'].includes(s)||ks.some(k=>p.e[k].m[s])||!ks.length&&['ph','ch','jh'].includes(s));
+ $('#hd').innerHTML=`<div class="row sp"><h2>${esc(p.nick)}</h2><button data-act="prof" style="background:none;color:#fff;border-color:#ffffff66">編集</button></div><p style="font-size:14px">${facN(p)}志望</p><div class="st"><div><span class="n">${yr}年分</span><small>過去問</small></div><div><span class="n">${ok.length?pc(ok.reduce((a,b)=>a+b.r,0)/ok.length)+'%':'—'}</span><small>平均得点率</small></div><div><span class="n">${avgDev(p,'all')?.h.toFixed(1)??'—'}</span><small>平均偏差値</small></div><div><span class="n">${p.goal}%</span><small>目標</small></div></div>`;
+ return`<section><div class="row sp"><h2>成績の推移</h2><select id="gs" aria-label="科目" style="width:auto">${subOpts(V.gsub,subsOf(p.fac))}</select></div><div class="seg" style="margin-top:10px">${[['r','得点率'],['h','偏差値']].map(([k,n])=>`<button data-gm="${k}" aria-pressed="${V.gm===k}">${n}</button>`).join('')}</div><svg id="ch" role="img" aria-label="成績の推移グラフ"></svg></section>
+ <section><h2>過去問の進み具合</h2><p class="s">数字は得点率(%)です。マスをタップすると記録できます。</p><div class="grid"><table><thead><tr><th>年度</th>${sb.map(s=>`<th>${SUB[s]}</th>`).join('')}</tr></thead><tbody>${GR[0][1].map(k=>`<tr><th class="n">${k.slice(1)}</th>${sb.map(s=>{const v=rate(p,k,s);return`<td><button class="n" data-act="rec" data-x="${k}" aria-label="${k.slice(1)}年度 ${SUB[s]}"${v?` style="background:color-mix(in srgb,var(--bar) ${Math.round(20+v.r*80)}%,var(--bg))"`:''}>${v?Math.round(v.r*100):''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>
+ ${ks.some(k=>k[0]!=='k')?`<section><h2>模試の記録</h2>${ks.filter(k=>k[0]!=='k').sort((a,b)=>p.e[b].d.localeCompare(p.e[a].d)).map(k=>{const v=rate(p,k,'all');return`<div class="dl row sp"><span><b>${EX[k]}</b><br><small>${md(p.e[k].d)} ${v?'総合 '+pc(v.r)+'%':'一部の科目'}${p.e[k].h?' 成績表の偏差値 '+p.e[k].h:''}</small></span><button data-act="rec" data-x="${k}">編集</button></div>`}).join('')}</section>`:''}
+ <section><p class="s">このアプリは非公式です。学校、京都大学、予備校が運営するものではありません。配点は2027年度入試のものです。出願時は必ず募集要項を確認してください。</p>${S.mode==='art'?'<p class="s">Claudeアカウントでログイン中です。記録はこのアカウントに保存されます。</p>':S.mode==='fb'?`<p class="s">ログイン中のID：<b>${esc(store.who())}</b></p>`:''}${S.mode==='ls'?'<p class="s">記録はこのブラウザの中だけに保存されています。</p>':''}<p>${store.logout?'<button class="t" data-act="logout">ログアウト</button><button class="t" data-act="pass">パスワードを変える</button>':''}<button class="t" data-act="quit">すべての記録を削除</button></p></section>`};
+const drawCh=()=>{const v=$('#ch');if(!v||!S.me)return;const W=v.clientWidth,H=210,p=S.me,hh=V.gm==='h',a=Object.keys(p.e).map(k=>({d:p.e[k].d,v:hh?dev(p,k,V.gsub):rate(p,k,V.gsub)?.r})).filter(o=>o.v!=null).map(o=>({d:o.d,t:hh?o.v.toFixed(1):Math.round(o.v*100),r:hh?Math.min(1,Math.max(0,(o.v-25)/50)):o.v})).sort((x,y)=>x.d.localeCompare(y.d)).slice(-12);
+ const X=i=>a.length<2?(W+34)/2:46+i*(W-78)/(a.length-1),Y=r=>20+(1-r)*(H-54);let h='';
+ [0,.5,1].forEach(r=>h+=`<line x1="34" x2="${W}" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--line)"/><text x="28" y="${Y(r)+4}" text-anchor="end">${hh?25+r*50:r*100}</text>`);
+ const g=Y(p.goal/100);if(!hh)h+=`<line x1="34" x2="${W}" y1="${g}" y2="${g}" stroke="var(--red)" stroke-dasharray="5 4"/><text x="${(W+34)/2}" y="${g+17}" text-anchor="middle" style="fill:var(--red);paint-order:stroke;stroke:var(--bg);stroke-width:4px">目標</text>`;
+ if(!a.length)h+=`<text x="${(W+34)/2}" y="${Y(.25)}" text-anchor="middle">${hh?MINN+'人以上が記録した試験で偏差値が出ます':'記録するとここに線が伸びます'}</text>`;
+ h+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${a.map((o,i)=>X(i)+','+Y(o.r)).join(' ')}"/>`;const st=Math.ceil(a.length/6);
+ a.forEach((o,i)=>{h+=`<circle cx="${X(i)}" cy="${Y(o.r)}" r="5" fill="var(--ink)"/>`;if((a.length-1-i)%st===0)h+=`<text x="${X(i)}" y="${Y(o.r)-10}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${o.t}</text><text x="${X(i)}" y="${H-8}" text-anchor="middle">${md(o.d)}</text>`});v.innerHTML=h};
+
+let up=0;
+const gate=()=>{const h={load:'<p>読み込んでいます…</p>',err:`<p class="err">${esc(S.msg)}</p><p style="margin-top:14px"><button data-act="retry">もう一度つなぐ</button></p>`,
+ login:`<h2>京大志望どうしで、点数を競う</h2><p style="margin:8px 0 16px">過去問と京大模試の自己採点を記録すると、順位と偏差値が出ます。</p><div class="seg">${[[0,'ログイン'],[1,'はじめて使う']].map(([v,t])=>`<button data-up="${v}" aria-pressed="${up===v}">${t}</button>`).join('')}</div>
+  <form data-f="auth" novalidate><label>ID${up?'(半角の英数字と _ - で4〜20文字)':''}<input id="li" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20"></label><label>パスワード${up?'(8文字以上)':''}<input id="lp" name="password" type="password" autocomplete="${up?'new-password':'current-password'}"></label>${up?'<label>パスワードをもう一度<input id="l2" type="password" autocomplete="new-password"></label>':''}<label class="row" style="font-weight:500"><input id="ls" type="checkbox" style="width:22px;min-height:22px;margin:0;accent-color:var(--red)"><span style="margin:0">パスワードを表示</span></label><button class="p">${up?'登録して始める':'ログイン'}</button><p id="le" class="err" role="alert"></p></form>
+  <p class="s">${up?'パスワードを忘れると元に戻せません。スマホのパスワード保存を使うか、メモしておいてください。本名のIDや、ほかのサイトと同じパスワードは使わないでください。':'化学ラボのIDをお持ちなら、同じIDとパスワードで入れます。'}</p>`,
+ ready:'<h2>まず志望学部を教えてください</h2><p>学部の配点で点数を換算し、順位を出します。</p>'+profForm()}[S.phase];return`<div id="gate">${h}</div>`};
+let gk='';
+const render=()=>{memo={};const y=S.me?.year||FY+1,n=left(y+'-02-25');$('#cd').innerHTML=n>=0?`${y===2027?'':y+'年'}2次まで<span class="n">${n}</span>日${y===2027?'':'(見込み)'}`:'';
+ const on=S.phase==='ready'&&S.me;$('#nav').hidden=!on;
+ if(!on){const k=S.phase+S.msg;if(gk===k)return;gk=k;$('#hd').innerHTML='';$('#main').innerHTML=gate();return}
+ gk='';const x=$('.chips')?.scrollLeft||0,gx=$('.grid')?.scrollLeft||0,af=document.activeElement?.id;$('#main').innerHTML={ranking:vRank,duel:vDuel,me:vMe}[V.view]();
+ if($('.chips'))$('.chips').scrollLeft=x;if($('.grid'))$('.grid').scrollLeft=gx;if(af&&!$('#dlg').open)document.getElementById(af)?.focus({preventScroll:true});
+ document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===V.view));drawCh()};
+
+// ===== ダイアログ =====
+const dlg=$('#dlg'),open=(t,h)=>{dlg.innerHTML=`<div class="row sp"><h2 id="dt">${t}</h2><button class="t" data-act="close">閉じる</button></div>${h}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+const rec=(x,keep)=>{const p=S.me,o=p.e[x];draft=keep||{x,d:o?.d||ymd(),h:o?.h??'',v:{},had:!!o};
+ if(!keep)subsOf(p.fac).forEach(s=>draft.v[s]=[o?.m[s]?.s??'',o?.m[s]?.x??weight(p.fac,s)]);
+ const n=FAC[p.fac][3];
+ open('点数を記録',`<form data-f="rec" novalidate><label>試験<select id="rx">${exOpts(draft.x)}</select></label><div>${Object.keys(draft.v).map(s=>`<div class="sc"><label for="s-${s}">${SUB[s]}</label><input id="s-${s}" data-s="${s}" data-i="0" type="number" inputmode="decimal" min="0" step="any" placeholder="得点" value="${esc(draft.v[s][0])}"><span>/</span><input id="x-${s}" data-s="${s}" data-i="1" type="number" inputmode="numeric" min="1" max="1000" aria-label="${SUB[s]}の満点" value="${esc(draft.v[s][1])}"></div>`).join('')}</div><small>解いた科目だけで構いません。満点は変更できます。${n>1?'総合順位には理科2科目が必要です。':''}</small><p id="rt" class="note" aria-live="polite"></p><label id="hw"${draft.x[0]==='k'?' hidden':''}>成績表の総合偏差値(届いていれば)<input id="rh" type="number" inputmode="decimal" min="20" max="100" step="any" value="${esc(draft.h)}"></label><label>解いた日<input id="rd" type="date" max="${ymd()}" value="${esc(draft.d)}"></label><small>まだ実施期間中の模試の問題や解答は、ほかの人に伝えないでください。</small><p id="re" class="err" hidden></p><button class="p">保存</button>${draft.had?'<button type="button" class="t" data-act="delrec">この記録を削除</button>':''}</form>`);calc()};
+const read=()=>{const m={};let e='';for(const[s,[a,b]]of Object.entries(draft.v)){if(a===''||a==null)continue;const q=+a,x=+b;if(!(x>0&&x<=1000))e=SUB[s]+'の満点は1〜1000で入力してください。';else if(!(q>=0&&q<=x))e=SUB[s]+'の得点は0〜'+x+'で入力してください。';else m[s]={s:q,x}}
+ if(!e&&!Object.keys(m).length)e='1科目以上入力してください。';if(!e&&draft.x[0]!=='k'&&draft.h!==''&&!(+draft.h>=20&&+draft.h<=100))e='偏差値は20〜100で入力してください。';if(!e&&(!isD(draft.d)||draft.d>ymd()))e='解いた日は今日までの日付にしてください。';return{m,e}};
+const calc=()=>{const{m}=read(),r=rate({fac:S.me.fac,e:{q:{m}}},'q','all');$('#rt').textContent=r?'総合 '+pc(r.r)+'%  '+r.t:'全科目入力すると、総合点が出ます。'};
+const show=id=>{const p=people().find(q=>q.id===id);if(!p)return;if(id===S.uid){V.view='me';return go('me')}const c=common(S.me,p).sort((a,b)=>b.x.localeCompare(a.x)),[w,l]=wl(c),is=S.me.rv.includes(id);
+ open(esc(p.nick),`<p>${facN(p)}志望${tag(p)}</p><div class="row" style="margin:14px 0"><button class="${is?'':'p'}" data-act="rival" data-k="${esc(id)}">${is?'ライバルを解除':'ライバルに登録'}</button>${store.report&&!p.sample?`<button class="t" data-act="report" data-k="${esc(id)}">通報</button>`:''}</div><h3>あなたの戦績 ${w}勝${l}敗</h3>${c.length?`<div class="vs s"><span>あなた</span><span>同じ試験・科目</span><span>相手</span></div>`+c.slice(0,40).map(o=>`<div class="vs"><b class="n ${o.p>o.q?'win':''}">${pc(o.p)}</b><small>${EX[o.x]} ${SUB[o.s]}</small><b class="n ${o.q>o.p?'win':''}">${pc(o.q)}</b></div>`).join(''):'<p class="s">まだ同じ試験の記録がありません。同じ年度を解くと、ここで比べられます。</p>'}`)};
+const ask=(t,m,a,k='')=>open(t,`<p style="margin:12px 0 18px">${m}</p><button class="p" data-act="${a}" data-k="${k}">削除する</button>`);
+const go=v=>{V.view=['ranking','duel','me'].includes(v)?v:'ranking';if(location.hash.slice(1)!==V.view)location.hash=V.view;render();scrollTo(0,0)};
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==V.view)go(location.hash.slice(1))});
+
+const authMsg=e=>({'auth/email-already-in-use':'このIDはもう使われています。別のIDにしてください。','auth/invalid-credential':'IDかパスワードが違います。','auth/invalid-login-credentials':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/user-disabled':'このIDは止められています。','auth/weak-password':'もっと長く、推測されにくいパスワードにしてください。','auth/password-does-not-meet-requirements':'もっと長く、推測されにくいパスワードにしてください。','auth/too-many-requests':'失敗が続いたため一時的に止まっています。しばらく待ってから試してください。','auth/network-request-failed':'通信できませんでした。電波を確認してください。'}[e?.code]||'うまくいきませんでした。少し待ってからもう一度試してください。');
+const ACT={rec:b=>rec(b.dataset.x||(V.ex==='sum'?'k'+FY:V.ex)),close:()=>dlg.close(),prof:()=>open('プロフィール',profForm(S.me)),
+ sample:()=>{showS=!showS;try{localStorage.setItem('kc-sample',showS?'1':'0')}catch{}render()},
+ retry:()=>location.reload(),logout:()=>store.logout(),
+ pass:()=>open('パスワードを変える','<form data-f="pass" novalidate><label>今のパスワード<input id="o1" type="password" autocomplete="current-password"></label><label>新しいパスワード(8文字以上)<input id="n1" type="password" autocomplete="new-password"></label><p class="s">化学ラボなど、同じIDで使うアプリのパスワードも一緒に変わります。</p><p id="pe" class="err" role="alert"></p><button class="p">変える</button></form>'),
+ quit:()=>ask('すべての記録を削除','プロフィールと点数、開いた対決がすべて消えます。元に戻せません。'+(S.mode==='fb'?'IDは残るので、化学ラボの記録には影響しません。':'')+'','quit2'),
+ quit2:async()=>{if(await guard(store.remove(),'削除しました')){dlg.close();S.raw=S.me=null;render()}},
+ delrec:()=>ask('この記録を削除',EX[draft.x]+'の点数を消します。元に戻せません。','delrec2',draft.x),
+ delrec2:async b=>{if(await guard(save(d=>{delete d.e[b.dataset.k]}),'削除しました'))dlg.close()},
+ deldu:b=>guard(save(d=>{delete d.du[b.dataset.k]}),'対決を取り消しました'),
+ newduel:()=>open('対決を開く',`<form data-f="duel"><label>試験<select id="dx">${exOpts(V.ex)}</select></label><label>科目<select id="ds">${subOpts('ma')}</select></label><label>締切<input id="de" type="date" required min="${ymd()}" max="${plus(30)}" value="${plus(7)}"></label><small>今日から締切までに解いた記録が対象です。同時に開けるのは3つまでです。</small><button class="p">この内容で開く</button></form>`),
+ rival:async b=>{const k=b.dataset.k,h=S.me.rv.includes(k);if(await guard(save(d=>{d.rv=h?d.rv.filter(x=>x!==k):[...d.rv,k].slice(-30)}),h?'解除しました':'ライバルに登録しました'))show(k)},
+ report:b=>guard(store.report(b.dataset.k,'profile'),'通報しました。管理者が確認します。')};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);else if(d.sub){V.sub=d.sub;render()}else if(d.flt){V.flt=d.flt;render()}else if(d.up){const v=$('#li').value;up=+d.up;$('#main').innerHTML=gate();$('#li').value=v}else if(d.gm){V.gm=d.gm;render()}else if(d.p)show(d.p);else if(d.act)ACT[d.act](b)});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='ls')['#lp','#l2'].forEach(q=>$(q)&&($(q).type=t.checked?'text':'password'));if(t.id==='ex'){V.ex=t.value;render()}if(t.id==='gs'){V.gsub=t.value;render()}
+ if(t.id==='rx'){const typed=Object.values(draft.v).some(v=>v[0]!==''),had=draft.had;if(had||S.me.e[t.value]||!typed)rec(t.value);else{draft.x=t.value;$('#hw').hidden=t.value[0]==='k'}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.s){draft.v[t.dataset.s][t.dataset.i]=t.value;calc()}if(t.id==='rd')draft.d=t.value;if(t.id==='rh')draft.h=t.value});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f,bt=e.target.querySelector('button.p');const g=i=>$('#'+i).value.trim();bt.disabled=true;
+ try{if(f==='prof'){const v={nick:g('pn').slice(0,12),fac:g('pf'),year:+g('py'),goal:+g('pg')};if(!v.nick)return toast('ニックネームを入力してください');if(await guard(save(d=>Object.assign(d,v)),'保存しました'))dlg.close()}
+ if(f==='rec'){const{m,e:er}=read();$('#re').hidden=!er;$('#re').textContent=er;if(er)return;const x=draft.x,o=draft.d,hv=x[0]!=='k'&&draft.h!==''?{h:+draft.h}:{};if(await guard(save(d=>{d.e[x]={d:o,m,...hv}}),'記録しました')){draft=null;dlg.close();V.ex=x;if(V.view!=='duel')go('ranking')}}
+ if(f==='duel'){if(Object.values(S.me.du).filter(d=>left(d.b)>=0).length>=3)return toast('同時に開けるのは3つまでです');const v={x:g('dx'),s:g('ds'),a:ymd(),b:g('de')};if(await guard(save(d=>{for(const k in d.du)if(left(d.du[k].b)<-7)delete d.du[k];d.du['d'+Date.now().toString(36)]=v}),'対決を開きました'))dlg.close()}
+ if(f==='auth'){const id=cleanId($('#li').value),p=$('#lp').value,er=t=>$('#le')&&($('#le').textContent=t);if(!okId(id))return er('IDは半角の英数字と _ - で4〜20文字です。');if(!p)return er('パスワードを入れてください。');if(up&&p.length<8)return er('パスワードは8文字以上にしてください。');if(up&&p!==$('#l2').value)return er('2つのパスワードが違います。');er('');try{await(up?store.signup(id,p):store.login(id,p))}catch(x){er(authMsg(x))}}
+ if(f==='pass'){const er=t=>$('#pe').textContent=t;if($('#n1').value.length<8)return er('新しいパスワードは8文字以上にしてください。');try{await store.repass($('#o1').value,$('#n1').value);dlg.close();toast('パスワードを変えました')}catch(x){er(authMsg(x))}}}finally{bt.disabled=false}});
+dlg.addEventListener('close',()=>{draft=null});
+new ResizeObserver(drawCh).observe($('#main'));
+
+const hot=window.claude?.hot;let back=null;hot?.snapshot(()=>({V,draft}));
+const start=async d=>{if(d?.V)Object.assign(V,d.V);back=d?.draft;const h=location.hash.slice(1);if(['ranking','duel','me'].includes(h))V.view=h;
+ if(window.FIREBASE_CONFIG){S.mode='fb';try{store=await fbStore(window.FIREBASE_CONFIG)}catch(e){push({phase:'err',msg:'サーバーにつながりませんでした。通信を確認してください。'})}}
+ else if(window.claude?.use){S.mode='art';store=await artStore()}else{S.mode='ls';store=lsStore()}
+ if(back){const w=setInterval(()=>{if(S.me&&store){clearInterval(w);if(!dlg.open)rec(back.x,back)}},200);setTimeout(()=>clearInterval(w),15000)}};
+render();hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
