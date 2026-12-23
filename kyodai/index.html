@@ -29,8 +29,8 @@ label{display:block;font-size:14px;font-weight:700}label>*{margin-top:4px}
 header{background:var(--band);color:#fff;padding-top:max(14px,env(safe-area-inset-top))}
 header h1{font-size:20px;font-weight:900}
 #cd{white-space:nowrap;font-size:14px;font-weight:700}#cd .n{font-size:26px;line-height:1;margin:0 2px}
-nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:4px;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom,0px))}
-nav button{white-space:nowrap;border:0;background:none;color:var(--mut);height:50px;padding:0;font-size:15px}nav [aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px var(--red);border-radius:0}nav .p{background:var(--red);color:var(--on)}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr) minmax(0,1.25fr) minmax(0,.75fr) minmax(0,1.2fr);gap:4px;padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{white-space:nowrap;border:0;background:none;color:var(--mut);height:50px;padding:0;font-size:13px}.app{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.app img{width:60px;height:60px;border-radius:14px}.app b{font-size:17px}.app:active{background:var(--soft)}nav [aria-current=true]{color:var(--ink);box-shadow:inset 0 -3px var(--red);border-radius:0}nav .p{background:var(--red);color:var(--on)}
 @media(min-width:760px){nav{max-width:520px;margin:auto;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 </style>
 <header><div class="w row sp"><h1>奈良学園京大クラブ</h1><div id="cd"></div></div><div id="hd" class="w"></div></header>
@@ -60,7 +60,7 @@ dialog form,#gate form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px
 #gate{max-width:480px;margin:auto}.err{color:var(--red);font-weight:700}#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;z-index:9;text-align:center}
 </style>
 <main class="w" id="main"><p>読み込んでいます…</p></main>
-<nav id="nav" hidden><button data-go="ranking">順位</button><button data-go="report">成績資料</button><button class="p" data-act="rec">点数を記録</button><button data-go="me">自分</button></nav>
+<nav id="nav" hidden><button data-go="ranking">順位</button><button data-go="report">成績資料</button><button class="p" data-act="rec">点数を記録</button><button data-go="me">自分</button><button data-go="apps">他のアプリ</button></nav>
 <dialog id="dlg" aria-labelledby="dt"></dialog><div id="pr" aria-hidden="true"></div><div id="toast" role="status" hidden></div>
 <script src="../config.js?v=13"></script>
 <script>
@@ -368,7 +368,7 @@ let gk='';
 const render=()=>{memo={};const y=S.me?.year||FY+1,n=left(y+'-02-25');$('#cd').innerHTML=n>=0?`${y===2027?'':y+'年'}2次まで<span class="n">${n}</span>日${y===2027?'':'(見込み)'}`:'';
  const on=S.phase==='ready'&&S.me;$('#nav').hidden=!on;
  if(!on){const k=S.phase+S.msg;if(gk===k)return;gk=k;$('#hd').innerHTML='';$('#main').innerHTML=gate();return}
- gk='';const x=$('.chips')?.scrollLeft||0,gx=$('.grid')?.scrollLeft||0,af=document.activeElement?.id;$('#main').innerHTML={ranking:vRank,report:vRep,me:vMe}[V.view]();
+ gk='';const x=$('.chips')?.scrollLeft||0,gx=$('.grid')?.scrollLeft||0,af=document.activeElement?.id;$('#main').innerHTML={ranking:vRank,report:vRep,me:vMe,apps:vApps}[V.view]();
  if($('.chips'))$('.chips').scrollLeft=x;if($('.grid'))$('.grid').scrollLeft=gx;if(af&&!$('#dlg').open)document.getElementById(af)?.focus({preventScroll:true});
  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===V.view));drawCh()};
 
@@ -480,10 +480,12 @@ const previewImp=z=>{imp=z;
  open('取り込む内容',`<div>${imp.items.map((i,n)=>`<label class="dl" style="display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-weight:500"><input type="checkbox" id="ic${n}" style="width:24px;min-height:24px;margin:2px 0 0;accent-color:var(--red)"${i.same?' disabled':i.old||i.off?'':' checked'}><span style="margin:0"><b>${EX[i.x]} ${SUB[i.s]}</b><br><b class="n">${vStr(i.v)}</b>${i.v.q?` <small>${i.v.q.map(o=>o.s===null?'未':o.s+'/'+o.x).join('、')}</small>`:''}${i.same?'<br><small>登録済みです</small>':i.old?`<br><small class="err">今の記録(${vStr(i.old)})を置き換えます</small>`:''}${i.warn?`<br><small class="err">${esc(i.warn)}</small>`:''}${i.v.n?`<br><small>${esc(i.v.n).replace(/&#10;|\n/g,'<br>')}</small>`:''}</span></label>`).join('')}</div>${imp.skip.length?`<h3 style="margin-top:16px">取り込めないもの</h3>${imp.skip.slice(0,20).map(([a,b])=>`<p class="s">${esc(a)}:${esc(b)}</p>`).join('')}`:''}<button class="p" data-act="impsave" style="width:100%;margin-top:16px">チェックした記録を保存</button>`)};
 const saveImp=async()=>{const l=imp.items.filter((_,n)=>$('#ic'+n).checked);if(!l.length)return toast('保存する記録を選んでください');
  if(await guard(save(d=>{for(const i of l){const o=d.e[i.x]??={d:i.d,m:{}};o.m??={};if(i.d>o.d||i.fd)o.d=i.d;if(i.h&&isM(i.x))o.h=i.h;o.m[i.s]=i.v}}),l.length+'件を取り込みました')){imp=null;dlg.close();V.mm=isC(l[0].x)?'c':'2';V.mk='sum';go('me')}};
+const APPS=[['kagaku','','化学ラボ','理論・無機・有機の受験化学を鍛えるゲーム'],['butsuri','butsuri/','物理ラボ','力学から原子まで、京大型の誘導問題と共テ型の大問'],['kanbun','kanbun/','漢文道場','漢文を鍛えるアプリ'],['eitango','eitango/','英単語パーティー','早押しスペリング・しりとり・ボム回し。2〜4人のオンライン対戦']];
+const vApps=()=>`<h2>他のアプリ</h2><p class="s">どれも、京大クラブと同じIDとパスワードで使えます。</p>${APPS.map(([k,u,n,d])=>`<a class="app" href="https://takeba686.github.io/kagaku-lab/${u}"${S.mode==='art'?' target="_blank" rel="noopener"':''}><img src="apps/${k}.png" alt="" width="60" height="60"><span><b>${n}</b><br><small>${d}</small></span></a>`).join('')}`;
 const show=id=>{const p=people().find(q=>q.id===id);if(!p||!known(p))return;if(id===S.uid){V.view='me';return go('me')}const c=common(S.me,p).sort((a,b)=>b.x.localeCompare(a.x)),[w,l]=wl(c),is=S.me.rv.includes(id);
  open(esc(nmOf(p)),`<p>${facN(p)}志望${tag(p)}</p><div class="row" style="margin:14px 0"><button class="${is?'':'p'}" data-act="rival" data-k="${esc(id)}">${is?'ライバルを解除':'ライバルに登録'}</button>${store.report&&!p.sample?`<button class="t" data-act="report" data-k="${esc(id)}">通報</button>`:''}</div><h3>あなたの戦績 ${w}勝${l}敗</h3>${c.length?`<div class="vs s"><span>あなた</span><span>同じ試験・科目</span><span>相手</span></div>`+c.slice(0,40).map(o=>`<div class="vs"><b class="n ${o.p>o.q?'win':''}">${pc(o.p)}</b><small>${EX[o.x]} ${SUB[o.s]}</small><b class="n ${o.q>o.p?'win':''}">${pc(o.q)}</b></div>`).join(''):'<p class="s">まだ同じ試験の記録がありません。同じ年度を解くと、ここで比べられます。</p>'}`)};
 const ask=(t,m,a,k='')=>open(t,`<p style="margin:12px 0 18px">${m}</p><button class="p" data-act="${a}" data-k="${k}">削除する</button>`);
-const go=v=>{V.view=['ranking','report','me'].includes(v)?v:'ranking';if(location.hash.slice(1)!==V.view)location.hash=V.view;render();scrollTo(0,0)};
+const go=v=>{V.view=['ranking','report','me','apps'].includes(v)?v:'ranking';if(location.hash.slice(1)!==V.view)location.hash=V.view;render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!==V.view)go(location.hash.slice(1))});
 
 const authMsg=e=>({'auth/email-already-in-use':'このIDはもう使われています。別のIDにしてください。','auth/invalid-credential':'IDかパスワードが違います。','auth/invalid-login-credentials':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/user-disabled':'このIDは止められています。','auth/weak-password':'もっと長く、推測されにくいパスワードにしてください。','auth/password-does-not-meet-requirements':'もっと長く、推測されにくいパスワードにしてください。','auth/too-many-requests':'失敗が続いたため一時的に止まっています。しばらく待ってから試してください。','auth/network-request-failed':'通信できませんでした。電波を確認してください。'}[e?.code]||'うまくいきませんでした。少し待ってからもう一度試してください。');
@@ -519,7 +521,7 @@ dlg.addEventListener('close',()=>{draft=null});
 new ResizeObserver(drawCh).observe($('#main'));
 
 const hot=window.claude?.hot;let back=null;hot?.snapshot(()=>({V,d2:draft}));
-const start=async d=>{if(d?.V)Object.assign(V,d.V);back=d?.d2;const h=location.hash.slice(1);if(['ranking','report','me'].includes(h))V.view=h;
+const start=async d=>{if(d?.V)Object.assign(V,d.V);back=d?.d2;const h=location.hash.slice(1);if(['ranking','report','me','apps'].includes(h))V.view=h;
  if(window.FIREBASE_CONFIG){S.mode='fb';try{store=await fbStore(window.FIREBASE_CONFIG)}catch(e){push({phase:'err',msg:'サーバーにつながりませんでした。通信を確認してください。'})}}
  else if(window.claude?.use){S.mode='art';store=await artStore()}else{S.mode='ls';store=lsStore()}
  if(back){const w=setInterval(()=>{if(S.me&&store){clearInterval(w);if(!dlg.open)rec(back.x,back)}},200);setTimeout(()=>clearInterval(w),15000)}};
