@@ -313,6 +313,8 @@ const warnH=(n,v)=>{const w=n.w,rq=w&&w.at>(n.ok||0),dt=t=>jd(t);
  const t={f:['この記録は、実際の点数ではない疑いがあります。','本当の点数なら、そのままで大丈夫です。「本当の点数です」を押してください。入力の間違いや試しに入れた点数なら、直すか消してください。'],n:['ニックネームが、ほかの人を不快にさせるおそれがあります。','別のニックネームに変えてください。'],o:['ほかの人の迷惑になる使い方があったと、管理者が判断しました。','みんなが安心して使えるように、使い方を見直してください。']}[w.r]||['','']; 
  const bt=v?`<button class="p" data-act="sendw">この内容で警告を送る</button><button data-act="backw">戻る</button>`:w.r==='f'?`<button class="p" data-act="ack" data-an="fix">記録を直す・消す</button><button data-act="ack" data-an="true">本当の点数です</button>`:w.r==='n'?`<button class="p" data-act="ack" data-an="fix">ニックネームを変える</button>`:`<button class="p" data-act="ack" data-an="ok">わかりました</button>`;
  return`<div class="wi"><div class="wh"><p>${v?'本人に出る画面の見本':'奈良学園京大クラブ 管理者より'}</p><h2 id="wh" tabindex="-1">警告</h2></div><div class="wb"><p class="ld">${t[0]}</p>${w.r==='f'&&w.x?`<div class="wr">${esc(w.x)}<b>${esc(w.s)} ${esc(w.t)}</b></div>`:''}<p>${t[1]}</p>${w.m?`<p class="note"><b>管理者から</b><br>${esc(w.m)}</p>`:''}<p>でたらめな点数や迷惑な使い方が続くときは、管理者が登録と記録を消すことがあります。</p><p class="s">${dt(w.at)}に送信。この警告は、ほかの人には見えません。${n.d?'管理者は、あなたのニックネームを確認しています。':''}</p></div><div class="wf">${bt}</div></div>`};
+// 1人1回だけ出す呼びかけ(共通テストの前日まで)。もう記録した人には出さない
+const drawZk=()=>{if(S.mode==='ls'||S.phase!=='ready'||!S.me||dlg.open||!$('#wn').hidden||document.hidden||ymd()>='2027-01-16')return;const k='kc-zk:'+S.uid;try{if(localStorage[k])return;localStorage[k]='1';if(!localStorage[k])return}catch{return}if(S.me.e['c2026-zk'])return;open('<span style="font-size:20px">Z会のパックを<br>記録しよう</span>',`<p style="margin:10px 0 16px">Z会の共通テスト予想問題パックを解いたら、点数を記録しましょう。順位と偏差値が出ます。</p><button class="p" data-act="rec" data-x="c2026-zk" style="width:100%">記録する</button><button class="t" data-act="close" style="width:100%;margin-top:8px">あとで</button>`)};
 let PV=null;const drawWn=()=>{const b=$('#wn'),n=PV||S.nt,on=!!PV||(S.phase==='ready'&&S.me&&n&&!dlg.open&&Math.max(n.w?.at||0,n.d?.at||0)>(n.ok||0)),h=on?warnH(n,!!PV):'';if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h;b.hidden=!on;['header','main','nav','#rq','#ev','#nt'].forEach(q=>{const e=$(q);if(e)e.inert=on});if(on){b.scrollTop=0;$('#wh').focus({preventScroll:true})}}};
 // 登録ずみの人に、開示のきまりを1回だけ知らせる
 const seen=()=>{try{return!!localStorage['kc-n1']}catch{return true}},drawNt=()=>{const b=$('#nt'),ok=S.mode==='fb'&&S.phase==='ready'&&!!S.me,a=ok&&!seen(),c=ok&&!a&&S.me.pub===null;b.hidden=!a&&!c;b.innerHTML=a?`<div class="note"><b>匿名のきまりが変わりました</b><p style="margin:4px 0 10px;font-size:14px">でたらめな点数が疑われるときは、管理者がその人のニックネームを確認することがあります。確認したときは、本人に理由を知らせます。ほかの人には、これまでどおり「匿名」です。</p><button data-act="n1" style="width:100%">わかりました</button></div>`:c?`<div class="note"><b>名前の一覧に「${esc(S.me.nick)}」を出しますか？</b><p style="margin:4px 0 10px;font-size:14px">登録している人どうしで、名前からライバル申請ができるようになりました。出るのはニックネームだけです。順位表では、これまでどおり「匿名」です。</p><div class="row" style="gap:8px"><button data-act="pub" data-k="0" style="flex:1">出さない</button><button class="p" data-act="pub" data-k="1" style="flex:1;width:auto;margin:0">出す</button></div></div>`:''};
@@ -547,7 +549,7 @@ const gate=()=>{const h={load:'<p>読み込んでいます…</p>',err:`<p class
  ready:'<h2>まず志望大学を教えてください</h2><p>点数の換算と順位に使います。</p>'+profForm()}[S.phase];return`<div id="gate">${h}</div>`};
 let gk='';
 // 新しい版が公開されたら、自分で読み込み直す(入力の途中では待つ)
-const VER='202612251538',busy=()=>$('#dlg').open||[...document.querySelectorAll('#main input:not([type=checkbox])')].some(i=>i===document.activeElement||S.phase!=='ready'&&i.value);
+const VER='202612260044',busy=()=>$('#dlg').open||[...document.querySelectorAll('#main input:not([type=checkbox])')].some(i=>i===document.activeElement||S.phase!=='ready'&&i.value);
 let upd=0;const chkVer=async()=>{if(S.mode!=='fb'||upd||document.hidden)return;upd=1;try{const v=(await(await fetch(location.pathname+location.search,{cache:'no-cache'})).text()).match(/const VER='(\d+)'/)?.[1];if(v&&v>VER&&!busy()&&sessionStorage['kc-rv']!==v){sessionStorage['kc-rv']=v;location.reload()}}catch{}upd=0};
 // みんなで対決:event.json に {"x":"k2025","s":"ma"(省略可),"until":"2026-12-31"(省略可)} があれば全員の画面に出す
 let EV=null;const loadEv=async()=>{try{const j=await(await fetch('event.json?t='+Date.now(),{cache:'no-store'})).json(),o=Object.hasOwn(EX,j.x||'')&&!['sum','sumc'].includes(j.x)?{x:j.x,s:j.s&&j.s!=='all'&&has(j.x,j.s)?j.s:'',u:/^\d{4}-\d\d-\d\d$/.test(j.until||'')?j.until:''}:null;if(JSON.stringify(o)!==JSON.stringify(EV)){EV=o;drawEv()}}catch{}};
@@ -555,6 +557,7 @@ const drawEv=()=>{const b=$('#ev'),v=EV,on=S.phase==='ready'&&S.me&&v&&(!v.u||le
  const dn=p=>!!(v.s?rate(p,v.x,v.s):p.e[v.x]),n=people().filter(dn).length,me=dn(S.me);
  b.innerHTML=`<div class="ev"><b>今、${EX[v.x]}${v.s?'の'+SUB[v.s]:''}で対決中です</b><p>${me?'あなたは記録ずみです。':'解いて、点数を記録してください。'}${n?n+'人が記録しました。':''}${v.u?+v.u.slice(5,7)+'月'+ +v.u.slice(8)+'日まで。':''}</p><div class="row">${me?'':`<button class="q" data-act="rec" data-x="${v.x}"${v.s?` data-s0="${v.s}"`:''}>点数を記録</button>`}<button data-act="evgo">順位を見る</button></div></div>`};
 const render=()=>{memo={};drawEv();drawNt();drawRq();if(dlg.open&&$('#mem'))$('#mem').innerHTML=memH();drawWn();const y=S.me?.year||FY+1,n=left(y+'-02-25');$('#cd').innerHTML=n>=0?`${y===2027?'':y+'年'}2次まで<span class="n">${n}</span>日${y===2027?'':'(見込み)'}`:'';
+ setTimeout(drawZk,600);
  const on=S.phase==='ready'&&S.me;$('#nav').hidden=!on;
  if(!on){const k=S.phase+S.msg;if(gk===k)return;gk=k;$('#hd').innerHTML='';$('#main').innerHTML=gate();return}
  gk='';const x=$('.chips')?.scrollLeft||0,gx=[...document.querySelectorAll('.grid')].map(e=>e.scrollLeft),af=document.activeElement?.id;$('#main').innerHTML={ranking:vRank,report:vRep,me:vMe,apps:vApps,judge:vJudge,rival:vRival}[V.view]();
@@ -562,7 +565,7 @@ const render=()=>{memo={};drawEv();drawNt();drawRq();if(dlg.open&&$('#mem'))$('#
  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===(V.view==='rival'?V.bk||'me':V.view)));{const n=reqs().length;$('nav [data-go=me]').innerHTML='自分'+(n?`<span class="bg" aria-label="ライバル申請${n}件">${n}</span>`:'')}drawCh()};
 
 // ===== ダイアログ =====
-const dlg=$('#dlg'),open=(t,h)=>{dlg.innerHTML=`<div class="row sp"><h2 id="dt">${t}</h2><button class="t" data-act="close">閉じる</button></div>${h}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+const dlg=$('#dlg'),open=(t,h)=>{dlg.innerHTML=`<div class="row sp"><h2 id="dt">${t}</h2><button class="t" data-act="close" style="flex:none">閉じる</button></div>${h}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 const dMax=s=>isCs(s)?CMAX[s]||100:weight(S.me.fac,s);
 // 前に同じ科目を大問別で記録したときの満点を使う(なければ均等割り)
 const lastMax=(s,x)=>{const l=Object.keys(S.me.e).filter(k=>S.me.e[k].m[s]?.q),k=l.sort((a,b)=>(kdOf(b)===kdOf(x))-(kdOf(a)===kdOf(x))||S.me.e[b].d.localeCompare(S.me.e[a].d))[0];return k?S.me.e[k].m[s].q.map(o=>({s:'',x:o.x})):split(dMax(s),qn(S.me.fac,s))};
