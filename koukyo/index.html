@@ -828,6 +828,11 @@ function home(){
   rb.style.color='var(--acc)';const t=el('b',null,'記録');t.style.color='var(--ink)';rb.append(t,el('span','sub',R.avgNow.toFixed(0)+'点'));
   fl.append(rb);app.append(fl);
   if(tab!=='記録'){app.append(fieldPanel(tab));scrollTo(0,0);return}
+  const ac=el('div','card');ac.style.fontWeight='400';
+  const who=window.WEB&&WEB.id();
+  ac.innerHTML=who?`<div class="lab" style="margin:0">アカウント</div><b>ログイン中:${who}</b><div class="sub">この記録はこのIDに保存され、ほかの端末でも同じIDでログインすれば使えます。</div>`
+    :`<div class="lab" style="margin:0">アカウント</div><b>Claudeのアカウントで保存中</b><div class="sub">このページはClaudeのアプリ内で開いています。GitHub版とは記録が別です。</div>`;
+  const ss2=el('div','sub sync');ac.append(ss2);app.append(ac);setSync(sync);
   app.append(el('div','lab','進み具合'),el('h2',null,`克服 ${n} / ${ALL.length}問 ・ 最大連続正解 ${st.best}`),bar(n/ALL.length));
   app.lastChild.classList.add('clear');app.lastChild.firstChild.style.background='var(--ok)';
   app.append(btn('main','ランダム演習(弱点15問)',()=>play(rush(),'ランダム演習')));
