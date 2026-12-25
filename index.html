@@ -245,14 +245,14 @@ ol .p1,ol .p2,ol .p3{background:var(--soft)}ol .p1 i{background:var(--cr);color:
 </style>
 </head><body><p id="boot" class="w" style="padding-block:40px">読み込んでいます…</p><main id="lab-riron" hidden></main><main id="lab-muki" hidden></main><main id="lab-yuki" hidden></main><main id="lab-rank" hidden></main>
 <script>const LABS={};</script>
-<script src="config.js?v=14"></script>
-<script src="cloud.js?v=14"></script>
-<script src="mixg.js?v=14"></script>
-<script src="note.js?v=14"></script>
-<script src="riron.js?v=14"></script>
-<script src="muki.js?v=14"></script>
-<script src="yuki.js?v=14"></script>
-<script src="rank.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="cloud.js?v=15"></script>
+<script src="mixg.js?v=15"></script>
+<script src="note.js?v=15"></script>
+<script src="riron.js?v=15"></script>
+<script src="muki.js?v=15"></script>
+<script src="yuki.js?v=15"></script>
+<script src="rank.js?v=15"></script>
 <script>
 {
 /* 3つのラボの切り替え。各ラボは最初に開いたときに1回だけ起動し、以後は表示・非表示だけを変える */
@@ -271,5 +271,5 @@ else if(LABS[k].show)LABS[k].show();scrollTo(0,pos[k]||0);if(moved){const a=el.q
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#m~'))location.reload();else go()});go();
 }
 {/* 新しい版が出ていたら、古いページのままにせず読み直す（同じ版では1回だけ） */
-const V='14';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(!t||t==V)return;try{const k='lab-upd-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}fetch(location.pathname,{cache:'reload'}).finally(()=>location.reload())}).catch(()=>{})}
+const V='15';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(!t||t==V)return;try{const k='lab-upd-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}fetch(location.pathname,{cache:'reload'}).finally(()=>location.reload())}).catch(()=>{})}
 </script></body></html>

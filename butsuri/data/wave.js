@@ -329,7 +329,29 @@
         e: '回折の広がりは $\\dfrac{\\lambda}{\\text{幅}}$ 程度の角度。幅を広げると回折が目立たなくなり、中央の明部は狭くなる。' },
       { id: 'wave-076', u: 'w-interf', k: '思考', t: ['dim'], q: '曲率半径 $R$ のレンズによるニュートンリング（波長 $\\lambda$、反射光）。$m$ 番目の暗環の半径として次元が正しいものは？',
         c: ['$\\sqrt{mR\\lambda}$', '$mR\\lambda$', '$\\sqrt{\\dfrac{mR}{\\lambda}}$', '$\\dfrac{mR}{\\lambda}$'],
-        e: '$\\sqrt{R\\lambda}$ は $\\sqrt{\\text{m}\\cdot\\text{m}}=$ m で長さ。$mR\\lambda$ は m²、他は無次元。導出は $2\\cdot\\dfrac{r^2}{2R}=m\\lambda$ より $r=\\sqrt{mR\\lambda}$。' }
+        e: '$\\sqrt{R\\lambda}$ は $\\sqrt{\\text{m}\\cdot\\text{m}}=$ m で長さ。$mR\\lambda$ は m²、他は無次元。導出は $2\\cdot\\dfrac{r^2}{2R}=m\\lambda$ より $r=\\sqrt{mR\\lambda}$。' },
+      { id: 'wave-077', u: 'w-super', k: '暗記',
+        q: '同位相で振動する2つの波源から、点 P に波が届くまでの時間の差を $\\Delta t$、振動数を $f$ とする。P で最も強め合う条件は？（$m=0,1,2,\\dots$）',
+        c: ['$f\\Delta t=m$', '$f\\Delta t=m+\\dfrac12$', '$\\dfrac{f}{\\Delta t}=m$', '$\\dfrac{\\Delta t}{f}=m$'],
+        e: '時間差が周期 $T=\\dfrac1f$ の整数倍なら、山と山が重なる。' },
+      { id: 'wave-078', u: 'w-super', k: '暗記',
+        q: '同位相で振動する2つの波源から点 P までの距離の差が $\\Delta l$、波長が $\\lambda$ のとき、P で最も弱め合う条件は？（$m=0,1,2,\\dots$）',
+        c: ['$\\Delta l=\\left(m+\\dfrac12\\right)\\lambda$', '$\\Delta l=m\\lambda$', '$\\Delta l=(2m+1)\\lambda$', '$\\Delta l=\\left(m+\\dfrac14\\right)\\lambda$'],
+        e: '半波長ずれると山と谷が重なる。$m\\lambda$ なら強め合う。' },
+      { id: 'wave-079', u: 'w-super', k: '暗算',
+        q: '同位相の2つの波源が振動数 $8.0$ Hz で振動し、波の速さは $4.0$ m/s。点 P で最も強め合うのは、P までの距離の差がどのとき？',
+        c: ['$2.0$ m', '$1.75$ m', '$2.25$ m', '$0.80$ m'],
+        e: '$\\lambda=\\dfrac{4.0}{8.0}=0.50$ m。$2.0\\div0.50=4$ で整数。$1.75$ m と $2.25$ m は半整数なので弱め合う。',
+        h: 'まず波長を求め、距離の差を $\\lambda$ で割る' },
+      { id: 'wave-080', u: 'w-super', k: '思考',
+        q: '2つの波源を逆位相で振動させた。点 P までの距離の差が波長のちょうど整数倍のとき、P の振動は？',
+        c: ['弱め合う', '強め合う', 'どちらの波源だけのときとも同じ', '振動数が2倍になる'],
+        e: '波源が逆位相だと、強め合う条件と弱め合う条件が入れかわる。' },
+      { id: 'wave-081', u: 'w-super', k: '思考',
+        q: '点 P に波源 A だけの波が来ると振幅 $2.0$ cm、同位相で振動する A と B の両方の波が来ると、A だけのときと同じ位相で振幅 $0.5$ cm になった。B だけのときの P の振動は、A だけのときと比べて？',
+        c: ['逆位相で、振幅 $1.5$ cm', '同位相で、振幅 $1.5$ cm', '逆位相で、振幅 $2.5$ cm', '同位相で、振幅 $2.5$ cm'],
+        e: '変位は足し算なので $y_{\\rm B}=y-y_{\\rm A}$。$0.5-2.0=-1.5$ cm で、負号は逆位相を表す。',
+        h: '$y_{\\rm B}=y-y_{\\rm A}$' }
     ],
 
     gen: [
@@ -405,6 +427,17 @@
           c: [`$${R.sig(dx, 2)}$ mm`, `$${R.sig(dx / 2, 2)}$ mm`, `$${R.sig(2 * dx, 2)}$ mm`, `$${R.sig(dx * 10, 2)}$ mm`],
           e: `$\\Delta x=\\dfrac{L\\lambda}{d}=\\dfrac{${L.toFixed(1)}\\times${lam}.0\\times10^{-7}}{${d}\\times10^{-3}}$ m $=${R.sig(dx, 2)}$ mm。`,
           h: 'mm を m に直してから計算'
+        };
+      } },
+      { id: 'wave-g12', u: 'w-super', f(R) {
+        const f = R.pick([2, 4, 5, 8, 10]), v = R.pick([1, 2, 3, 4]), m = R.int(2, 5), st = R.chance(0.5);
+        const lam = v / f, F = x => String(Math.round(x * 1000) / 1000);
+        const a = (st ? m : m + 0.5) * lam, w = [st ? m + 0.5 : m, st ? m - 0.5 : m + 1, st ? m + 0.25 : m + 0.25].map(k => k * lam);
+        return {
+          q: `同位相の2つの波源が振動数 $${f}$ Hz で振動し、波の速さは $${v}$ m/s。点 P で最も${st ? '強め合う' : '弱め合う'}のは、P までの距離の差がどのとき？`,
+          c: [a, ...w].map(x => `$${F(x)}$ m`),
+          e: `$\\lambda=\\dfrac vf=${F(lam)}$ m。$${F(a)}\\div${F(lam)}=${F(st ? m : m + 0.5)}$ で、${st ? '整数なので強め合う' : '半整数なので弱め合う'}。`,
+          h: '波長を求めて、距離の差を割る'
         };
       } },
       { id: 'wave-g08', u: 'w-interf', f(R) {
@@ -551,6 +584,13 @@
         ['うなりの回数', '$|f_1-f_2|$ 回/s'],
         ['固定端反射', '位相が $\\pi$ ずれる（変位反転）'],
         ['自由端反射', '位相は変わらない']
+      ] },
+      { title: '2つの波源の干渉', cols: ['条件（$m$ は 0 以上の整数）', 'P での振動'], rows: [
+        ['同位相の波源・距離の差 $m\\lambda$', '強め合う'],
+        ['同位相の波源・距離の差 $\\left(m+\\dfrac12\\right)\\lambda$', '弱め合う'],
+        ['同位相の波源・時間の差 $mT$', '強め合う'],
+        ['逆位相の波源・距離の差 $m\\lambda$', '弱め合う'],
+        ['逆位相の波源・距離の差 $\\left(m+\\dfrac12\\right)\\lambda$', '強め合う']
       ] },
       { title: '京大で効く近似と位相', cols: ['場面', '要点'], rows: [
         ['遠方の距離', '$\\sqrt{L^2+x^2}\\approx L+\\dfrac{x^2}{2L}$'],
