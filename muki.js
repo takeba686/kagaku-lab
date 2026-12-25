@@ -312,6 +312,28 @@ Fe^2+ の検出に使い、濃青色沈殿を生じる試薬は？|K3[Fe(CN)6]|K
 酸化物が酸性酸化物ではない組は？|NO と CO|NO2 と CO2|SO2 と SO3|P4O10 と SiO2|非金属の酸化物でも NO と CO は例外。
 強酸であるオキソ酸は？|HClO4|HClO|H2SO3|H3PO4|
 同じ Cl のオキソ酸では、酸の強さはどうなる？|O の数が多いほど強い|O の数が少ないほど強い|すべて同じ|H の数で決まる|HClO < HClO2 < HClO3 < HClO4。`],
+['イオン化列と反応性',`
+イオン化傾向の大きい順に正しいのは（K, Na, Mg, Zn）？|K > Na > Mg > Zn|Na > K > Mg > Zn|K > Mg > Na > Zn|Mg > Na > K > Zn|Li K Ca Na Mg Al Zn Fe Ni Sn Pb (H2) Cu Hg Ag Pt Au。「リッチに貸そうかな、まあ あてにすんな、ひどすぎる借金」。
+イオン化傾向の大きい順に正しいのは（Ni, Sn, Pb, Cu）？|Ni > Sn > Pb > Cu|Sn > Ni > Pb > Cu|Pb > Sn > Ni > Cu|Ni > Pb > Sn > Cu|Fe Ni Sn Pb (H2) Cu の並び。「にすんな ひど」。
+イオン化傾向の大きい順に正しいのは（Cu, Hg, Ag, Pt）？|Cu > Hg > Ag > Pt|Hg > Cu > Ag > Pt|Ag > Hg > Cu > Pt|Cu > Ag > Hg > Pt|(H2) Cu Hg Ag Pt Au。「ひどすぎる借金」。
+常温の水（冷水）と反応する金属の組は？|Na と Ca|Mg と Al|Zn と Fe|Cu と Ag|Li, K, Ca, Na は冷水と反応して水酸化物と H2 を生じる。
+冷水とはほとんど反応しないが、熱水とは反応する金属は？|Mg|Na|Fe|Cu|Mg + 2H2O → Mg(OH)2 + H2。
+高温の水蒸気とは反応するが、熱水とはほとんど反応しない金属の組は？|Al, Zn, Fe|Ni, Sn, Pb|Cu, Hg, Ag|Li, K, Na|高温なので酸化物と H2 を生じる。Ni から右は水と反応しない。
+希塩酸に溶けない金属は？|Cu|Zn|Fe|Sn|水素よりイオン化傾向が小さい金属は、H^+ に電子を渡せない。
+希硝酸や熱濃硫酸には溶けるが、希塩酸には溶けない金属の組は？|Cu, Hg, Ag|Pt, Au|Fe, Ni, Al|Zn, Fe, Sn|酸化力のある酸（希硝酸・濃硝酸・熱濃硫酸）は Ag まで溶かす。このとき H2 は出ない。
+Cu を熱濃硫酸に溶かしたとき発生する気体は？|SO2|H2|SO3|O2|酸化力のある酸との反応では H2 は出ない。希硝酸なら NO、濃硝酸なら NO2。
+濃硝酸に入れると不動態になり、溶けない金属の組は？|Fe, Ni, Al|Cu, Ag, Hg|Zn, Sn, Pb|Pt, Au|表面に緻密な酸化被膜ができる。「濃い翔さんの手にある黒いコーラ動かない」で Cr, Co も。
+王水にしか溶けない金属の組は？|Pt と Au|Ag と Hg|Cu と Ag|Fe と Al|王水は濃硝酸と濃塩酸の混合物。
+王水をつくるときの体積比は？|濃硝酸：濃塩酸 = 1：3|濃硝酸：濃塩酸 = 3：1|濃硫酸：濃塩酸 = 1：3|濃硝酸：濃硫酸 = 1：1|「塩酸が3倍」と覚える。
+乾燥空気中で、常温でも内部まで速やかに酸化される金属は？|Na|Mg|Fe|Cu|Li〜Na は常温ですぐ酸化されるので、石油（灯油）中に保存する。
+乾燥空気中で強熱しても酸化されない金属は？|Ag|Cu|Hg|Fe|Ag, Pt, Au は強熱しても酸化されない。Hg までは強熱で酸化される。
+自然界に単体で存在する金属の組は？|Pt と Au|Al と Fe|Na と K|Zn と Pb|Cu, Hg, Ag は化合物でも単体でも見つかる。Pb より左は化合物だけ。
+溶融塩電解（融解塩電解）でつくる金属は？|Al|Fe|Zn|Cu|Li〜Al は、水溶液を電気分解すると水が先に還元されて H2 が出るので、融解して電解する。
+C や CO で酸化物を還元してつくる金属は？|Fe|Al|Na|Mg|Zn〜Pb は C や CO で還元できる。溶鉱炉の鉄が代表例。
+加熱で還元して単体が得られる金属は（イオン化列の表で）？|Hg|Al|Mg|Zn|Cu, Hg, Ag は加熱で還元して得られる。たとえば HgS を空気中で加熱すると Hg が得られる。
+硫酸銅(II)水溶液に入れると、表面に銅が析出する金属は？|Zn|Ag|Pt|Au|Cu よりイオン化傾向が大きい金属が溶け、Cu^2+ が還元される。
+硝酸銀水溶液に銅線を入れると？|銅が溶けて青くなり、銀が析出する|何も起こらない|水素が発生する|銀が溶けて銅が析出する|Cu > Ag なので Cu が Cu^2+ になり、Ag^+ が Ag になる（銀樹）。
+イオン化傾向が大きい金属ほど、どうなりやすい？|電子を放出して陽イオンになりやすい|電子を受け取って陰イオンになりやすい|単体で自然界に存在しやすい|酸化されにくい|単体の金属が水溶液中で陽イオンになろうとする性質がイオン化傾向。`],
 ['冊子で手薄な知識',`
 アンモニアの乾燥に使える乾燥剤は？|ソーダ石灰|濃硫酸|十酸化四リン|塩化カルシウム|酸性乾燥剤は中和してしまい、CaCl2 は CaCl2·8NH3 をつくる。
 硫化水素の乾燥に濃硫酸が使えない理由は？|H2S が酸化されるから|H2S が溶けるから|H2S が塩基性だから|発熱しないから|濃硫酸の酸化力で S などになる。
@@ -506,7 +528,7 @@ const show=h=>{onHome=false;app.innerHTML=h;scrollTo(0,0)};
 const on=(s,f)=>app.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 function home(){clearInterval(timer);G=null;const ri=RANK.findLastIndex(r=>S.xp>=r[0]),nx=RANK[ri+1],w=weak().length;
 show(`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron">理論</a><a href="#muki" aria-current="page">無機</a><a href="#yuki">有機</a><a href="#rank">順位</a></nav><h1>無機化学ラボ</h1><div class="rank"><b>${RANK[ri][1]}</b><span>正解済み ${got(ALL)} / ${ALL.length}問</span></div><div class="bar"><i style="width:${nx?(S.xp-RANK[ri][0])/(nx[0]-RANK[ri][0])*100:100}%"></i></div><button class="go" id="auto">おまかせ10問を始める</button></div></header>
-<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>6分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button><button id="m-mx">${tube('赤褐')}<span><b>混合溶液の分析</b><small>系統分析で全部当てる</small></span></button></div>
+<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>${CH.length}分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button><button id="m-mx">${tube('赤褐')}<span><b>混合溶液の分析</b><small>系統分析で全部当てる</small></span></button></div>
 <div class="hd"><h2>反応式の棚</h2><div class="seg" role="group" aria-label="難しさ"><button id="lv0" aria-pressed="${!S.coef}">生成物だけ</button><button id="lv1" aria-pressed="${S.coef}">係数まで</button></div></div>
 <div class="shelf">${STAGES.map(([n,c],i)=>{const l=R.filter(r=>r.si==i),g=got(l);return`<button data-s="${i}">${flask(c,g/l.length)}<span class="bd">${n}<small>${g} / ${l.length}</small></span></button>`}).join('')}</div>
 <div style="padding-top:24px"><button class="sub" style="width:100%" id="weak" ${w?'':'disabled'}>${w?`間違えた${w}問を復習する`:'間違えた問題はまだありません'}</button></div>
