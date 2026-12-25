@@ -7,7 +7,7 @@ service cloud.firestore {
     match /users/{uid}/labs/{lab} {
       allow read, delete: if me(uid);
       allow write: if me(uid)
-        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri']
+        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri', 'koukyo']
         && request.resource.data.json is string
         && request.resource.data.json.size() < 200000;
     }

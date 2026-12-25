@@ -48,6 +48,62 @@ h2{font-size:15px;margin-top:22px}
 details{margin-top:14px}summary{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);cursor:pointer}summary::before{content:'▸';color:var(--sub)}details[open] summary::before{content:'▾'}summary span:first-of-type{flex:1;font-size:15px}
 .word{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.word textarea,.word .chip{margin-top:8px}
 </style></head><body><div id="app"></div>
+<script src="../config.js"></script>
+<script>
+// GitHub Pages 版:Claude の外で開いたとき、Firebase(ID+パスワード)でログインして記録を保存する
+(function(){
+if(window.claude&&window.claude.use)return;
+const V='10.14.1',CDN='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
+const mail=id=>id+'@kagaku-lab.invalid';
+const clean=v=>String(v).normalize('NFKC').trim().toLowerCase();
+const okId=id=>/^[a-z0-9_-]{4,20}$/.test(id);
+const WHY={'auth/email-already-in-use':'このIDはもう使われています。別のIDにしてください。','auth/invalid-credential':'IDかパスワードが違います。','auth/invalid-login-credentials':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/weak-password':'パスワードは8文字以上にしてください。','auth/too-many-requests':'失敗が続いたため一時的に止まっています。しばらく待ってください。','auth/network-request-failed':'通信できませんでした。電波を確認してください。'};
+let F,auth,db,user=null;
+const ready=(async()=>{
+  if(!window.FIREBASE_CONFIG)return;
+  const [a,b,c]=await Promise.all(['app','auth','firestore'].map(n=>import(CDN+n+'.js')));
+  F={...a,...b,...c};const app=F.initializeApp(window.FIREBASE_CONFIG);auth=F.getAuth(app);db=F.getFirestore(app);
+  user=await new Promise((y,n)=>F.onAuthStateChanged(auth,y,n));
+  if(!user)showLogin();
+})().catch(()=>{showLogin('通信できませんでした。電波を確認して、ページを開き直してください。',true)});
+// 記録は users/<uid>/labs/koukyo に1つだけ置く(ほかのラボと同じアカウント)
+const ref=()=>F.doc(db,'users',user.uid,'labs','koukyo');
+window.claude={use:async n=>{
+  await ready;if(!user)return null;
+  if(n==='user')return{id:async()=>user.uid};
+  if(n!=='db')return null;
+  return{doc:p=>{
+    if(p!=='shared/state')return{get:async()=>({exists:false}),set:async()=>{}};
+    return{get:async()=>{const s=await F.getDoc(ref());return{exists:s.exists(),data:()=>s.data(),metadata:s.metadata}},
+      set:async d=>{await F.setDoc(ref(),{json:d.json})}}}}}};
+window.WEB={id:()=>user&&user.email?user.email.split('@')[0]:'',logout:async()=>{await F.signOut(auth);location.reload()}};
+function showLogin(msg,fatal){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg,#f4f0e6);color:var(--ink,#222);overflow:auto;padding:24px 18px;font-family:inherit';
+  let up=0;
+  const draw=()=>{d.innerHTML=`<div style="max-width:420px;margin:8vh auto 0"><h1 style="font-size:24px;margin:0 0 6px">公共政治経済<b>85点への道</b></h1>
+  <p style="opacity:.75;margin:0 0 16px;font-size:14px">ログインすると、どの端末でも同じ記録が使えます。化学ラボなどのIDがあれば、そのIDでログインできます。</p>
+  ${fatal?'':`<div style="display:flex;gap:8px;margin-bottom:12px"><button data-m="0" style="flex:1">ログイン</button><button data-m="1" style="flex:1">はじめて使う</button></div>
+  <form id="wf"><label style="display:block;font-size:13px">ID${up?'(半角英数字と _ - で4〜20文字)':''}</label><input id="wid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" style="width:100%;font-size:16px;padding:10px;margin:4px 0 10px;box-sizing:border-box">
+  <label style="display:block;font-size:13px">パスワード${up?'(8文字以上)':''}</label><input id="wpw" type="password" autocomplete="${up?'new-password':'current-password'}" style="width:100%;font-size:16px;padding:10px;margin:4px 0 10px;box-sizing:border-box">
+  ${up?'<label style="display:block;font-size:13px">パスワードをもう一度</label><input id="wp2" type="password" autocomplete="new-password" style="width:100%;font-size:16px;padding:10px;margin:4px 0 10px;box-sizing:border-box">':''}
+  <button class="main" type="submit" style="width:100%;padding:12px;font-size:16px">${up?'登録して始める':'ログイン'}</button></form>`}
+  <p id="wm" role="alert" style="color:#b91c1c;font-size:14px;min-height:1.4em">${msg||''}</p></div>`;
+  d.querySelectorAll('[data-m]').forEach(b=>{b.className=(+b.dataset.m===up?'main':'plain');b.onclick=()=>{up=+b.dataset.m;msg='';draw()}});
+  const f=d.querySelector('#wf');if(f)f.onsubmit=async e=>{
+    e.preventDefault();const id=clean(d.querySelector('#wid').value),pw=d.querySelector('#wpw').value,m=d.querySelector('#wm');
+    if(!okId(id))return m.textContent='IDは半角の英数字と _ - で4〜20文字にしてください。';
+    if(pw.length<8)return m.textContent='パスワードは8文字以上にしてください。';
+    if(up&&pw!==d.querySelector('#wp2').value)return m.textContent='パスワードが一致しません。';
+    m.textContent='確認中…';
+    try{await(up?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword)(auth,mail(id),pw);location.reload()}
+    catch(err){m.textContent=WHY[err&&err.code]||'うまくいきませんでした。少し待ってからもう一度試してください。'}};
+  };
+  draw();(document.body||document.documentElement).append(d);
+}
+})();
+
+</script>
 <script>
 const m=(q,a,w,e,n)=>({t:'m',q,a,w,e,n});
 const o=(q,a,e,n)=>({t:'o',q,a,e,n});
@@ -785,6 +841,12 @@ function home(){
   ctHistory(app);
   app.append(el('div','lab','85点への道(試験ごとの点数)'));
   roadContent(app);
+  app.append(el('div','lab','記録の移行・アカウント'));
+  const mv=el('div','pair');
+  mv.append(btn('plain','記録を書き出す',async()=>{const t=JSON.stringify(st);try{await navigator.clipboard.writeText(t);alert('記録をコピーしました。もう一つのアプリで「記録を取り込む」に貼り付けてください。')}catch(e){prompt('この文字列を全部コピーしてください',t)}}),
+    btn('plain','記録を取り込む',()=>{const t=prompt('「記録を書き出す」でコピーした文字列を貼り付けてください');if(!t)return;try{const o=JSON.parse(t);if(!o||typeof o!=='object'||!o.q)throw 0;Object.assign(st,merge(st,o));save();home()}catch(e){alert('読み込めませんでした。コピーし直してください。')}}));
+  app.append(mv);
+  if(window.WEB&&WEB.id())app.append(btn('plain sub','ログアウト('+WEB.id()+')',()=>WEB.logout()));
   let armed=false;
   const rs=btn('plain sub','克服の記録を消す(単語帳は残る)',()=>{if(!armed){armed=true;rs.textContent='もう一度押すと消えます';return}st.q={};st.best=0;st.reset=Date.now();setSession(null);home()});
   app.append(el('h2'),rs);
