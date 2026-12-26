@@ -14,6 +14,13 @@ button{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(
 button:focus-visible{outline:3px solid var(--acc)}
 .main{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700;text-align:center;margin-top:10px;font-size:17px}
 .plain{text-align:center;margin-top:8px}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 2px}.dot{width:13px;height:13px;border-radius:3px;background:rgba(128,128,128,.32);display:inline-block}
+.dot.a{background:#f2c14e}.dot.d{background:#2fa36b}.dot.x{background:#e0564e}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;opacity:.85;margin:4px 0}.leg span{display:inline-flex;align-items:center;gap:4px}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;margin-bottom:6px;background:rgba(128,128,128,.25)}.st.a{background:#f2c14e;color:#3a2d00}.st.d{background:#2fa36b;color:#fff}.st.x{background:#e0564e;color:#fff}
+.big{display:block;font-size:19px;margin-bottom:4px}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.fb.win{background:#2fa36b;color:#fff;animation:pop .5s}.fb.win .sub{color:#fff;opacity:.9}.fb.one{border-left:6px solid #f2c14e;animation:pop .35s}.fb.ng{border-left:6px solid #e0564e}
 .stage{display:block;margin-top:8px}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .tag{font-size:11px;border:1px solid currentColor;border-radius:99px;padding:0 8px;white-space:nowrap}
@@ -795,6 +802,11 @@ ALL.forEach(q=>{
 ALL.forEach(q=>{q.hot=0;q.hotTerm='';q.topics.forEach(t=>{if(TOPIC[t].exams.size>q.hot){q.hot=TOPIC[t].exams.size;q.hotTerm=t}})});
 const rec=q=>st.q[q.id]||{ok:0,miss:0,seen:0};
 const done=q=>rec(q).ok>=2;
+// 状態:n=未解答 a=1回⭕ d=完了(2回連続⭕) x=間違え
+const stt=q=>{const r=rec(q);return r.ok>=2?'d':r.ok===1?'a':r.miss>0?'x':'n'};
+const STL={n:'解いてない',a:'1回⭕',d:'完了(2回⭕)',x:'間違え'};
+const legend=qs=>{const c={n:0,a:0,d:0,x:0};qs.forEach(q=>c[stt(q)]++);const l=el('div','leg');['n','a','d','x'].forEach(k=>{const s=el('span');s.innerHTML=`<i class="dot ${k}"></i>${STL[k]} ${c[k]}`;l.append(s)});return l};
+const dots=qs=>{const d=el('div','dots');qs.forEach(q=>d.append(Object.assign(el('i','dot '+stt(q)))));return d};
 const left=S=>1-S.qs.filter(done).length/S.qs.length;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const app=document.getElementById('app');
@@ -855,13 +867,14 @@ function ctRun(f){
 function stageButton(S,d){
   const l=left(S),b=btn('stage'+(l===0?' clear':''),null,()=>intro(S));
   const row=el('div','row');row.append(el('span',null,(l===0?'✓ ':'')+S.name),el('span','tag t'+S.w,isCt(S)?'共テ':S.w===3?'失点':'怪しい'));
-  b.append(row,el('div','sub',(isCt(S)?'共テ形式':examsOf(S).map(examName).join('・'))+' ・ 残り'+S.qs.filter(q=>!done(q)).length+'問'),bar(l===0?1:l));
+  b.append(row,dots(S.qs),el('div','sub',(isCt(S)?'共テ形式':examsOf(S).map(examName).join('・'))+' ・ 残り'+S.qs.filter(q=>!done(q)).length+'問'),bar(l===0?1:l));
   d.append(b);
 }
 function fieldPanel(f){
   const {list,qs}=fieldStats(f);list.sort((x,y)=>y.w-x.w);
   const d=el('div','panel');d.style.marginTop='10px';
   d.append(el('div','lab',`${f}分野`));
+  d.append(legend(qs));
   const ctMax=(st.ct||[]).filter(x=>x.f===f);
   d.append(btn('main',`共テラン(${f}・10問・30点満点)`,()=>play(ctRun(f),'共テラン:'+f)));
   if(ctMax.length)d.append(el('div','sub',`これまで ${ctMax.length}回 ・ 最高 ${Math.max(...ctMax.map(x=>x.s))}点 ・ 直近 ${ctMax[0].s}点`));
@@ -1009,6 +1022,7 @@ function play(queue,title,from){
     const top=el('div','top');
     top.append(btn('','中断',home),el('span','sub',`${title} ${i+1}/${queue.length}`),el('span','sub',combo>1?combo+'連続':''));
     app.append(top,bar(i/queue.length));
+    if(!isCalc(q)){const s=stt(q);app.append(el('span','st '+s,s==='n'?'未解答':s==='a'?'⭕ 1回(あと1回で完了)':s==='x'?'❌ 前回間違えた問題':'完了'))}
     app.append(el('div','sub',FIELD[q.S.id]+' ・ '+(q.kind?q.kind+' ・ ':'')+q.S.name+(q.n?' ・ 2026年の最新情報':'')),el('div','card',q.q));
     wp=wordPanel(q,()=>answered);answered=false;
     if(q.t==='o'){
@@ -1039,7 +1053,10 @@ function play(queue,title,from){
     if(!isCalc(q))st.q[q.id]=r;
     keep(i+1);
     const f=el('div','fb'+(ok?'':' ng'));
-    f.append(el('strong',null,ok?(done(q)?'克服!':'正解!'):correct));
+    if(ok&&done(q)){f.classList.add('win');f.append(el('strong','big','🎉 完了!2回連続⭕'))}
+    else if(ok){f.classList.add('one');f.append(el('strong','big','⭕ 1回目 あと1回で完了'))}
+    else f.append(el('strong','big','❌ 間違い 連続⭕が0に戻りました'));
+    if(!ok)f.append(el('strong',null,correct));
     if(q.e)f.append(document.createTextNode(q.e));
     if(!ok)f.append(el('div','sub','合言葉:'+q.S.tip));
     f.append(el('div','sub',q.S.src==='共テ対策'?'共テ形式のオリジナル問題('+q.kind+')':q.hot>=2?`「${q.hotTerm}」の論点は${q.hot}個の試験で出ている(${[...TOPIC[q.hotTerm].exams].map(examName).join('・')})`:'出た試験:'+examsOf(q.S).map(examName).join('・')));
