@@ -61,7 +61,7 @@ function norm(o) {
   for (const k of ['solved', 'b60', 'ch', 'chd', 'days', 'wr', 'kt', 'lb']) if (isObj(o[k])) for (const [a, b] of Object.entries(o[k])) if (typeof b === 'number' && isFinite(b)) s[k][a] = b;
   if (isObj(o.st)) for (const [a, b] of Object.entries(o.st)) if (Array.isArray(b) && b.length === 2) s.st[a] = [num(b[0]), num(b[1])];
   if (isObj(o.cd)) for (const [a, b] of Object.entries(o.cd)) if (Array.isArray(b) && b.length === 3) s.cd[a] = b.map(num);
-  if (isObj(o.pg)) for (const k of ['html', 'prog', 'data', 'code', 'tprog', 'thtml']) if (Array.isArray(o.pg[k])) s.pg[k] = [String(o.pg[k][0]).slice(0, 4000), num(o.pg[k][1])];
+  if (isObj(o.pg)) for (const k of ['html', 'prog', 'data', 'code']) if (Array.isArray(o.pg[k])) s.pg[k] = [String(o.pg[k][0]).slice(0, 4000), num(o.pg[k][1])];
   if (isObj(o.px)) for (const [a, b] of Object.entries(o.px)) if (Array.isArray(b) && b.length === 5) s.px[a] = [Math.min(2, num(b[0])), Math.min(4, num(b[1])), num(b[2]), num(b[3]), String(b[4] || '').slice(0, 100)];
   if (isObj(o.pd)) for (const [a, b] of Object.entries(o.pd)) if (Array.isArray(b) && b.length === 2) s.pd[a] = b.map(num);
   if (isObj(o.pc)) for (const [a, b] of Object.entries(o.pc)) if (Array.isArray(b) && b.length === 6) s.pc[a] = [String(b[0]).slice(0, 40), String(b[1]), String(b[2] || '').slice(0, 100), Math.min(4, num(b[3])), num(b[4]), num(b[5])];
@@ -684,13 +684,11 @@ const setBest = (k, v) => { const nb = v > best(k); if (nb) { S.lb[k] = v; } ret
 const LEAD = { html: '左に書いたものが、下にどう表示されるかを確かめます。', prog: '共通テストと同じ書き方で動きます。1行ずつ実行して、変数の中身を追えます。', bit: '', cpu: '', data: '', code: '' };
 function renderLab() {
   view = { type: 'lab' };
-  const fid = curF(), pl = EXP[fid].play.find(x => x[0] === labT), h = labT === 'html', T = EXP.tasks[labT];
-  const top = qbar(`<button data-act="home">戻る</button>`, `<b style="flex:1">${pl[1]}</b>`, '');
+  const fid = curF(), pl = EXP[fid].play.find(x => x[0] === labT), h = labT === 'html', T = SAMP[labT];
+  const top = qbar(`<button data-act="xls">戻る</button>`, `<b style="flex:1">${pl[1]}（自由）</b>`, '');
   if (!T) { app.innerHTML = top + `<main class="wrap" style="padding-top:14px"><div id="bitv"></div></main>`; window.scrollTo(0, 0); if (labT === 'data') return dataLab(); if (labT === 'bit') return bitView(); if (labT === 'code') return codeView(); if (!cpuS) cpuLoad(0); return cpuView(); }
   app.innerHTML = top + `<main class="wrap"><p class="tag" style="margin-top:14px">${LEAD[labT].replace('左に', '')}</p>
-    <details class="dt tk" id="tks"><summary>お題に挑戦　${T.filter((_, i) => best(`tk_${labT}_${i}`)).length} / ${T.length} クリア</summary><div class="smp">${T.map((t, i) => `<button data-act="xtk" data-i="${i}">${best(`tk_${labT}_${i}`) ? '✓ ' : ''}${t[0]}</button>`).join('')}</div></details>
-    <details class="dt tk"><summary>見本から始める</summary><div class="smp">${SAMP[labT].map((x, i) => `<button data-act="labs" data-i="${i}">${x[0]}</button>`).join('')}</div></details>
-    <div id="tkv"></div>
+    <div class="smp">${SAMP[labT].map((x, i) => `<button data-act="labs" data-i="${i}">${x[0]}</button>`).join('')}</div>
     <textarea id="lta" class="labta" aria-label="${h ? 'HTMLとCSS' : 'プログラム'}" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="4000"></textarea>
     ${h ? '<h2 class="sec">表示</h2><iframe id="lpv" class="lpv" sandbox="" title="HTMLの表示結果"></iframe>' : '<div id="lbtn"></div><div id="lout"></div>'}
     ${h ? '<details class="dt dts"><summary>試してみること</summary><ul><li>見出しの h2 を h1 や h6 に変えると、大きさはどうなるか。</li><li>改行のタグを消すと、文はどうつながるか。</li><li>color の値を <code>#FF0000</code> や <code>#FFFF00</code> に変えると、何色になるか。</li></ul></details>'
@@ -698,37 +696,48 @@ function renderLab() {
     <p class="foot"><span id="sync">${syncText()}</span></p></main>`;
   const t = document.getElementById('lta'); t.value = labSrc();
   t.addEventListener('input', () => { P = null; clearTimeout(labTm); labTm = setTimeout(() => { labSave(); labView(); }, 500); });
-  taskView(); labView(); window.scrollTo(0, 0);
+  labView(); window.scrollTo(0, 0);
 }
-const tkNow = () => { const v = S.pg['t' + labT]; return v && v[0] !== '' && EXP.tasks[labT] && EXP.tasks[labT][+v[0]] ? +v[0] : -1; };
-function taskView(res) {
-  const i = tkNow(), el = document.getElementById('tkv'); if (!el) return;
-  if (i < 0) { el.innerHTML = ''; return; }
-  const t = EXP.tasks[labT][i], sol = labT === 'html' ? t[4] : t[2] + '\n' + t[5];
-  el.innerHTML = `<div class="card"><h2>お題　${t[0]}</h2><div>${esc(t[1])}${labT === 'prog' ? '<br><small>最初の値は、答え合わせのときに別の値にも変わります。</small>' : ''}</div>${res || ''}<div class="two-b" style="margin:12px 0 0"><button class="cta" data-act="xjd">答え合わせ</button><button class="ghost" data-act="xof">お題をやめる</button></div><details class="dts"><summary>答えの例を見る</summary>${labT === 'prog' ? PROG.html(sol) : `<pre class="code" style="padding:10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(sol)}</pre>`}</details></div>`;
+// ===== 工房：次の操作を選んで完成させる =====
+const spKey = i => `sp_${labT}_${i}`;
+function spList() {
+  sess = null; view = { type: 'list' }; const L = EXP.steps[labT], n = EXP[curF()].play.find(x => x[0] === labT)[1], done = L.filter((_, i) => best(spKey(i))).length, nx = Math.max(0, L.findIndex((_, i) => !best(spKey(i))));
+  app.innerHTML = qbar('<button data-act="home">戻る</button>', `<b style="flex:1">${n}</b>`, `<span class="pt">${done} / ${L.length}</span>`) + `<main class="wrap"><p class="meta">次にすることを3つから選んで、1手ずつ完成させます。まちがえても、理由を見てすぐ選び直せます。</p><button class="cta" data-act="xsp" data-i="${nx}">「${L[nx].t}」を${done === L.length ? 'もう一度' : '始める'}</button>
+    <div class="list">${L.map((t, i) => { const b = best(spKey(i)); return `<button class="item" data-act="xsp" data-i="${i}"><b>${t.t}</b><small>${t.g}　<strong>${b === 2 ? '✓ 一発で完成' : b ? '✓ 完成' : ''}</strong></small></button>`; }).join('')}</div>
+    <button class="ghost" style="width:100%;margin-bottom:40px" data-act="xfr">自由に動かしてみる</button></main>`; window.scrollTo(0, 0);
 }
-function taskPick(i) {
-  const t = EXP.tasks[labT][i], old = labSrc(), known = SAMP[labT].some(x => x[1] === old) || EXP.tasks[labT].some(x => (labT === 'html' ? x[2] : x[2] + '\n') === old);
-  labSave();
-  const go = () => { const n = Date.now(); S.pg[labT] = [labT === 'html' ? t[2] : t[2] + '\n', n]; S.pg['t' + labT] = [String(i), n]; save(); P = null; renderLab(); document.getElementById('tkv').scrollIntoView({ block: 'start' }); };
-  if (known) go(); else ask('いま書いてある内容を、お題のはじめの形に置き換えますか？', '置き換える', go);
+function spStart(i) { sess = { kind: 'game', g: 'sp', i, k: 0, miss: 0, done: false, log: [] }; spSkip(); spDraw(); window.scrollTo(0, 0); }
+const spT = () => EXP.steps[labT][sess.i], spCode = () => labT === 'prog' || labT === 'html';
+function spSkip() { const s = spT().s; while (sess.k < s.length && typeof s[sess.k] === 'string') sess.log.push(s[sess.k++]); }
+function spPanel() {
+  const g = sess, t = spT();
+  if (spCode()) { const src = g.log.join('\n'); return (g.log.length ? (labT === 'prog' ? PROG.html(src) : `<div class="code"><ol>${g.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></div>`) : '') + (labT === 'html' ? '<p class="tag">いまの表示</p><iframe id="lpv" class="lpv sm" sandbox="" title="いまの表示"></iframe>' : ''); }
+  return g.log.length ? `<ol class="spl">${g.log.map(l => `<li><b>${esc(l[0])}</b><span>${esc(l[1])}</span></li>`).join('')}</ol>` : '';
 }
-function taskJudge() {
-  labSave(); const i = tkNow(), t = EXP.tasks[labT][i], src = document.getElementById('lta').value; let ok = true, h = '';
-  if (labT === 'html') { const d = new DOMParser().parseFromString(src, 'text/html'); ok = !!t[3](d, src); h = ok ? '' : '<p>まだお題どおりではありません。タグの種類、属性、文字を見直してください。</p>'; }
+function spDraw(msg) {
+  const g = sess, t = spT(), all = t.s.filter(x => typeof x !== 'string').length, at = t.s.slice(0, g.k).filter(x => typeof x !== 'string').length, end = g.k >= t.s.length;
+  view = { type: 'quiz' }; g.done = false;
+  if (!end && !g.o) { g.o = R.shuffle([0, 1, 2]); g.bad = {}; }
+  const y = window.scrollY;
+  app.innerHTML = qbar('<button data-act="xls">一覧へ</button>', `<div class="bar"><i style="width:${at / all * 100}%"></i></div>`, `<span class="pt">${at} / ${all}</span>`) + `<main class="wrap"><p class="meta">${t.t}</p><p class="shq spg">${t.g}</p>${spPanel()}${msg || ''}${end ? spEnd() : `<h2 class="qt spn">${spCode() ? `次に書く${labT === 'prog' ? '1行' : 'もの'}は？` : at ? '次の操作は？' : '最初の操作は？'}</h2><div class="ch">${g.o.map(j => `<button data-act="xsc" data-i="${j}" ${g.bad[j] ? 'disabled class="ng"' : ''}>${spCode() ? `<code>${esc(t.s[g.k][0][j].trim())}</code>` : esc(t.s[g.k][0][j])}</button>`).join('')}</div>`}</main>`;
+  const v = document.getElementById('lpv'); if (v) v.srcdoc = `<meta name="viewport" content="width=device-width"><style>body{font-family:sans-serif;line-height:1.6;margin:12px;overflow-wrap:anywhere}</style>` + g.log.join('\n');
+  window.scrollTo(0, y);
+}
+function spPick(j) {
+  const g = sess, t = spT(), s = t.s[g.k]; if (!s) return;
+  if (j) { g.miss++; g.bad[j] = 1; spDraw(`<p class="spm n" role="status"><b>おしい。</b>${esc(s[1])}</p>`); }
   else {
-    const rows = t[3].map(inp => {
-      let s = src, bad = ''; for (const l of inp) { const v = l.split(' = ')[0], re = new RegExp(`^${v}\\s*=.*$`, 'm'); if (!re.test(s)) bad = `「${v} = …」の行がありません`; s = s.replace(re, () => l); }
-      let out = bad; if (!bad) try { out = PROG.run(s).out.join('\n').trim(); } catch (e) { if (!e.prog) throw e; out = e.message; }
-      const w = String(t[4](inp)), y = !bad && out === w; if (!y) ok = false; return `<tr><td><code>${inp.map(esc).join('<br>')}</code></td><td>${w}</td><td>${y ? '○' : '×'}　${esc(out || '（表示なし）').slice(0, 80)}</td></tr>`;
-    });
-    h = `<table class="note"><thead><tr><th>最初の値</th><th>正しい表示</th><th>あなたの表示</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    g.log.push(spCode() ? s[0][0] : [s[0][0], s[2]]); g.k++; g.o = null; spSkip(); spDraw(`<p class="spm y" role="status"><b>そのとおり。</b>${esc(s[1])}</p>`);
+    if (g.k >= t.s.length) { const b = best(spKey(g.i)); gain(b ? 4 : 15); setBest(spKey(g.i), g.miss ? 1 : 2); const d = today(); S.days[d] = (S.days[d] || 0) + 1; save(); }
   }
-  const k = `tk_${labT}_${i}`; let first = false;
-  if (ok) { first = !best(k); if (first) { S.lb[k] = 1; gain(20); } save(); }
-  taskView(`<p class="jd ${ok ? 'y' : 'n'}" role="status">${ok ? `クリア${first ? '　+20pt' : ''}` : 'まだ合っていません'}</p>${h}`);
-  document.querySelector('#tks summary').textContent = `お題に挑戦　${EXP.tasks[labT].filter((_, i) => best(`tk_${labT}_${i}`)).length} / ${EXP.tasks[labT].length} クリア`;
+  const m = app.querySelector('.spm'), q = app.querySelector('.spm.n') ? m : app.querySelector('.spe') || m; if (q) q.scrollIntoView({ block: 'center' });
 }
+function spEnd() {
+  const g = sess, L = EXP.steps[labT], n = g.i + 1 < L.length;
+  return `<div class="spe"><h2>完成</h2><p>${g.miss ? `選び直しは${g.miss}回でした。` : '一度もまちがえずに完成しました。'}</p>${labT === 'prog' ? `<p class="tag">動かすと、こう表示されます。</p><div class="out">${esc(out1(g.log.join('\n')))}</div>` : ''}</div>
+    ${spCode() ? `<button class="ghost" style="width:100%" data-act="xtr">${labT === 'prog' ? '1行ずつ動かして、変数の変化を見る' : '書きかえて、表示の変化を見る'}</button>` : ''}<div class="two-b"><button class="ghost" data-act="${n ? 'xls' : 'home'}">${n ? '一覧へ' : '章に戻る'}</button><button class="cta" data-act="${n ? 'xsp' : 'xls'}" data-i="${g.i + 1}">${n ? '次のお題へ' : '一覧へ'}</button></div>`;
+}
+function spTry() { const src = sess.log.join('\n'); sess = null; S.pg[labT] = [src, Date.now()]; save(); P = null; renderLab(); }
 
 // ===== 暗号工房 =====
 const cdV = () => { try { const o = JSON.parse((S.pg.code || ['{}'])[0]); return { t: String(o.t == null ? 'HELLO KYOTO' : o.t).slice(0, 40), k: Math.min(25, Math.max(0, +o.k || (o.k === 0 ? 0 : 3))), m: Math.min(32, Math.max(2, +o.m || 7)) }; } catch (e) { return { t: 'HELLO KYOTO', k: 3, m: 7 }; } };
@@ -832,11 +841,11 @@ function bugPick(i) {
 }
 function labAct(act, b) {
   const i = +b.dataset.i;
-  if (act === 'xg') gStart(b.dataset.k); else if (act === 'xl') { labT = b.dataset.k; P = null; sess = null; renderLab(); }
+  if (act === 'xg') gStart(b.dataset.k); else if (act === 'xl') { labT = b.dataset.k; P = null; spList(); }
+  else if (act === 'xls') { labSave(); P = null; spList(); } else if (act === 'xfr') { P = null; sess = null; renderLab(); } else if (act === 'xsp') spStart(i); else if (act === 'xsc') spPick(i); else if (act === 'xtr') spTry();
   else if (act === 'xc') { if (!sess.done) { sess.sel = i; app.querySelectorAll('[data-act=xc]').forEach((e, k) => e.setAttribute('aria-pressed', k === i)); document.getElementById('mok').disabled = false; } }
   else if (act === 'xt') myTest(i); else if (act === 'xok') myJudge(); else if (act === 'xs') shPick(+b.dataset.v); else if (act === 'xb') bugPick(i);
   else if (act === 'xnx') { sess.i++; gAsk(); } else if (act === 'xag') gStart(sess.g);
-  else if (act === 'xtk') taskPick(i); else if (act === 'xjd') taskJudge(); else if (act === 'xof') { S.pg['t' + labT] = ['', Date.now()]; save(); taskView(); }
 }
 /* 棚のガラス器具：章ごとに形が変わり、解いた分だけ中身がたまる */
 const VES = ['M30 5h16M33 5v20L12 61q-3 6 4 6h44q7 0 4-6L43 25V5', 'M14 7h48M17 7v54q0 6 6 6h30q6 0 6-6V7', 'M25 5h26M28 5v52a10 10 0 0 0 20 0V5'], VFL = ['M33 5v20L12 61q-3 6 4 6h44q7 0 4-6L43 25V5z', 'M17 7v54q0 6 6 6h30q6 0 6-6V7z', 'M28 5v52a10 10 0 0 0 20 0V5z'];
