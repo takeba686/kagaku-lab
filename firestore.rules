@@ -255,6 +255,16 @@ service cloud.firestore {
         && request.resource.data.nick is string && request.resource.data.nick.size() <= 12
         && request.resource.data.at is int;
     }
+    // 最後にアプリを開いた時刻：書けるのは本人だけ、読めるのは管理者だけ
+    match /kyodai_logins/{uid} {
+      allow get: if kyodaiAdmin();
+      allow list: if kyodaiAdmin() && request.query.limit <= 300;
+      allow delete: if me(uid) || kyodaiAdmin();
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at is int
+        && request.resource.data.at <= request.time.toMillis() + 300000;
+    }
     // 通報：書くだけ。確認は Firebase の画面で行う
     match /kyodai_reports/{id} {
       allow create: if request.auth != null
