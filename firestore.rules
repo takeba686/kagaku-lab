@@ -7,7 +7,7 @@ service cloud.firestore {
     match /users/{uid}/labs/{lab} {
       allow read, delete: if me(uid);
       allow write: if me(uid)
-        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri', 'koukyo']
+        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri', 'koukyo', 'joho']
         && request.resource.data.json is string
         && request.resource.data.json.size() < 200000;
     }
@@ -75,6 +75,36 @@ service cloud.firestore {
       allow delete: if me(uid);
       allow create: if me(uid) && butsuriRow();
       allow update: if me(uid) && butsuriRow()
+        && request.resource.data.xp >= resource.data.get('xp', 0)
+        && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
+    }
+
+    // ===== 情報への道標の順位 =====
+    // 物理ラボと同じ決まり。章は ch1〜ch8 まで、増えても書き換えなくてよい
+    function johoOk(k, max) {
+      return request.resource.data.get(k, 0) is int && request.resource.data.get(k, 0) >= 0 && request.resource.data.get(k, 0) <= max;
+    }
+    function johoRow() {
+      let d = request.resource.data;
+      let ks = ['name', 'xp', 'wk', 'wx', 's_all', 'cd', 'ts'];
+      return d.keys().hasAll(ks)
+        && d.keys().hasOnly(ks.concat(['s_ch1', 's_ch2', 's_ch3', 's_ch4', 's_ch5', 's_ch6', 's_ch7', 's_ch8',
+          't_ch1', 't_ch2', 't_ch3', 't_ch4', 't_ch5', 't_ch6', 't_ch7', 't_ch8']))
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+        && d.wk is string && d.wk.size() == 10
+        && num('xp', 10000000) && num('wx', 10000000) && d.wx <= d.xp
+        && num('s_all', 3000) && num('cd', 3000)
+        && johoOk('s_ch1', 500) && johoOk('s_ch2', 500) && johoOk('s_ch3', 500) && johoOk('s_ch4', 500)
+        && johoOk('s_ch5', 500) && johoOk('s_ch6', 500) && johoOk('s_ch7', 500) && johoOk('s_ch8', 500)
+        && johoOk('t_ch1', 300) && johoOk('t_ch2', 300) && johoOk('t_ch3', 300) && johoOk('t_ch4', 300)
+        && johoOk('t_ch5', 300) && johoOk('t_ch6', 300) && johoOk('t_ch7', 300) && johoOk('t_ch8', 300)
+        && d.ts == request.time;
+    }
+    match /joho_rank/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create: if me(uid) && johoRow();
+      allow update: if me(uid) && johoRow()
         && request.resource.data.xp >= resource.data.get('xp', 0)
         && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
     }
