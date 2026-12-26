@@ -964,7 +964,7 @@ const lost = (q, st) => st === 2 ? q[3] : st === 1 ? q[3] - ((q[6] || {}).part |
 const pscore = (e, sec) => e.q.reduce((a, q) => sec && q[0] !== sec ? a : a + q[3] - lost(q, pst(pkey(e, q))[0]), 0);
 let pxE = null, pxT = null, pxF = 0;
 // 京大クラブ：同じIDでログインしていれば、過去問の点数を「情報Ⅰ」として記録する。送った点は S.pd['kc!回'] = [点, 時刻]
-const KC = { sm: 'c2025p', r7h: 'c2025h', r7t: 'c2025t', r8h: 'c2026h', r8t: 'c2026t' }, KCU = '../kyodai/';
+const KC = { sm: 'c2025p', r7h: 'c2025h', r7t: 'c2025t', r8h: 'c2026h', r8t: 'c2026t', sd1: 'cbs2027-1', sd2: 'cbs2027-2' }, KCU = '../kyodai/';
 const kc = { st: '', p: null };
 const kcOff = () => (S.pd['kc!off'] || [0])[0] === 1, kcRec = id => kc.p && kc.p.e && kc.p.e[KC[id]] && kc.p.e[KC[id]].m && kc.p.e[KC[id]].m.c_if;
 const kcRef = () => FBS.f.doc(FBS.db, 'kyodai_players', FBS.uid);
@@ -999,8 +999,8 @@ async function kcFinish(id) {
   } catch (e) { say(''); }
   show();
 }
-const kcBar = () => !FB ? '' : FBS.state === 'out' ? '<p class="tag"><a href="#rank">ログイン</a>すると、過去問の点数が京大クラブにも記録されます。</p>'
-  : kc.st === 'none' ? `<p class="tag"><a href="${KCU}">京大クラブ</a>に同じIDで登録すると、過去問の点数がそのまま記録されます。</p>`
+const kcBar = () => !FB ? '' : FBS.state === 'out' ? '<p class="tag"><a href="#rank">ログイン</a>すると、過去問と実戦問題の点数が京大クラブにも記録されます。</p>'
+  : kc.st === 'none' ? `<p class="tag"><a href="${KCU}">京大クラブ</a>に同じIDで登録すると、過去問と実戦問題の点数がそのまま記録されます。</p>`
     : kc.st === 'in' ? `<button class="kcb" data-act="pxk" aria-pressed="${!kcOff()}"><span><b>京大クラブにも記録する</b><small>採点を終えると、情報Ⅰの点として順位に入ります。</small></span><i>${kcOff() ? 'オフ' : 'オン'}</i></button><p class="tag"><a href="${KCU}">京大クラブを開く</a></p>` : '';
 const kcTag = e => { const c = kcRec(e.id); return !c || c.s == null ? '' : c.s === pscore(e) ? '　京大クラブに記録ずみ' : `　京大クラブは${c.s}点`; };
 function pxAll() {
