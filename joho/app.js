@@ -212,7 +212,7 @@ if (FB) (async () => {
     const snap = await limit(f.getDoc(f.doc(FBS.db, 'users', uid, 'labs', 'joho')), 10000);
     if (snap.exists()) { try { S = merge(S, norm(JSON.parse(snap.data().json))); } catch (e) { } }
     if (!S.name) { try { const r = await limit(f.getDoc(f.doc(FBS.db, 'rank', uid)), 6000); if (r.exists() && r.data().name) FBS.suggest = String(r.data().name).slice(0, 12); } catch (e) { } }
-    FBS.ready = true; localSave(); queueFB(); setSync('fb'); homeRefresh();
+    FBS.ready = true; localSave(); queueFB(); setSync('fb'); homeRefresh(); kcSync();
   } catch (e) { if (FBS.state === 'checking') FBS.state = 'err'; setSync(e && e.code === 'permission-denied' ? 'deny' : 'err'); homeRefresh(); }
 })();
 
@@ -963,6 +963,46 @@ const pkey = (e, q) => `${e.id}|${q[0]}${q[1]}`, pst = k => S.px[k] || [0, 0, 0,
 const lost = (q, st) => st === 2 ? q[3] : st === 1 ? q[3] - ((q[6] || {}).part || 0) : 0;
 const pscore = (e, sec) => e.q.reduce((a, q) => sec && q[0] !== sec ? a : a + q[3] - lost(q, pst(pkey(e, q))[0]), 0);
 let pxE = null, pxT = null, pxF = 0;
+// 京大クラブ：同じIDでログインしていれば、過去問の点数を「情報Ⅰ」として記録する。送った点は S.pd['kc!回'] = [点, 時刻]
+const KC = { sm: 'c2025p', r7h: 'c2025h', r7t: 'c2025t', r8h: 'c2026h', r8t: 'c2026t' }, KCU = '../kyodai/';
+const kc = { st: '', p: null };
+const kcOff = () => (S.pd['kc!off'] || [0])[0] === 1, kcRec = id => kc.p && kc.p.e && kc.p.e[KC[id]] && kc.p.e[KC[id]].m && kc.p.e[KC[id]].m.c_if;
+const kcRef = () => FBS.f.doc(FBS.db, 'kyodai_players', FBS.uid);
+async function kcLoad() { const x = await limit(FBS.f.getDoc(kcRef()), 10000); kc.p = x.exists() ? x.data() : null; kc.st = kc.p ? 'in' : 'none'; return kc.p; }
+// how：0=自動（クラブで入れた点や消した記録には触らない） 1=採点を終えたとき 2=置きかえを承知のうえ
+async function kcPut(id, how) {
+  const e = PAST.find(x => x.id === id), x = KC[id], done = S.pd[id]; if (!x || !done || !done[0] || kcOff()) return '';
+  const s = pscore(e), c = kcRec(id), sent = S.pd['kc!' + id], mark = () => { if (!sent || sent[0] !== s) { S.pd['kc!' + id] = [s, Date.now()]; save(); } };
+  if (c && c.s === s && c.x === 100) { mark(); return 'same'; }
+  if (c && c.s != null && how < 2 && !(sent && sent[0] === c.s && c.x === 100)) return 'diff';
+  if (!c && sent && how < 1) return '';
+  const t = new Date(done[1]), d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, v = { s, x: 100, d };
+  if (c && c.n) v.n = c.n;
+  await limit(FBS.f.updateDoc(kcRef(), kc.p.e && kc.p.e[x] ? { [`e.${x}.m.c_if`]: v, at: Date.now() } : { [`e.${x}`]: { d, m: { c_if: v } }, at: Date.now() }), 10000);
+  const p = kc.p; p.e = p.e || {}; p.e[x] = p.e[x] || { d, m: {} }; p.e[x].m = { ...p.e[x].m, c_if: v }; mark(); return 'ok';
+}
+async function kcSync() {
+  if (!FB || !FBS.ready) return;
+  try { if (await kcLoad()) for (const id in KC) await kcPut(id, 0); } catch (e) { if (!kc.st) kc.st = 'err'; }
+  if (view.type === 'home' && curF() === 'past') renderPast();
+}
+async function kcFinish(id) {
+  toast('登録しました');
+  if (!FB || !FBS.ready || !KC[id] || kcOff()) return;
+  const say = s => toast(s === 'ok' ? `京大クラブにも${pscore(PAST.find(x => x.id === id))}点で記録しました` : '京大クラブに記録できませんでした。通信を確認してください');
+  const show = () => { if (view.type === 'home' && curF() === 'past' && !pxE) renderPast(); };
+  try {
+    if (!await kcLoad()) return show();
+    const s = await kcPut(id, 1);
+    if (s === 'ok') say(s);
+    if (s === 'diff') ask(`京大クラブには${kcRec(id).s}点で記録されています。${pscore(PAST.find(x => x.id === id))}点に置きかえますか？`, '置きかえる', () => kcPut(id, 2).then(q => { say(q); show(); }, () => say('')));
+  } catch (e) { say(''); }
+  show();
+}
+const kcBar = () => !FB ? '' : FBS.state === 'out' ? '<p class="tag"><a href="#rank">ログイン</a>すると、過去問の点数が京大クラブにも記録されます。</p>'
+  : kc.st === 'none' ? `<p class="tag"><a href="${KCU}">京大クラブ</a>に同じIDで登録すると、過去問の点数がそのまま記録されます。</p>`
+    : kc.st === 'in' ? `<button class="kcb" data-act="pxk" aria-pressed="${!kcOff()}"><span><b>京大クラブにも記録する</b><small>採点を終えると、情報Ⅰの点として順位に入ります。</small></span><i>${kcOff() ? 'オフ' : 'オン'}</i></button><p class="tag"><a href="${KCU}">京大クラブを開く</a></p>` : '';
+const kcTag = e => { const c = kcRec(e.id); return !c || c.s == null ? '' : c.s === pscore(e) ? '　京大クラブに記録ずみ' : `　京大クラブは${c.s}点`; };
 function pxAll() {
   const a = [];
   for (const e of PAST) for (const q of e.q) { const k = pkey(e, q), s = pst(k); if (s[0]) a.push({ k, e: e.name, at: `${PSEC[q[0]]}　${q[1]}`, us: q[4].split(' '), w: q[5], pt: lost(q, s[0]), why: s[1], c: s[3], m: s[4], pg: `${e.pn} ${q[6].p}ページ`, ts: s[2] }); }
@@ -984,8 +1024,8 @@ function renderPast() {
   const mx = Math.max(1, ...rows.map(r => r.pt)), why = [1, 2, 3, 4].map(i => [WHY[i], act.filter(x => x.why === i).length]);
   const more = !!document.querySelector('#pxmore[open]'), open = new Set([...document.querySelectorAll('details.uw[open]')].map(d => d.dataset.u));
   const fold = a => a.slice(0, 6).join('') + (a.length > 6 ? `<details class="dt" id="pxmore" ${more ? 'open' : ''}><summary>ほかの単元　${a.length - 6}つ</summary>${a.slice(6).join('')}</details>` : '');
-  const exams = `<h2 class="sec">採点して登録する</h2><p class="tag">開くと正解が見えます。冊子やPDFで解き終えてから選んでください。</p>
-    <div class="list" style="margin:8px 0 0">${PAST.map(e => { const m = e.q.filter(q => pst(pkey(e, q))[0]).length, d = S.pd[e.id] && S.pd[e.id][0]; return `<button class="item" data-act="pxo" data-id="${e.id}"><b>${e.name}</b><small>${e.sub}${d ? `　<strong>${pscore(e)}点</strong>　間違い${m}問` : m ? `　採点の途中（間違い${m}問）` : '　まだ登録していません'}</small></button>`; }).join('')}</div>`;
+  const exams = `<h2 class="sec">採点して登録する</h2><p class="tag">開くと正解が見えます。冊子やPDFで解き終えてから選んでください。</p>${kcBar()}
+    <div class="list" style="margin:8px 0 0">${PAST.map(e => { const m = e.q.filter(q => pst(pkey(e, q))[0]).length, d = S.pd[e.id] && S.pd[e.id][0]; return `<button class="item" data-act="pxo" data-id="${e.id}"><b>${e.name}</b><small>${e.sub}${d ? `　<strong>${pscore(e)}点</strong>　間違い${m}問${kcTag(e)}` : m ? `　採点の途中（間違い${m}問）` : '　まだ登録していません'}</small></button>`; }).join('')}</div>`;
   const map = `<h2 class="sec">間違いと知識の結びつき</h2>${rows.length ? `<p class="tag">失点の多い単元の順です。押すと、どの問題のどの知識でつまずいたかが出ます。複数の知識が必要な問題は、それぞれの単元に数えています。</p>
     ${fold(rows.map(r => { const n = UN[r.u]; let a = 0, c = 0; for (const it of n.u.items) { const v = S.st[it.id]; if (v) { a += v[0]; c += v[1]; } }
       return `<details class="uw" data-u="${r.u}" style="--fc:${COL[n.fid]}" ${open.has(r.u) ? 'open' : ''}><summary><b>${uName(r.u)}</b><span>${r.pt ? `−${r.pt}点　` : ''}${r.l.length}問</span><i class="ub"><i style="width:${r.pt / mx * 100}%"></i></i></summary>
@@ -1024,7 +1064,8 @@ function pxAct(act, b) {
   else if (act === 'pxb') { pxE = null; renderPast(); window.scrollTo(0, 0); }
   else if (act === 'pxs') { pxSet(k, s => { s[0] = v; s[3] = 0; }); renderPastE(); const n = [...app.querySelectorAll('[data-act=pxs]')].find(x => x.dataset.k === k && +x.dataset.v === v); if (n) n.focus({ preventScroll: true }); }
   else if (act === 'pxw') { pxSet(k, s => { s[1] = s[1] === v ? 0 : v; }); renderPastE(); }
-  else if (act === 'pxf') { S.pd[pxE] = [1, Date.now()]; save(); pxE = null; renderPast(); window.scrollTo(0, 0); toast('登録しました'); }
+  else if (act === 'pxf') { const id = pxE; S.pd[id] = [1, Date.now()]; save(); pxE = null; renderPast(); window.scrollTo(0, 0); kcFinish(id); }
+  else if (act === 'pxk') { S.pd['kc!off'] = [kcOff() ? 0 : 1, Date.now()]; save(); renderPast(); if (!kcOff()) kcSync(); }
   else if (act === 'pxr') { const e = PAST.find(x => x.id === pxE); ask(`「${e.name}」に登録した間違いとメモを消しますか？`, '消す', () => { const t = Date.now(); for (const q of e.q) { const i = pkey(e, q); if (S.px[i]) S.px[i] = [0, 0, t, 0, '']; } S.pd[e.id] = [0, t]; save(); renderPastE(); }); }
   else if (act === 'pxc') { if (S.pc[k]) { S.pc[k][5] = S.pc[k][5] ? 0 : 1; S.pc[k][4] = Date.now(); save(); } else pxSet(k, s => { s[3] = s[3] ? 0 : 1; }); renderPast(); }
   else if (act === 'pxd') ask('この登録を消しますか？', '消す', () => { S.pc[k][5] = 2; S.pc[k][4] = Date.now(); save(); renderPast(); });
