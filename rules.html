@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ルール全文（管理者用）</title>
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:20px 16px 48px;font:16px/1.75 "Hiragino Sans","Noto Sans JP",sans-serif;background:light-dark(#fff,#10181b);color:light-dark(#0d2630,#e8f0f2)}h1{font-size:25px;line-height:1.3}button,.b{display:block;width:100%;font:700 18px/1.4 inherit;font-family:inherit;padding:14px;border:0;border-radius:14px;background:#0f6b73;color:#fff;text-align:center;text-decoration:none;margin:12px 0;cursor:pointer}textarea{width:100%;height:46vh;font:13px/1.5 monospace;padding:10px;border-radius:12px}li{margin:6px 0}</style></head><body>
+<h1>Firebaseのルール全文</h1><p id="m" role="status">ログイン状態を確認しています。</p><div id="x" hidden><ol><li>「ルールをコピー」を押す</li><li>Firebaseのルール画面を開き、いまの内容を全部消して貼り付ける</li><li>「公開」を押す</li></ol><button id="c">ルールをコピー</button><a class="b" href="https://console.firebase.google.com/project/chemistry-labo/firestore/rules" target="_blank" rel="noopener">Firebaseのルール画面を開く</a><textarea id="t" readonly aria-label="ルール全文"></textarea></div>
+<script src="config.js?v=16"></script><script>
+{
+/* 京大クラブと同じ管理者の判定（kyodai/index.html の codeOf と ADM）。違うIDで貼ると管理者の機能が使えなくなるため、管理者のときだけ全文を出す */
+const $=s=>document.querySelector(s),ADM=['KRAYYQ'],codeOf=id=>{let h=2166136261,o='';for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;for(let i=0;i<6;i++){o+='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[h&31];h=(Math.imul(h,48271)^(h>>>15))>>>0}return o};
+const say=h=>$('#m').innerHTML=h,CDN='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+(async()=>{try{
+ const F=window.FIREBASE_LOADER?await window.FIREBASE_LOADER():Object.assign({},...await Promise.all(['app','auth'].map(n=>import(CDN+n+'.js'))));
+ const au=F.getAuth(F.initializeApp(window.FIREBASE_CONFIG));
+ F.onAuthStateChanged(au,async u=>{$('#x').hidden=true;
+  if(!u)return say('ログインしていません。<a href="kyodai/">京大クラブ</a>に管理者のIDでログインしてから、このページを開き直してください。');
+  if(!ADM.includes(codeOf(u.uid)))return say('いまのIDは、京大クラブの管理者ではありません。<a href="kyodai/">京大クラブ</a>で管理者のIDに切り替えてから、このページを開き直してください。');
+  const r=await fetch('firestore.rules?t='+Date.now(),{cache:'no-store'}),t=r.ok?await r.text():'';if(!t.includes('__KYODAI_ADMIN__'))return say('ルールを読み込めませんでした。開き直してください。');
+  $('#t').value=t.replaceAll('__KYODAI_ADMIN__',u.uid);$('#x').hidden=false;say('管理者のIDを入れた全文です。このまま貼り付けられます。')});
+}catch(e){say('つながりませんでした。通信を確認して、開き直してください。')}})();
+$('#c').onclick=async()=>{try{await navigator.clipboard.writeText($('#t').value);$('#c').textContent='コピーしました'}catch(e){$('#t').focus();$('#t').select();$('#c').textContent='下の文字を選択しました。コピーしてください'}};
+}
+</script></body></html>

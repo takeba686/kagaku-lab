@@ -7,7 +7,7 @@ service cloud.firestore {
     match /users/{uid}/labs/{lab} {
       allow read, delete: if me(uid);
       allow write: if me(uid)
-        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri', 'koukyo', 'joho', 'toukei']
+        && lab in ['riron', 'muki', 'yuki', 'kanbun', 'eitango', 'butsuri', 'koukyo', 'joho', 'toukei', 'suugaku']
         && request.resource.data.json is string
         && request.resource.data.json.size() < 200000;
     }
@@ -107,6 +107,39 @@ service cloud.firestore {
       allow update: if me(uid) && johoRow()
         && request.resource.data.xp >= resource.data.get('xp', 0)
         && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
+    }
+
+    // ===== 標本の海・数の山の順位 =====
+    // 物理ラボと同じ決まり。ログインした人は全員読める。書けるのは自分の行だけ
+    function labkitRow(ks) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(ks) && d.keys().hasAll(ks)
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+        && d.wk is string && d.wk.size() == 10
+        && num('xp', 10000000) && num('wx', 10000000) && d.wx <= d.xp
+        && d.ts == request.time;
+    }
+    function labkitUp() {
+      return request.resource.data.xp >= resource.data.get('xp', 0)
+        && request.resource.data.xp - resource.data.get('xp', 0) <= 20000;
+    }
+    function toukeiRow() {
+      return labkitRow(['name', 'xp', 'wk', 'wx', 'lit', 'full', 'ts']) && num('lit', 17) && num('full', 9999);
+    }
+    match /toukei_rank/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create: if me(uid) && toukeiRow();
+      allow update: if me(uid) && toukeiRow() && labkitUp();
+    }
+    function suugakuRow() {
+      return labkitRow(['name', 'xp', 'wk', 'wx', 'best', 'clr', 'pf', 'ts']) && num('best', 9999) && num('clr', 9999) && num('pf', 100);
+    }
+    match /suugaku_rank/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create: if me(uid) && suugakuRow();
+      allow update: if me(uid) && suugakuRow() && labkitUp();
     }
 
     // ===== 英単語パーティー =====

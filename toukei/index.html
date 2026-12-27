@@ -2,10 +2,10 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>標本の海</title>
-<meta name="description" content="共通テストの統計（データの分析・統計的な推測）を、知識ゼロから本番形式まで学ぶゲーム。動画授業、自動生成の問題、模試つき。">
+<meta name="description" content="共通テストの統計（データの分析・統計的な推測）を、知識ゼロから本番形式まで学ぶゲーム。動画授業、自動生成の問題、模試、ランキングつき。">
 <meta name="theme-color" content="#16b3ac"><meta name="apple-mobile-web-app-title" content="標本の海">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="標本の海"><meta property="og:description" content="共通テストの統計（データの分析・統計的な推測）を、知識ゼロから本番形式まで学ぶゲーム。動画授業、自動生成の問題、模試つき。"><meta property="og:type" content="website"><meta property="og:url" content="https://takeba686.github.io/kagaku-lab/toukei/"><meta property="og:image" content="https://takeba686.github.io/kagaku-lab/toukei/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="標本の海"><meta property="og:description" content="共通テストの統計（データの分析・統計的な推測）を、知識ゼロから本番形式まで学ぶゲーム。動画授業、自動生成の問題、模試、ランキングつき。"><meta property="og:type" content="website"><meta property="og:url" content="https://takeba686.github.io/kagaku-lab/toukei/"><meta property="og:image" content="https://takeba686.github.io/kagaku-lab/toukei/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="claude:search" content="A Japanese statistics learning game for complete beginners up to exam level, for the Common Test (Kyotsu Test). The player sails a teal sea, takes step-by-step lessons on 17 topics from data analysis to hypothesis testing, catches fish by answering generated questions, lights lighthouses, and takes timed exam-style mock questions. Has an animated narrated video lesson per topic, interactive figures, a normal distribution table, spaced review and a catch histogram.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&family=STIX+Two+Text:ital@0;1&display=swap">
@@ -44,14 +44,14 @@ input[type=range]{width:100%;height:44px;accent-color:#c93a26}select{width:100%}
 .vid{background:#06303a;border-radius:20px;overflow:hidden;cursor:pointer}.vid svg{display:block;width:100%}.vid text{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800}.cap{min-height:7.2em;margin:12px 0;font-size:17px;line-height:1.8}.seek{display:flex;gap:4px;margin:2px 0 12px}.seek button{flex:1;min-height:44px;padding:0;border:0;background:none;border-radius:8px}.seek i{display:block;height:9px;border-radius:9px;background:var(--soft);overflow:hidden}.seek b{display:block;height:100%;background:var(--coral);width:0}#snd{width:44px;height:44px;flex:none}
 .fish{display:block;height:92px;margin:4px auto}
 </style></head><body><div id="app"></div><div id="tbl" hidden></div>
-<script src="../config.js?v=16"></script><script src="core.js?v=1"></script><script src="skills.js?v=1"></script><script src="mocks.js?v=1"></script><script src="extra.js?v=1"></script><script src="sims.js?v=1"></script><script src="lessons.js?v=1"></script><script src="videos.js?v=1"></script>
+<script src="../config.js?v=16"></script><script src="../labkit.js?v=1"></script><script src="core.js?v=2"></script><script src="skills.js?v=2"></script><script src="mocks.js?v=2"></script><script src="extra.js?v=2"></script><script src="sims.js?v=2"></script><script src="lessons.js?v=2"></script><script src="videos.js?v=2"></script>
 <script>
 {
 const $ = s => document.querySelector(s), app = $('#app');
-/* GitHub 版（../config.js に FIREBASE_CONFIG がある）は化学ラボなどと同じログイン。記録は users/{uid}/labs/toukei */
-const FB = !!window.FIREBASE_CONFIG, ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
-const BASEK = 'hyohonnoumi1', WAS = FB ? ls.get('toukei-uid') || '' : '', KEY = BASEK + (WAS ? '@' + WAS : '');
-const fresh = e => ({ epoch: e || 0, rev: 0, ok: 0, lv: {}, step: {}, due: {}, seen: {}, weak: {}, fish: [], ex: [], les: {}, vid: {}, run: null, mock: null });
+const fresh = e => ({ epoch: e || 0, rev: 0, ok: 0, lv: {}, step: {}, due: {}, seen: {}, weak: {}, fish: [], ex: [], les: {}, vid: {}, run: null, mock: null, xp: 0, wk: '', wb: 0, name: '' });
+/* GitHub 版（../config.js と ../labkit.js がある）だけ、ログインとランキングが付く */
+const FB = !!(window.FIREBASE_CONFIG && window.LABKIT), KIT = FB ? LABKIT({ lab: 'toukei', base: 'hyohonnoumi1', fresh: () => fresh(), merge: (a, b) => merge(a, b), get: () => St, set: v => { St = v; local(); }, dirty: () => save(), note: t => setNote(t), redraw: () => { if (['home', 'rank'].includes(view.p)) draw(); },
+  row: s => ({ lit: SK.filter(x => s.lv[x.id] === 3).length, full: Math.min(9999, s.fullN || 0) }), boards: [['wx', '今週', 'pt'], ['xp', '通算', 'pt'], ['lit', '灯台', '基'], ['full', '模試満点', '回']], how: '漁と航海の正解は5pt、灯台をともす回は8pt。模試は得点の3倍。今週の順位は月曜0時に0から始まります。' }) : null, KEY = KIT ? KIT.key : 'hyohonnoumi1';
 let St = fresh(); try { St = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 let ref = null, saving = false, dirty = false, note = '保存先に接続しています', view = { p: 'home' }, inp = '', fb = null, sim = {}, tick = 0;
 const day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), sk = id => SK.find(s => s.id === id);
@@ -60,50 +60,15 @@ const day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4)
 function merge(a, b) {
   if ((a.epoch || 0) !== (b.epoch || 0)) return (a.epoch || 0) > (b.epoch || 0) ? a : b;
   const hi = a.rev >= b.rev ? a : b, lo = hi === a ? b : a, o = Object.assign(fresh(), hi);
-  o.ok = Math.max(a.ok || 0, b.ok || 0); for (const k of ['lv', 'step', 'seen', 'les', 'vid']) { o[k] = { ...lo[k] }; for (const j in hi[k]) o[k][j] = Math.max(o[k][j] || 0, hi[k][j]); }
+  o.ok = Math.max(a.ok || 0, b.ok || 0); o.xp = Math.max(a.xp || 0, b.xp || 0); o.fullN = Math.max(a.fullN || 0, b.fullN || 0); o.wk = (a.wk || '') > (b.wk || '') ? a.wk : b.wk || ''; o.wb = Math.min(...[a, b].filter(x => (x.wk || '') === o.wk).map(x => x.wb || 0)); o.name = hi.name || ''; for (const k of ['lv', 'step', 'seen', 'les', 'vid']) { o[k] = { ...lo[k] }; for (const j in hi[k]) o[k][j] = Math.max(o[k][j] || 0, hi[k][j]); }
   o.due = { ...lo.due, ...hi.due }; o.fish = (a.fish || []).length >= (b.fish || []).length ? a.fish || [] : b.fish;
   const m = {}; [...(a.ex || []), ...(b.ex || [])].forEach(x => m[x.t] = x); o.ex = Object.values(m).sort((x, y) => x.t - y.t).slice(-60);
   return o;
 }
 const local = () => { try { localStorage.setItem(KEY, JSON.stringify(St)); } catch (e) {} };
 function save() { St.rev++; local(); dirty = true; push(); }
-async function push() { if (!ref || saving) return; saving = true; while (dirty) { dirty = false; try { await ref.set(JSON.parse(JSON.stringify(St))); setNote('アカウントに保存済み'); } catch (e) { setNote(FB && e && e.code === 'permission-denied' ? DENY : 'この端末に保存済み'); break; } } saving = false; }
+async function push() { if (KIT && KIT.ready) ref = { set: v => KIT.put(v) }; if (!ref || saving) return; saving = true; while (dirty) { dirty = false; try { await ref.set(JSON.parse(JSON.stringify(St))); setNote('アカウントに保存済み'); } catch (e) { setNote(e && e.say || 'この端末に保存済み'); break; } } saving = false; }
 function setNote(s) { note = s; const n = $('#note'); if (n) n.textContent = s; }
-/* ---------- Firebase（GitHub 版） ---------- */
-const FBS = { state: 'checking', id: '', uid: '', up: 0, err: '' }, limit = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(Error('timeout')), ms))]);
-const mail = id => id + '@kagaku-lab.invalid', cleanId = v => String(v).normalize('NFKC').trim().toLowerCase(), okId = id => /^[a-z0-9_-]{4,20}$/.test(id);
-const authWhy = x => ({ 'auth/email-already-in-use': 'このIDはもう使われています。別のIDにしてください。', 'auth/invalid-credential': 'IDかパスワードが違います。', 'auth/invalid-login-credentials': 'IDかパスワードが違います。', 'auth/wrong-password': 'IDかパスワードが違います。', 'auth/user-not-found': 'IDかパスワードが違います。', 'auth/weak-password': 'もっと長く、推測されにくいパスワードにしてください。', 'auth/password-does-not-meet-requirements': 'もっと長く、推測されにくいパスワードにしてください。', 'auth/too-many-requests': '失敗が続いたため一時的に止まっています。しばらく待ってから試してください。', 'auth/network-request-failed': '通信できませんでした。電波を確認してください。' })[x && x.code] || 'うまくいきませんでした。少し待ってからもう一度試してください。';
-const loadLS = k => { try { return Object.assign(fresh(), JSON.parse(ls.get(k)) || {}); } catch (e) { return fresh(); } };
-function switchTo(uid) { if (uid && !WAS && ls.get(BASEK)) { ls.set(BASEK + '@' + uid, JSON.stringify(merge(loadLS(BASEK + '@' + uid), loadLS(BASEK)))); ls.del(BASEK); } uid ? ls.set('toukei-uid', uid) : ls.del('toukei-uid'); location.reload(); }
-const homeDraw = () => { if (view.p === 'home') draw(); };
-async function fbConnect() {
-  try {
-    const V_ = '10.14.1', CDN = `https://www.gstatic.com/firebasejs/${V_}/firebase-`;
-    const F_ = FBS.f = await limit(window.FIREBASE_LOADER ? window.FIREBASE_LOADER() : Promise.all(['app', 'auth', 'firestore'].map(n => import(CDN + n + '.js'))).then(([x, y, z]) => ({ ...x, ...y, ...z })), 9000);
-    const a = F_.initializeApp(window.FIREBASE_CONFIG); FBS.auth = F_.getAuth(a); FBS.db = F_.getFirestore(a);
-    const u = await limit(new Promise((ok, ng) => { const off = F_.onAuthStateChanged(FBS.auth, v => { setTimeout(() => off(), 0); ok(v); }, ng); }), 9000), uid = u ? u.uid : '';
-    if (uid !== WAS) return switchTo(uid);
-    FBS.uid = uid; F_.onAuthStateChanged(FBS.auth, v => { if ((v ? v.uid : '') !== FBS.uid) switchTo(v ? v.uid : ''); });
-    if (!u) { FBS.state = 'out'; setNote('この端末に保存中'); return homeDraw(); }
-    FBS.id = (u.email || '').split('@')[0]; FBS.state = 'in'; homeDraw();
-    const d = F_.doc(FBS.db, 'users', uid, 'labs', 'toukei'), s = await limit(F_.getDoc(d), 10000);
-    if (s.exists()) { try { St = merge(St, Object.assign(fresh(), JSON.parse(s.data().json))); } catch (e) {} }
-    ref = { set: o => F_.setDoc(d, { json: JSON.stringify(o) }) }; setNote('アカウントに保存済み'); local(); homeDraw(); if (St.rev) { dirty = true; push(); }
-  } catch (e) { if (FBS.state === 'checking') FBS.state = 'err'; setNote(e && e.code === 'permission-denied' ? DENY : 'つながらないため、この端末に保存中'); homeDraw(); }
-}
-const DENY = 'この端末に保存中（アカウントへの保存は、Firebaseのルール更新後に使えます）';
-function account() {
-  if (!FB) return ''; const s = FBS.state;
-  if (s === 'checking') return '<div class="card"><p>ログイン状態を確認しています。</p></div>';
-  if (s === 'err') return '<div class="card"><p>サーバーにつながりませんでした。ゲームは遊べます。記録はこの端末に残り、次につながったときに合わせます。</p></div>';
-  if (s === 'in') return `<div class="card"><h3>アカウント</h3><p>ID「${FBS.id.replace(/[^\w-]/g, '')}」でログイン中です。どの端末でも続きから使えます。</p><button data-act="logout">${view.out ? 'もう一度押すとログアウト（ほかのアプリも）' : 'ログアウト'}</button></div>`;
-  return `<div class="card"><h3>${FBS.up ? 'はじめて使う' : 'ログイン'}</h3><p>${FBS.up ? 'IDは半角の英小文字・数字・_ - で4〜20文字、パスワードは8文字以上です。忘れると復元できません。' : '化学ラボ・物理ラボなどと同じIDで入れます。ログインすると、どの端末でも続きから使えます。ログインしなくても遊べます。'}</p><form id="lf"><label for="lid">ID</label><input class="tx" id="lid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20"><label for="lpw">パスワード</label><input class="tx" id="lpw" type="password" autocomplete="${FBS.up ? 'new-password' : 'current-password'}"><p id="lm" role="status"></p><button class="go w">${FBS.up ? '登録する' : 'ログイン'}</button></form><button class="w" style="margin-top:10px" data-act="lmode">${FBS.up ? 'IDを持っている' : 'はじめて使う（新規登録）'}</button></div>`;
-}
-document.addEventListener('submit', e => {
-  if (e.target.id !== 'lf') return; e.preventDefault(); const id = cleanId($('#lid').value), pw = $('#lpw').value, m = t => { const x = $('#lm'); if (x) x.textContent = t; };
-  if (!okId(id)) return m('IDは半角の英小文字・数字・_ - で4〜20文字にしてください。'); if (FBS.up && pw.length < 8) return m('パスワードは8文字以上にしてください。'); if (!pw) return m('パスワードを入れてください。');
-  m(FBS.up ? '登録しています…' : 'ログインしています…'); (FBS.up ? FBS.f.createUserWithEmailAndPassword : FBS.f.signInWithEmailAndPassword)(FBS.auth, mail(id), pw).catch(x => m(authWhy(x)));
-});
 async function connect() {
   const slow = setTimeout(() => setNote('この端末に保存中'), 10000);
   try {
@@ -140,7 +105,7 @@ const good = (q, a) => q.ops ? a === q.a : a !== null && a !== undefined && Math
 const show = q => q.ops ? q.ops[q.a] : q.s + (/fr/.test(q.s) && String(q.v).length < 7 ? `（${f(q.v)}）` : '');
 function answer(a) {
   const r = St.run, q = r.q, ok = good(q, a), key = q.sk + ':' + q.g; St.seen[key] = (St.seen[key] || 0) + 1; r.res.push(ok ? 1 : 0);
-  let len = 0; if (ok) { St.ok++; len = +(50 + 10 * gauss()).toFixed(1); St.fish = [...St.fish, len].slice(-400); if (St.weak[key]) { St.weak[key]--; if (!St.weak[key]) delete St.weak[key]; } } else St.weak[key] = Math.min(3, (St.weak[key] || 0) + 2);
+  let len = 0; if (ok) { St.ok++; if (KIT) { KIT.gain(r.k === 'isl' && St.lv[r.id] === 2 ? 8 : 5); KIT.rank(); } len = +(50 + 10 * gauss()).toFixed(1); St.fish = [...St.fish, len].slice(-400); if (St.weak[key]) { St.weak[key]--; if (!St.weak[key]) delete St.weak[key]; } } else St.weak[key] = Math.min(3, (St.weak[key] || 0) + 2);
   fb = { ok, q, len, res: [...r.res], n: r.list.length }; r.i++;
   if (r.i < r.list.length) r.q = make(r.list[r.i]); else finish(r);
   save(); draw();
@@ -154,7 +119,7 @@ function resched(id) { const s = Math.min(3, (St.step[id] || 0) + 1); St.step[id
 
 /* ---------- 模試 ---------- */
 function startMock(k) { const last = St.ex.filter(e => e.k === k).slice(-3).map(e => e.id), c = MOCK.filter(m => m.k === k), m = pick(c.filter(x => !last.includes(x.id)).length ? c.filter(x => !last.includes(x.id)) : c), x = m.f(); St.mock = { id: m.id, k, t: m.t, intro: x.intro, ps: x.ps, an: x.ps.map(() => null), t0: Date.now(), cur: 0 }; save(); go({ p: 'mock' }); }
-function grade() { const m = St.mock, res = m.ps.map((p, i) => good(p[2], p[2].ops ? m.an[i] : m.an[i] === null ? null : parse(m.an[i]))), pt = sum(m.ps.map((p, i) => res[i] ? p[0] : 0)), sec = Math.round((Date.now() - m.t0) / 1000); St.ex = [...St.ex, { t: Date.now(), id: m.id, k: m.k, pt, sec }].slice(-60); St.mock = null; save(); go({ p: 'result', m, res, pt, sec }); }
+function grade() { const m = St.mock, res = m.ps.map((p, i) => good(p[2], p[2].ops ? m.an[i] : m.an[i] === null ? null : parse(m.an[i]))), pt = sum(m.ps.map((p, i) => res[i] ? p[0] : 0)), sec = Math.round((Date.now() - m.t0) / 1000); St.ex = [...St.ex, { t: Date.now(), id: m.id, k: m.k, pt, sec }].slice(-60); if (pt === (m.k === 1 ? 15 : 16)) St.fullN = (St.fullN || 0) + 1; if (KIT) { KIT.gain(pt * 3); KIT.rank(); } St.mock = null; save(); go({ p: 'result', m, res, pt, sec }); }
 const streak = k => { let n = 0; for (const e of St.ex.filter(e => e.k === k).reverse()) { if (e.pt < (k === 1 ? 15 : 16)) break; n++; } return n; };
 const mmss = s => `${Math.floor(s / 60)}分${String(s % 60).padStart(2, '0')}秒`;
 
@@ -177,8 +142,8 @@ const P_ = {
     <h2>本番形式の大問</h2>${lit < SK.length ? '<p style="margin:4px 0 0"><small>仕上げ用です。島をひととおり回ってからで大丈夫です。</small></p>' : ''}<div class="row" style="margin:10px 0"><button data-mock="1">データの分析<br><small>15点　満点${a}連続</small></button><button data-mock="2">統計的な推測<br><small>16点　満点${b}連続</small></button></div>
     <div class="card"><h3>満点航路</h3><p>${lit === SK.length && a >= 3 && b >= 3 ? 'すべて達成しました。本番までは今日の航海と模試で、精度と速さを保ちましょう。' : `目標は、灯台17基と、両方の大問で満点3連続です。${lit < SK.length ? `次の島は「${nx.n}」です。` : '灯台はすべてともりました。模試で満点を重ねましょう。'}`}</p></div>
     <h2>数学I　データの分析</h2>${grid(1)}<h2>数学B　統計的な推測</h2>${grid(2)}
-    <div class="row"><button data-go="log">釣果で学ぶ統計</button><button data-go="vids">動画授業の一覧</button><button data-go="ex">模試の記録</button><button data-go="words">記号とことば</button></div>
-    ${account()}<p><small id="note">${note}</small></p>
+    <div class="row"><button data-go="log">釣果で学ぶ統計</button>${KIT ? '<button data-go="rank">ランキング</button>' : ''}<button data-go="vids">動画授業の一覧</button><button data-go="ex">模試の記録</button><button data-go="words">記号とことば</button></div>
+    ${KIT ? KIT.account() : ''}<p><small id="note">${note}</small></p>
     ${view.ask ? '<div class="card"><p>記録をすべて消します。元には戻せません。</p><div class="row"><button data-go="home">やめる</button><button class="go" data-act="reset">すべて消す</button></div></div>' : '<button data-act="ask">記録を消す</button>'}</main>`;
   },
   isl() {
@@ -195,6 +160,7 @@ const P_ = {
     ${view.a === undefined ? '' : `<div id="fb"><p class="msg">${ok ? '正解です' : 'もう一度考えてみましょう'}</p><p>${e}</p>${ok ? last ? `<p><b>授業はここまでです。</b>最初の漁は、いま習ったことだけで解けるやさしめの問題です。</p><button class="go w" data-fish="${s.id}">漁に出る（5問）</button>` : `<button class="go w" data-step="${i + 1}">次へ</button>` : ''}</div>`}</div>
     ${i ? `<button data-step="${i - 1}">前のステップ</button>` : ''}</main>`;
   },
+  rank() { return `<main>${top_('ランキング')}${KIT.page()}</main>`; },
   vids() { return `<main>${top_('動画授業')}<p>図の動きと字幕で見る授業です。${SK.filter(s => St.vid[s.id]).length}/${SK.length} 本を視聴しました。</p>${[1, 2].map(g => `<h3>${g === 1 ? '数学I　データの分析' : '数学B　統計的な推測'}</h3><div class="ops" style="margin:10px 0 22px">${SK.filter(s => s.g === g).map(s => `<button data-vid="${s.id}"><b>${s.n}</b><br><small>約${Math.round(vlen(s.id) / 10) * 10}秒${St.vid[s.id] ? '　視聴済み' : ''}</small></button>`).join('')}</div>`).join('')}</main>`; },
   vid() {
     const s = sk(view.id), L = VID[s.id], nx = SK[SK.indexOf(s) + 1];
@@ -293,7 +259,7 @@ async function vinit() {
 }
 function drawSim(b) { const s = view.p === 'isl' && SIM[sk(view.id).sim], o = $('#sim'); if (!s || !o) return; const v = {}; document.querySelectorAll('#ctl input,#ctl select').forEach(e => v[e.id] = e.value); o.innerHTML = s.d(v, b); }
 function draw() {
-  clearInterval(tick); app.innerHTML = (P_[view.p] || P_.home)(); drawSim(); if (view.p === 'vid') vopen();
+  clearInterval(tick); app.innerHTML = (P_[view.p] || P_.home)(); drawSim(); if (view.p === 'vid') vopen(); if (KIT && view.p === 'rank') KIT.mount();
   if (view.p === 'mock' && St.mock) { const c = () => { const e = $('#clk'); if (e && St.mock) e.textContent = mmss(Math.floor((Date.now() - St.mock.t0) / 1000)); }; c(); tick = setInterval(c, 1000); }
   if (fb) { const e = $('#fb'); if (e) e.scrollIntoView({ block: 'nearest' }); }
 }
@@ -304,12 +270,12 @@ function submit() {
   answer(v); inp = '';
 }
 function key(k) { if (!$('#ans')) return; if (k === 'ok') return submit(); if (k === 'C') inp = ''; else if (k === '⌫') inp = inp.slice(0, -1); else if (k === '−' || k === '-') inp = inp[0] === '-' ? inp.slice(1) : '-' + inp; else if (inp.length < 14) inp += k; $('#ans').innerHTML = val(); }
-const ACT = { day: startDay, lmode() { FBS.up = FBS.up ? 0 : 1; draw(); }, logout() { if (view.out) return FBS.f.signOut(FBS.auth); view.out = 1; draw(); },
+const ACT = { day: startDay,
   vplay() { if (!V.on) { if (V.paused && V.voice && TT) { V.paused = 0; TT.resume().catch(() => {}); vstart(0); } else { V.paused = 0; vstart(1); } } else { V.on = 0; V.paused = 1; cancelAnimationFrame(V.raf); if (V.voice && TT) TT.pause().catch(() => {}); vpaint(); } },
   vback() { vjump(V.c > 3 && !V.end ? V.i : V.i - 1); }, vnext() { vjump(V.i + 1); },
   vrate() { V.rate = { 1: 1.25, 1.25: 1.5, 1.5: .8, .8: 1 }[V.rate]; $('#vr').textContent = `速さ ${V.rate}倍`; if (TT && TT.setRate) TT.setRate(V.rate).catch(() => {}); },
   vsound() { V.snd = V.snd ? 0 : 1; vsnd(); if (V.snd) { if (V.on) { V.c = 0; vtalk(); } } else vhush(); },
-  hint() { view.hint = 1; draw(); }, word() { const e = $('#wd'); if (e) return e.remove(); $('#fb').insertAdjacentHTML('beforeend', `<div id="wd">${WORDS.map(([w, d]) => `<p><b>${w}</b>　${d}</p>`).join('')}</div>`); }, next() { fb = null; view.hint = 0; inp = ''; draw(); scrollTo(0, 0); }, ask() { view.ask = 1; draw(); }, reset() { St = fresh((St.epoch || 0) + 1); save(); go({ p: 'home' }); }, tbl: () => tbl(1), tblx: () => tbl(0), sure() { view.sure = 1; draw(); }, grade };
+  hint() { view.hint = 1; draw(); }, word() { const e = $('#wd'); if (e) return e.remove(); $('#fb').insertAdjacentHTML('beforeend', `<div id="wd">${WORDS.map(([w, d]) => `<p><b>${w}</b>　${d}</p>`).join('')}</div>`); }, next() { fb = null; view.hint = 0; inp = ''; draw(); scrollTo(0, 0); }, ask() { view.ask = 1; draw(); }, reset() { if (KIT) KIT.unrank(); St = fresh((St.epoch || 0) + 1); save(); go({ p: 'home' }); }, tbl: () => tbl(1), tblx: () => tbl(0), sure() { view.sure = 1; draw(); }, grade };
 document.addEventListener('click', e => {
   const b = e.target.closest('button,#stage'); if (!b) return; const d = b.dataset;
   if (d.k) key(d.k); else if (d.go) go({ p: d.go }); else if (d.act) ACT[d.act](); else if (d.isl) go({ p: 'isl', id: d.isl }); else if (d.fish) startIsl(d.fish); else if (d.vid) go({ p: 'vid', id: d.vid }); else if (d.sc) vjump(+d.sc); else if (d.les) go({ p: 'les', id: d.les }); else if (d.step) go({ p: 'les', id: view.id, i: +d.step }); else if (d.chk) { view.a = view.o[d.chk]; if (view.a === LES[view.id].s[view.i || 0][2] && (view.i || 0) === LES[view.id].s.length - 1) { St.les[view.id] = 1; save(); } draw(); } else if (d.mock) startMock(+d.mock); else if (d.sim) drawSim(d.sim);
@@ -317,6 +283,6 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.closest('#ctl')) drawSim(); });
 document.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') return tbl(0); if ($('#ans') && $('#tbl').hidden && (/^[0-9/.-]$/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter')) { e.preventDefault(); key({ Backspace: '⌫', Enter: 'ok' }[e.key] || e.key); } });
-draw(); if (window.claude && claude.use) { connect(); vinit(); } else if (FB) { fbConnect(); vinit(); } else setNote('この端末に保存中');
+draw(); if (window.claude && claude.use) { connect(); vinit(); } else if (KIT) { KIT.connect(); vinit(); } else setNote('この端末に保存中');
 }
 </script></body></html>

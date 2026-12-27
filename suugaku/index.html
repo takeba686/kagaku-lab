@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数の山</title>
+<meta name="description" content="受験数学の問題を解いて山を登るバトルゲーム。整数・数列・確率・図形・対数・微積の6エリアと、未解決問題のボス、論証道場、ランキングつき。">
+<meta name="theme-color" content="#ffc83a"><meta name="apple-mobile-web-app-title" content="数の山">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="数の山"><meta property="og:description" content="受験数学の問題を解いて山を登るバトルゲーム。整数・数列・確率・図形・対数・微積の6エリアと、未解決問題のボス、論証道場、ランキングつき。"><meta property="og:type" content="website"><meta property="og:url" content="https://takeba686.github.io/kagaku-lab/suugaku/"><meta property="og:image" content="https://takeba686.github.io/kagaku-lab/suugaku/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="claude:search" content="A Japanese math battle game. The player climbs a saffron and vermilion mountain through six areas (integers, sequences, probability, geometry, logarithms, calculus), answering generated entrance-exam style problems to defeat shape-like monsters, with bosses based on unsolved problems such as Goldbach and Collatz. Includes a proof-writing dojo, a review list and an illustrated book of open problems. Roguelike RPG quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=STIX+Two+Text:ital@0;1&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc83a,#331641);--ink:light-dark(#37163f,#fff1d2);--card:light-dark(#fffaf0,#4b2559);--red:#ee4f2e;--teal:light-dark(#007f78,#4fe0cf);--line:light-dark(#37163f,#8d6399);--soft:light-dark(#ffe6a3,#5d3370)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0}
+button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.4;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-size:18px}
+main{max-width:760px;margin:auto;padding:16px 16px 48px}
+i,.m{font-family:"STIX Two Text",serif}sup,sub{font-size:.68em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;font-size:.88em;margin:0 .2em}.fr span:first-child{border-bottom:1.5px solid;padding:0 .3em}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 130px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.top h2{font-size:23px;flex:1}
+small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* home */
+.hill{position:relative;max-width:760px;margin:auto}.hill>svg{display:block;width:100%}
+.hill h1{position:absolute;left:18px;top:14px;font-size:clamp(38px,9vw,60px)}
+.node{position:absolute;transform:translate(-50%,-50%);padding:4px 11px;min-height:44px;font-size:14px;border-radius:24px;white-space:nowrap}.node:active{transform:translate(-50%,-46%)}
+.node.ok{background:#37163f;color:#ffc83a;border-color:#ffc83a}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:12px 0}.stat b{display:block;font:400 28px/1.1 "Dela Gothic One",sans-serif}
+/* battle */
+.arena{background:var(--red);border-radius:22px;padding:12px 14px;color:#fff;position:relative;overflow:hidden}
+.arena svg{display:block;height:150px;margin:auto;animation:bob 2s ease-in-out infinite alternate}.arena.hit svg{animation:hit .4s}.arena.atk svg{animation:atk .4s}
+@keyframes bob{to{transform:translateY(-7px)}}@keyframes hit{30%{transform:translateX(18px) rotate(9deg)}60%{transform:translateX(-12px)}}@keyframes atk{50%{transform:scale(1.25) translateY(16px)}}
+.bar{height:12px;background:#37163f;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#ffc83a;transition:width .4s}
+.hp{display:flex;justify-content:space-between;font-weight:700}
+.q{font-size:18px;line-height:1.95}.time{height:6px;border-radius:6px;background:var(--soft);margin-top:10px;overflow:hidden}.time i{display:block;height:100%;background:var(--teal)}
+.ans{font:400 27px/1.2 "STIX Two Text",serif;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:9px 14px;background:var(--card);text-align:right;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.keys button{min-height:50px;font-size:21px;padding:0}.keys .go{grid-column:span 2;font-size:18px}
+.msg{font:400 23px/1.3 "Dela Gothic One",sans-serif}
+.ram{display:block;width:100%;max-width:400px;margin:auto;touch-action:manipulation}.ram g{cursor:pointer}
+.w{width:100%}.list button{display:block;width:100%;text-align:left;margin:9px 0}
+.bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.bk .card{margin:0}.bk h3{font-size:17px;margin-bottom:6px}.bk p{margin:0 0 8px}.lock{opacity:.72}
+label{display:flex;gap:10px;padding:9px 0;align-items:flex-start}input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+</style></head><body><div id="app"></div>
+<script src="../config.js?v=16"></script><script src="../labkit.js?v=1"></script><script src="gens.js?v=1"></script><script src="data.js?v=1"></script>
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app');
+const fresh = e => ({ epoch: e || 0, rev: 0, ok: 0, ng: 0, best: 0, clears: {}, book: {}, proofs: {}, miss: [], gone: {}, run: null, xp: 0, wk: '', wb: 0, name: '' });
+const sumv = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+/* GitHub 版（../config.js と ../labkit.js がある）だけ、ログインとランキングが付く */
+const KIT = window.FIREBASE_CONFIG && window.LABKIT ? LABKIT({ lab: 'suugaku', base: 'kazunoyama1', fresh: () => fresh(), merge: (a, b) => merge(a, b), get: () => St, set: v => { St = v; local(); }, dirty: () => save(), note: t => setNote(t), redraw: () => { if (['home', 'rank'].includes(view.p)) draw(); },
+  row: s => ({ best: Math.min(9999, s.best), clr: Math.min(9999, sumv(s.clears)), pf: Object.values(s.proofs).reduce((a, b) => a + Math.max(0, b - 1), 0) }), boards: [['wx', '今週', 'pt'], ['xp', '通算', 'pt'], ['best', '最高連続', '問'], ['clr', '制覇', '回'], ['pf', '論証', '項目']], how: '正解は難しさに応じて5・8・10pt、ボスの1問は10pt、復習の克服は8pt。論証は自己採点の項目数です。今週の順位は月曜0時に0から始まります。' }) : null, KEY = KIT ? KIT.key : 'kazunoyama1';
+let St = fresh();
+try { St = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+let ref = null, saving = false, dirty = false, note = '保存先に接続しています', view = { p: 'home' }, inp = '', fb = null, t0 = 0, fx = '', tick = 0;
+
+/* ---------- 保存（この端末 + アカウント） ---------- */
+function merge(a, b) {
+  if ((a.epoch || 0) !== (b.epoch || 0)) return (a.epoch || 0) > (b.epoch || 0) ? a : b;
+  const hi = a.rev >= b.rev ? a : b, o = Object.assign(fresh(), hi);
+  o.wk = (a.wk || '') > (b.wk || '') ? a.wk : b.wk || ''; o.wb = Math.min(...[a, b].filter(x => (x.wk || '') === o.wk).map(x => x.wb || 0)); o.name = hi.name || '';
+  for (const k of ['ok', 'ng', 'best', 'rev', 'xp']) o[k] = Math.max(a[k] || 0, b[k] || 0);
+  for (const k of ['clears', 'proofs']) { o[k] = { ...a[k] }; for (const j in b[k]) o[k][j] = Math.max(o[k][j] || 0, b[k][j]); }
+  o.book = { ...a.book, ...b.book }; o.gone = { ...a.gone, ...b.gone };
+  const seen = {}; o.miss = [...(a.miss || []), ...(b.miss || [])].filter(m => !o.gone[m.id] && !seen[m.id] && (seen[m.id] = 1)).slice(-40);
+  return o;
+}
+const local = () => { try { localStorage.setItem(KEY, JSON.stringify(St)); } catch (e) {} };
+function save() { St.rev++; local(); dirty = true; push(); }
+const earn = n => { if (KIT) { KIT.gain(n); KIT.rank(); } };
+async function push() {
+  if (KIT && KIT.ready) ref = { set: v => KIT.put(v) };
+  if (!ref || saving) return;
+  saving = true;
+  while (dirty) { dirty = false; try { await ref.set(JSON.parse(JSON.stringify(St))); setNote('アカウントに保存済み'); } catch (e) { setNote(e && e.say || 'この端末に保存済み'); break; } }
+  saving = false;
+}
+function setNote(s) { note = s; const n = $('#note'); if (n) n.textContent = s; }
+async function connect() {
+  const slow = setTimeout(() => setNote('この端末に保存中'), 10000);
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    const id = db && user && await user.id();
+    if (!id) { clearTimeout(slow); return setNote('この端末に保存中'); }
+    const r = db.doc('data/users/' + id + '/save'), s = await r.get();
+    clearTimeout(slow);
+    if (s.metadata && s.metadata.fromCache) return setNote('この端末に保存中');
+    const before = JSON.stringify(St);
+    if (s.exists) St = merge(St, JSON.parse(JSON.stringify(s.data())));
+    ref = r; setNote('アカウントに保存済み');
+    if (JSON.stringify(St) !== before) { try { localStorage.setItem(KEY, JSON.stringify(St)); } catch (e) {} if (view.p === 'home') draw(); }
+    if (St.rev) { dirty = true; push(); }
+  } catch (e) { clearTimeout(slow); setNote('この端末に保存中'); }
+}
+
+/* ---------- 絵 ---------- */
+const eye = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + 2}" cy="${y + 2}" r="${r * .5}" fill="#37163f"/>`;
+const face = (x, y, w = 17, r = 9) => eye(x - w, y, r) + eye(x + w, y, r) + `<path d="M${x - 9} ${y + 17}q9 9 18 0" fill="none" stroke="#37163f" stroke-width="4" stroke-linecap="round"/>`;
+const ART = {
+  num: c => `<path d="M40 60l45-22 45 22v62l-45 24-45-24z" fill="${c}"/><path d="M40 60l45 22v64l-45-24z" fill="#37163f" opacity=".16"/><path d="M40 60l45-22 45 22-45 22z" fill="#fff" opacity=".45"/>` + face(87, 98),
+  seq: c => [0, 1, 2, 3].map(i => `<circle cx="${34 + i * 29}" cy="${118 - i * i * 5}" r="${15 + i * 5}" fill="${c}"/><circle cx="${29 + i * 29}" cy="${111 - i * i * 5}" r="${4 + i}" fill="#fff" opacity=".5"/>`).join('') + `<path d="M113 45l-8-20M130 44l10-18" stroke="#37163f" stroke-width="5" stroke-linecap="round"/>` + face(121, 70, 13, 8),
+  prob: c => `<rect x="38" y="42" width="94" height="94" rx="22" fill="${c}" transform="rotate(-8 85 89)"/><path d="M50 128q50 18 86-10l-4-22q-30 34-84 20z" fill="#37163f" opacity=".14"/><g fill="#37163f"><circle cx="56" cy="62" r="6"/><circle cx="110" cy="55" r="6"/><circle cx="62" cy="122" r="6"/><circle cx="117" cy="114" r="6"/></g>` + face(86, 82),
+  geo: c => `<path d="M85 22q6 0 9 6l49 104q5 12-8 12H35q-13 0-8-12L76 28q3-6 9-6z" fill="${c}"/><path d="M85 22q6 0 9 6l49 104q5 12-8 12H95q14-60-10-122z" fill="#37163f" opacity=".15"/>` + face(83, 98),
+  exp: c => `<path d="M24 142Q92 138 108 78Q114 40 140 26Q156 74 142 118Q136 144 116 144z" fill="${c}"/><path d="M24 142Q92 138 108 78Q106 128 60 143z" fill="#fff" opacity=".45"/>` + face(122, 88, 12, 8),
+  calc: c => `<path d="M16 142C30 142 34 60 62 60S84 100 98 82 118 28 140 40 146 100 156 142z" fill="${c}"/><path d="M16 142C30 142 34 60 62 60c-10 20-16 60-12 82z" fill="#fff" opacity=".4"/>` + face(120, 84, 14, 8)
+};
+const mon = (id, boss) => `<svg viewBox="0 0 170 156" role="img" aria-label="${boss ? 'ボス' : 'モンスター'}"><ellipse cx="86" cy="147" rx="62" ry="7" fill="#37163f" opacity=".35"/>${boss ? `<path transform="translate(${{ seq: 37, exp: 44, calc: 42 }[id] || 0} ${{ exp: 0, seq: 8, calc: 6, geo: -8 }[id] || 0})" d="M52 24l12 14 21-20 21 20 12-14-5 36H57z" fill="#37163f"/>` : ''}${ART[id](boss ? '#5fe0d2' : '#ffc83a')}</svg>`;
+const HILL = `<svg viewBox="0 0 700 720" aria-hidden="true"><circle cx="560" cy="130" r="78" fill="#fff" opacity=".55"/><path d="M0 460L120 330 230 420 330 300 430 400 560 270 700 420V720H0z" fill="#f79a2f"/><path d="M0 720V610Q90 560 150 470T270 300Q320 200 372 92Q440 190 480 300T600 470Q650 530 700 560V720z" fill="#ee4f2e"/><path d="M372 92Q440 190 480 300T600 470Q650 530 700 560V720H400Q470 560 410 420T372 92z" fill="#b92f2a"/><path d="M372 92Q338 158 314 208l28-10 18 30 24-34 22 28 28-16Q408 146 372 92z" fill="#fffaf0"/><path d="M98 605C230 620 250 560 315 569S470 560 539 518 480 430 420 410 260 420 217 374 290 300 350 266 350 180 372 100" fill="none" stroke="#ffc83a" stroke-width="7" stroke-dasharray="3 17" stroke-linecap="round"/><path d="M372 92V34" stroke="var(--ink)" stroke-width="6"/><path d="M372 34l58 17-58 20z" fill="var(--ink)"/><path d="M0 690q80-60 170-20t190 0 180 0 160-10v60H0z" fill="#37163f"/><g fill="#fffaf0" opacity=".92"><path d="M30 250q8-34 44-26 20-30 52-8 38-4 38 34z"/><path d="M530 330q4-26 34-22 20-28 48-4 36-2 34 26z"/></g></svg>`;
+
+/* ---------- 進行 ---------- */
+const area = id => AREAS.find(a => a.id === id);
+const lv = r => Math.min(3, r.b + 1 + Math.min(1, St.clears[r.a] || 0));
+const hpOf = r => 30 + r.b * 10 + 10 * Math.min(3, St.clears[r.a] || 0);
+const limit = r => 45 * (1 + .5 * (r.slow || 0));
+function newQ(r) { let q, i = 0; do q = pick(GENS[r.a])(lv(r)); while (q.q === (r.q && r.q.q) && i++ < 9); r.q = q; t0 = Date.now(); }
+function start(a) { const r = St.run = { a, b: 0, hp: 0, h: 3, mh: 3, atk: 10, co: 2, slow: 0, sk: 1, c: 0, tries: 0, q: null, ph: 'fight' }; r.hp = hpOf(r); newQ(r); save(); go({ p: 'run' }); }
+function go(v) { view = v; inp = ''; fb = null; fx = ''; draw(); scrollTo(0, 0); }
+function unlock() { const got = []; BOOK.filter(b => !AREAS.some(a => a.p === b.id)).forEach((b, i) => { if (St.ok >= (i + 1) * 6 && !St.book[b.id]) { St.book[b.id] = 1; got.push(b.t); } }); return got; }
+function miss(q, a) { St.miss = [...St.miss, { id: Date.now().toString(36) + R(0, 999), a, ...q }].slice(-40); }
+const parse = s => { const m = /^(-?\d+)(?:\/(\d+))?$/.exec(s); return m && (m[2] === undefined || +m[2]) ? [+m[1], +(m[2] || 1)] : null; };
+const right = (q, v) => v[0] * q.d === q.n * v[1];
+
+function submit() {
+  const v = parse(inp); if (!v) return hintInput();
+  if (view.p === 'review') {
+    const m = St.miss.find(x => x.id === view.id), ok = right(m, v);
+    if (ok) { St.miss = St.miss.filter(x => x !== m); St.gone[m.id] = 1; St.ok++; earn(8); }
+    fb = { ok, t: ok ? '克服しました' : 'まだ復習に残します', x: `答え：${ansH(m)}<br>${m.e}`, got: ok ? unlock() : [], done: 1 }; save(); return draw();
+  }
+  const r = St.run;
+  if (r.ph === 'boss') {
+    if (v[1] !== 1) return hintInput('整数で答えてください');
+    const [ok, msg, path] = BOSS[r.a][r.b2].c(v[0]);
+    if (ok) return bossHit(msg, path);
+    r.tries++; let t = 'もう一度';
+    if (r.tries % 3 === 0) { r.h--; t = '反撃を受けました'; fx = 'atk'; }
+    fb = { ok: 0, t, x: msg, path, retry: 1 }; inp = ''; if (r.h <= 0) return lose(msg); save(); return draw();
+  }
+  if (right(r.q, v)) {
+    const sec = (Date.now() - t0) / 1000, crit = sec < limit(r); r.c++; St.best = Math.max(St.best, r.c); St.ok++; earn([5, 8, 10][lv(r) - 1]);
+    const d = r.atk + (crit ? 5 : 0) + Math.min(5, r.c - 1) * r.co; r.hp = Math.max(0, r.hp - d); fx = 'hit';
+    fb = { ok: 1, t: `${crit ? '会心の一撃！ ' : '命中！ '}${d} ダメージ`, x: r.q.e, got: unlock() };
+  } else { r.h--; r.c = 0; St.ng++; miss(r.q, r.a); fx = 'atk'; fb = { ok: 0, t: '反撃を受けました', x: `答え：${ansH(r.q)}<br>${r.q.e}` }; if (r.h <= 0) return lose(fb.x); }
+  advance(); save(); draw();
+}
+/* 解説を読む前に閉じても続きから始まるよう、次の状態を先に用意する */
+function advance() { const r = St.run; fb.q = r.q; fb.hp = r.hp; if (r.hp <= 0) { r.ph = 'boon'; r.opts = boons(r); } else newQ(r); }
+function lose(x) { const r = St.run; St.run = null; save(); view = { p: 'lose', a: r.a, x }; fb = null; draw(); scrollTo(0, 0); }
+function bossHit(msg, path) { const r = St.run; r.b2++; r.tries = 0; r.ram = null; fx = 'hit'; St.ok++; earn(10); fb = { ok: 1, t: '見つけました！', x: msg, path, got: unlock() }; if (r.b2 >= 3) { St.clears[r.a] = (St.clears[r.a] || 0) + 1; St.book[area(r.a).p] = 1; St.run = null; fb.win = r.a; } save(); draw(); }
+const BOONS = { atk: ['筆圧アップ', '攻撃力 +4'], h: ['おにぎり', 'ハートを1つ回復し、上限も +1'], slow: ['大きな砂時計', '会心を狙える時間 +50%'], co: ['連続の法則', '連続正解のボーナス +2'], sk: ['ひらめき', '問題を交換できる回数 +2'] };
+function boons() { const k = Object.keys(BOONS); while (k.length > 3) k.splice(R(0, k.length - 1), 1); return k; }
+function take(k) { const r = St.run; if (k === 'atk') r.atk += 4; if (k === 'h') { r.mh++; r.h = Math.min(r.mh, r.h + 1); } if (k === 'slow') r.slow++; if (k === 'co') r.co += 2; if (k === 'sk') r.sk += 2; r.b++; if (r.b >= 3) { r.ph = 'boss'; r.b2 = 0; r.tries = 0; r.q = null; } else { r.ph = 'fight'; r.hp = hpOf(r); newQ(r); } save(); go({ p: 'run' }); }
+function hintInput(s) { const a = $('#ans'); if (a) a.innerHTML = `<small>${s || '数字を入力してください（分数は 3/4 の形）'}</small>`; inp = ''; }
+
+/* ---------- 画面 ---------- */
+const top_ = (t, b = 'home') => `<div class="top"><button data-go="${b}">戻る</button><h2>${t}</h2></div>`;
+const show = () => { const a = $('#ans'); if (a) a.textContent = inp.replace('-', '−') || ' '; };
+const keys = () => `<div class="ans" id="ans" aria-live="polite">${inp.replace('-', '−') || '&nbsp;'}</div><div class="keys">${['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', '−', '0'].map(k => `<button data-k="${k}"${k === '⌫' ? ' aria-label="1文字消す"' : ''}>${k}</button>`).join('')}<button data-k="C">消去</button><button class="go" data-k="ok">決定</button></div>`;
+const chart = p => { if (!p || p.length < 3) return ''; const m = Math.max(...p); return `<svg viewBox="0 0 300 90" style="width:100%" role="img" aria-label="数の動き"><polyline fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round" points="${p.map((v, i) => (4 + i / (p.length - 1) * 292).toFixed(1) + ',' + (84 - v / m * 76).toFixed(1)).join(' ')}"/></svg>`; };
+const fbox = b => `<div class="card" id="fb"><div class="msg" style="color:var(${b.ok ? '--teal' : '--ink'})">${b.t}</div><p>${b.x}</p>${chart(b.path)}${(b.got || []).map(t => `<p><b>図鑑に「${t}」が加わりました。</b></p>`).join('')}`;
+const hearts = r => `<span aria-label="ハート ${r.h}">${'♥'.repeat(r.h)}${'♡'.repeat(Math.max(0, r.mh - r.h))}</span>`;
+
+const P = {
+  home() {
+    const n = BOOK.filter(b => St.book[b.id]).length;
+    return `<div class="hill">${HILL}<h1>数の山</h1>${AREAS.map(a => `<button class="node ${St.clears[a.id] ? 'ok' : ''}" style="left:${a.x}%;top:${a.y}%" data-area="${a.id}">${a.name}${St.clears[a.id] ? ' ★' + St.clears[a.id] : ''}</button>`).join('')}</div>
+    <main>${St.run ? `<button class="go" style="width:100%" data-go="run">冒険の続き：${area(St.run.a).name}</button>` : '<p style="margin:0"><b>登る場所を選んでください。</b>問題を解いて敵を3体倒すと、未解決問題のボスが現れます。</p>'}
+    <div class="stat"><div><b>${St.ok}</b>正解</div><div><b>${St.best}</b>最高連続</div><div><b>${n}/${BOOK.length}</b>図鑑</div></div>
+    <div class="row"><button data-go="proofs">論証道場</button><button data-go="book">未解決問題図鑑</button><button data-go="reviews">復習 ${St.miss.length}問</button>${KIT ? '<button data-go="rank">ランキング</button>' : ''}</div>${KIT ? KIT.account() : ''}
+    <p><small><span id="note">${note}</span></small></p>
+    ${view.ask ? '<div class="card"><p style="margin-top:0">記録をすべて消します。元には戻せません。</p><div class="row"><button data-go="home">やめる</button><button class="go" data-act="reset">すべて消す</button></div></div>' : '<button data-act="ask">記録を消す</button>'}</main>`;
+  },
+  area() {
+    const a = area(view.a);
+    return `<main>${top_(a.name)}<div class="arena">${mon(a.id)}</div><div class="card"><h3>${a.sub}</h3><p>敵3体のあとに、ボス「${a.boss}」が待っています。${St.clears[a.id] ? `制覇 ${St.clears[a.id]} 回。次は少し難しくなります。` : ''}</p><p>ハートは3つ。早く解くと会心の一撃、連続正解で攻撃力が上がります。時間切れの罰はありません。</p>${St.run ? `<p><b>${area(St.run.a).name}の冒険は終了します。</b></p>` : ''}<button class="go" style="width:100%" data-start="${a.id}">登り始める</button></div></main>`;
+  },
+  run() {
+    const r = St.run;
+    if (fb && fb.win) { const a = area(fb.win); return `<main>${top_('制覇！')}<div class="arena hit">${mon(a.id, 1)}</div>${fbox(fb)}<p><b>ボスは笑って山頂へ帰りました。</b>この問題を最後まで解いた人は、まだいません。</p>${bcard(BOOK.find(b => b.id === a.p))}<button class="go" style="width:100%" data-go="home">山に戻る</button></div></main>`; }
+    if (!r) return P.home();
+    const a = area(r.a);
+    if (r.ph === 'boon' && !fb) return `<main>${top_('ひと休み')}<div class="card list"><h3>1つ選んで持っていけます</h3><p>ハート ${hearts(r)}</p>${r.opts.map(k => `<button data-boon="${k}"><b>${BOONS[k][0]}</b><br><small>${BOONS[k][1]}</small></button>`).join('')}</div></main>`;
+    const boss = r.ph === 'boss', max = boss ? 3 : hpOf(r), hp = boss ? 3 - r.b2 : fb ? fb.hp : r.hp;
+    const head = `<main>${top_(boss ? 'ボス戦' : `${a.name} ${r.b + 1}/3`)}<div class="arena ${fx}"><div class="hp"><span>${boss ? a.boss : a.foe}</span>${hearts(r)}</div>${mon(a.id, boss)}<div class="bar"><i style="width:${hp / max * 100}%"></i></div></div>`;
+    if (fb && !fb.retry) return head + fbox(fb) + `<button class="go" style="width:100%" data-act="next">次へ</button></div></main>`;
+    if (boss) {
+      const b = BOSS[r.a][r.b2];
+      if (b.ram) return head + ramsey(b, r) + '</main>';
+      return head + `<div class="card q">${b.q}${fb ? `<p style="margin-bottom:0"><b>${fb.t}</b><br>${fb.x}</p>${chart(fb.path)}` : ''}${r.tries >= 2 ? `<p style="margin-bottom:0"><small><b>ヒント</b> ${b.h}</small></p>` : ''}</div><p><small>答えは1つとは限りません。3回外すごとにハートが1つ減ります。</small></p>${keys()}</main>`;
+    }
+    return head + `<div class="card q">${r.q.q}<div class="time"><i id="tm" style="width:100%"></i></div></div>${keys()}<p class="row"><button data-act="skip" ${r.sk ? '' : 'disabled'}>問題を交換（あと${r.sk}回）</button></p></main>`;
+  },
+  lose() { return `<main>${top_('下山')}<div class="arena atk">${mon(view.a)}</div><div class="card"><div class="msg">ハートがなくなりました</div><p>${view.x}</p><p>間違えた問題は復習に入っています。</p><div class="row"><button data-go="reviews">復習する</button><button class="go" data-start="${view.a}">もう一度登る</button></div></div></main>`; },
+  rank() { return `<main>${top_('ランキング')}${KIT.page()}</main>`; },
+  book() { return `<main>${top_('未解決問題図鑑')}<p>ボスを倒すか、正解数を増やすと開きます。状況は2026年12月27日に確認しました。</p><h3>まだ誰も解いていない</h3><div class="bk" style="margin:12px 0 26px">${BOOK.filter(b => b.k === 'open').map(bcard).join('')}</div><h3>2026年に証明が発表された</h3><div class="bk" style="margin-top:12px">${BOOK.filter(b => b.k === 'moved').map(bcard).join('')}</div></main>`; },
+  reviews() { return `<main>${top_('復習')}${St.miss.length ? `<div class="list">${St.miss.map(m => `<button data-rev="${m.id}"><small>${area(m.a).name}</small><br>${m.q}</button>`).join('')}</div>` : '<div class="card"><p>復習する問題はありません。冒険で間違えた問題がここに入ります。</p></div>'}</main>`; },
+  review() { const m = St.miss.find(x => x.id === view.id); return `<main>${top_('復習', 'reviews')}${m ? `<div class="card q">${m.q}</div>` : ''}${fb ? fbox(fb) + '<button class="go" style="width:100%" data-go="reviews">復習一覧へ</button></div>' : keys()}</main>`; },
+  proofs() { return `<main>${top_('論証道場')}<p>紙に答案を書いてから、採点ポイントで自己採点してください。</p><div class="list">${PROOFS.map(p => `<button data-proof="${p.id}"><b>${p.t}</b><br><small>${St.proofs[p.id] ? `最高 ${St.proofs[p.id] - 1}/${p.c.length} 項目` : '未挑戦'}</small></button>`).join('')}</div></main>`; },
+  proof() {
+    const p = PROOFS.find(x => x.id === view.id), h = view.h || 0;
+    return `<main>${top_(p.t, 'proofs')}<div class="card q">${p.q}</div>${p.h.slice(0, h).map((t, i) => `<div class="card"><b>ヒント${i + 1}</b><br>${t}</div>`).join('')}
+    ${view.a ? `<div class="card"><h3>解答例</h3><p>${p.a}</p><h3>採点ポイント</h3>${p.c.map((c, i) => `<label for="ck${i}"><input type="checkbox" id="ck${i}"><span>${c}</span></label>`).join('')}<button class="go" style="width:100%" data-act="grade">自己採点を記録</button></div>` : `<div class="row">${h < 3 ? '<button data-act="hint">ヒントを見る</button>' : ''}<button class="go" data-act="answer">答案を書いた</button></div>`}</main>`;
+  }
+};
+function bcard(b) {
+  if (St.book[b.id]) return `<div class="card"><h3>${b.t}</h3><p><small>${typeof b.y === 'number' ? b.y + '年' : b.y}</small></p><p><b>${b.q}</b></p><p>${b.s}</p></div>`;
+  const a = AREAS.find(x => x.p === b.id), i = BOOK.filter(x => !AREAS.some(z => z.p === x.id)).indexOf(b);
+  return `<div class="card lock"><h3>？？？</h3><p>${a ? `${a.name}のボスを倒す` : `正解数 ${(i + 1) * 6} で開く`}</p></div>`;
+}
+/* ラムゼーのボス：辺を2色に塗る */
+const pts = n => n === 4 ? [[150, 25], [275, 245], [25, 245], [150, 170]] : [...Array(n)].map((_, i) => { const t = -Math.PI / 2 + i * 2 * Math.PI / n; return [150 + 125 * Math.cos(t), 145 + 122 * Math.sin(t)]; });
+const edges = n => { const e = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) e.push([i, j]); return e; };
+function mono(n, c) { const at = (i, j) => c[edges(n).findIndex(e => e[0] === i && e[1] === j)], o = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) if (at(i, j) && at(i, j) === at(j, k) && at(j, k) === at(i, k)) o.push([i, j, k]); return o; }
+function ramsey(b, r) {
+  const n = b.ram, p = pts(n), es = edges(n), c = r.ram && r.ram.length === es.length ? r.ram : (r.ram = es.map(() => 0)), m = mono(n, c), left = c.filter(x => !x).length, cl = ['var(--line)', '#ee4f2e', '#12a99c'];
+  return `<div class="card"><b>${n}人のすべての関係を、赤か青緑に塗ってください。${b.g ? `6人では1色の三角形を避けきれません。<br>${b.g}個以下に抑えれば勝ちです。` : '同じ色だけの三角形を作ってはいけません。'}</b>
+  <svg class="ram" viewBox="0 0 300 285">${m.map(t => `<path d="M${t.map(i => p[i].join(' ')).join('L')}z" fill="#ffc83a" opacity=".5"/>`).join('')}${es.map(([i, j], k) => `<path d="M${p[i].join(' ')}L${p[j].join(' ')}" stroke="${cl[c[k]]}" stroke-width="${c[k] ? 6 : 2}" ${c[k] ? '' : 'stroke-dasharray="4 6"'}/>`).join('')}${es.map(([i, j], k) => { const gap = Math.min(j - i, n - j + i), f = n === 6 && gap === 3 ? (i === 1 ? .6 : .4) : .5, x = p[i][0] * (1 - f) + p[j][0] * f, y = p[i][1] * (1 - f) + p[j][1] * f; return `<g data-e="${k}" role="button" tabindex="0" aria-label="辺${k + 1}"><circle cx="${x}" cy="${y}" r="18" fill="transparent"/><circle cx="${x}" cy="${y}" r="11" fill="${c[k] ? cl[c[k]] : 'var(--card)'}" stroke="var(--ink)" stroke-width="2"/></g>`; }).join('')}${p.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="13" fill="var(--ink)"/>`).join('')}</svg>
+  <p style="margin:6px 0 0">丸をタップすると色が変わります。残り ${left} 本、1色の三角形 ${m.length} 個。</p></div>`;
+}
+function paint(k) { const r = St.run, b = BOSS.prob[r.b2]; r.ram[k] = r.ram[k] === 1 ? 2 : 1; fx = ''; if (r.ram.every(x => x) && mono(b.ram, r.ram).length <= b.g) return bossHit(b.ram === 6 ? '6人なら1色の三角形が必ず2個以上できます。これが R(3,3)=6 の正体です。' : `${b.ram}人なら、1色の三角形を避けられます。`); save(); draw(); }
+
+function draw() {
+  clearInterval(tick); app.innerHTML = (P[view.p] || P.home)(); if (KIT && view.p === 'rank') KIT.mount();
+  if (view.p === 'run' && St.run && St.run.ph === 'fight' && !fb) tick = setInterval(() => { const e = $('#tm'); if (!e || !St.run) return clearInterval(tick); e.style.width = Math.max(0, 100 - (Date.now() - t0) / 10 / limit(St.run)) + '%'; }, 250);
+  if (fb && !fb.retry) { const f = $('#fb'); if (f && f.getBoundingClientRect().bottom > innerHeight) f.scrollIntoView({ block: 'center' }); }
+}
+function key(k) { if (!$('#ans')) return; if (k === 'ok') return submit(); if (k === 'C') inp = ''; else if (k === '⌫') inp = inp.slice(0, -1); else if (k === '−' || k === '-') inp = inp[0] === '-' ? inp.slice(1) : '-' + inp; else if (inp.length < 12 && !(k === '/' && inp.includes('/'))) inp += k; show(); }
+const ACT = {
+  ask() { view.ask = 1; draw(); }, reset() { if (KIT) KIT.unrank(); St = fresh((St.epoch || 0) + 1); save(); go({ p: 'home' }); },
+  next() { fb = null; fx = ''; inp = ''; t0 = Date.now(); draw(); scrollTo(0, 0); },
+  skip() { const r = St.run; if (r.sk > 0) { r.sk--; newQ(r); inp = ''; fx = ''; save(); draw(); } },
+  hint() { view.h = (view.h || 0) + 1; draw(); }, answer() { view.a = 1; draw(); },
+  grade() { const n = document.querySelectorAll('input:checked').length; St.proofs[view.id] = Math.max(St.proofs[view.id] || 0, n + 1); earn(0); save(); go({ p: 'proofs' }); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k],[data-go],[data-act],[data-area],[data-start],[data-boon],[data-rev],[data-proof],[data-e]'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.k) key(d.k); else if (d.go) { if (d.go === 'run') t0 = Date.now(); go({ p: d.go }); } else if (d.act) ACT[d.act](); else if (d.area) go({ p: 'area', a: d.area }); else if (d.start) start(d.start); else if (d.boon) take(d.boon); else if (d.rev) go({ p: 'review', id: d.rev }); else if (d.proof) go({ p: 'proof', id: d.proof }); else if (d.e) paint(+d.e);
+});
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.dataset && e.target.dataset.e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return paint(+e.target.dataset.e); }
+  if ($('#ans') && (/^[0-9/-]$/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter')) { e.preventDefault(); key({ Backspace: '⌫', Enter: 'ok' }[e.key] || e.key); }
+});
+draw();
+if (window.claude && claude.use) connect(); else if (KIT) KIT.connect(); else setNote('この端末に保存中');
+}
+</script></body></html>
