@@ -559,8 +559,8 @@ function frame(body){show(hud(G.i/G.list.length*100,G.score+'点')+`<div class="
 function next(){if(G.i>=G.list.length)return result();const x=G.list[G.i];x.t=='r'?askR(x):askK(x)}
 function record(x,ok,rec,half){const was=box(x);S.box[x.id]=ok?Math.min(3,(box(x)||0)+1):0;if(ok){G.combo++;G.ok++;const p=(half?5:10)+Math.min(G.combo-1,5)*2;G.score+=p;S.xp+=G.pt=LABPT(was,{combo:G.combo,half,mul:kind(x)=='s'?2:1,min:kind(x)=='n'?5:0})}else{G.combo=0;G.miss.push({x,...rec})}save()}
 const okT=()=>G.combo>1?`正解　${G.combo}連続`:'正解';
-function judge(x,ok,ans,note,rec,half){record(x,ok,rec,half);$('#sc').textContent=G.score+'点';sheet(ok,ok?okT()+`　+${G.pt}pt`:'不正解',ans,note,()=>{G.i++;next()})}
-function sheet(ok,h,ans,note,f){const d=document.createElement('section');d.className='sheet'+(ok?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${h}</h3><p class="a">${ans}</p><p>${F(note||'')}</p><button class="go" id="nx">次へ</button></div>`;app.append(d);$('#nx').onclick=f;$('#nx').focus({preventScroll:true})}
+let CUR=null;function judge(x,ok,ans,note,rec,half){record(x,ok,rec,half);CUR=x;$('#sc').textContent=G.score+'点';sheet(ok,ok?okT()+`　+${G.pt}pt`:'不正解',ans,note,()=>{G.i++;next()})}
+function sheet(ok,h,ans,note,f){const d=document.createElement('section');d.className='sheet'+(ok?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${h}</h3><p class="a">${ans}</p><p>${F(note||'')}</p>${window.CHEMDEEP?CHEMDEEP('riron',CUR,F):''}<button class="go" id="nx">次へ</button></div>`;app.append(d);CUR=null;$('#nx').onclick=f;$('#nx').focus({preventScroll:true})}
 const KIN={k:'暗記',n:'暗算',s:'思考'};
 function mark(o,a,b){app.querySelectorAll('[data-o]').forEach((e,i)=>{e.disabled=true;e.style.opacity=1;if(o[i]==a)e.classList.add('y')});if(o[b.dataset.o]!=a)b.classList.add('n')}
 const opts=o=>`<div class="opts ${o.every(t=>t.replace(/[\^_{}]/g,'').length<(/[ぁ-ん一-龠]/.test(t)?9:18))?'num':''}">${o.map((t,i)=>`<button data-o="${i}">${F(t)}</button>`).join('')}</div>`;

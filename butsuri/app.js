@@ -360,7 +360,7 @@ function renderHome(fid) {
       ${md('notes', IC.note, '暗記ノート', '赤シートで覚える')}
     </div>
     <div class="shead"><h2>単元の棚</h2><div class="chips" role="group" aria-label="問題の種類">${ks.map(k => `<button data-act="kind" data-k="${k}" aria-pressed="${k === kindF}">${k}</button>`).join('')}</div></div>
-    <div class="shelf">${units}</div>
+    <div class="shelf">${units}</div>${window.PDEEP ? PDEEP.fieldBtn(fid) : ''}
     <button class="review" data-act="review" ${wr ? '' : 'disabled'}>${wr ? `間違えた${wr}問を復習する` : '間違えた問題はまだありません'}</button>
     <p class="foot"><span id="sync">${syncText()}</span> <button class="link" data-act="reset">記録を消す</button></p>
     </main>`;
@@ -410,7 +410,7 @@ function answer(j) {
   const h = document.getElementById('hint'); if (h) h.remove();
   document.getElementById('fb').innerHTML = `<div class="sheet${ok ? '' : ' ng'}" role="status"><div class="wrap">
     <h3>${ok ? `正解　+${pts}pt` : '不正解'}</h3>
-    <div class="ex">${ok ? '' : `<p>正解は「${M(c.c[c.ans])}」</p>`}${c.e ? `<p>${M(c.e)}</p>` : ''}</div>
+    <div class="ex">${ok ? '' : `<p>正解は「${M(c.c[c.ans])}」</p>`}${c.e ? `<p>${M(c.e)}</p>` : ''}</div>${window.PDEEP ? PDEEP.btn(it.u, c.q, c.e) : ''}
     <button class="cta" data-act="next">${sess.i + 1 >= sess.items.length ? '結果を見る' : '次へ'}</button></div></div>`;
   document.querySelector('.sheet .cta').focus({ preventScroll: true });
 }
@@ -535,7 +535,7 @@ function chainAns(j) {
   app.querySelector('.pt').textContent = s.score + '点';
   const last = s.i + 1 >= s.c.steps.length;
   document.getElementById('fb').innerHTML = `<div class="sheet${ok ? '' : ' ng'}" role="status"><div class="wrap">
-    <h3>${ok ? '正解　+10pt' : '不正解'}</h3><div class="ex">${ok ? '' : `<p>正解は「${M(cur.c[cur.ans])}」</p>`}${cur.e ? `<p>${M(cur.e)}</p>` : ''}</div>
+    <h3>${ok ? '正解　+10pt' : '不正解'}</h3><div class="ex">${ok ? '' : `<p>正解は「${M(cur.c[cur.ans])}」</p>`}${cur.e ? `<p>${M(cur.e)}</p>` : ''}</div>${window.PDEEP ? PDEEP.btn(s.c.u, cur.q, cur.e) : ''}
     <button class="cta" data-act="cnext">${last ? '結果を見る' : `（${LAB[s.i + 1]}）へ進む`}</button></div></div>`;
   document.querySelector('.sheet .cta').focus({ preventScroll: true });
 }
