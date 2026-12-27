@@ -1055,7 +1055,7 @@ function play(queue,title,from){
     const f=el('div','fb'+(ok?'':' ng'));
     if(ok&&done(q)){f.classList.add('win');f.append(el('strong','big','🎉 完了!2回連続⭕'))}
     else if(ok){f.classList.add('one');f.append(el('strong','big','⭕ 1回目 あと1回で完了'))}
-    else f.append(el('strong','big','❌ 間違い 連続⭕が0に戻りました'));
+    else f.append(el('strong','big','❌ 間違い'));
     if(!ok)f.append(el('strong',null,correct));
     if(q.e)f.append(document.createTextNode(q.e));
     if(!ok)f.append(el('div','sub','合言葉:'+q.S.tip));
