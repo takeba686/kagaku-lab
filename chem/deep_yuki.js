@@ -81,7 +81,7 @@ PDEEP.add('yuki-k0', {
         rt(g, r[1], xB, y, { size: 13, col: c.mut });
         g.text(r[2], xK, y + 4, { al: 'center', size: 12, col: c.mut });
         g.arrow(xA + 44, y, xB - 44, y, c.line, 1);
-        if (react && i > 0) { const f = (g.t * .7 + i * .21) % 1, yy = lerp(y, y0 + dy * line, ease(f)), xx = lerp(xA + 30, xB - 30, ease(f)); g.circle(xx, yy, 5, c.acc); g.text('H+', xx + 7, yy - 4, { size: 11, col: c.acc, b: 1 }); }
+        if (react && i > 0) { const f = (g.t * .7 + i * .21) % 1, yy = lerp(y, y0 + dy * line - 13, ease(f)), xx = lerp(xA + 30, xB - 30, ease(f)); g.circle(xx, yy, 5, c.acc); g.text('H+', xx + 7, yy - 4, { size: 11, col: c.acc, b: 1 }); }
       });
       const yl = y0 + dy * line - 13; g.line(24, yl, W - 4, yl, c.acc, 1.5, [5, 4]);
       band(g, rg + '：線より上が反応', y0 + dy * 7 + 22, c.acc, 12);
@@ -168,7 +168,7 @@ PDEEP.add('yuki-k1', {
       const ax = 96, ay = 62, bx = W - 26, by = 150, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux, R = 15;
       // フラスコと温度計
       g.circle(46, 158, 30, null, c.ink, 1.8); g.line(40, 130, 40, 66, c.ink, 1.8); g.line(52, 130, 52, 62, c.ink, 1.8); g.line(52, 62, ax, ay, c.ink, 1.8); g.line(52, 74, ax, ay + 10, c.ink, 1.8);
-      g.line(46, 20, 46, 64, c.mut, 2); g.circle(46, 66, 4, c.ng); rt(g, '球部は枝の付け根', 52, 28, { al: 'left', size: 11, col: c.mut });
+      g.line(46, 20, 46, 64, c.mut, 2); g.circle(46, 66, 4, c.ng); rt(g, '温度計の球部＝枝の付け根', 4, 10, { al: 'left', size: 11, col: c.mut });
       A(g, .5, () => g.circle(46, 168, 20, c.a2));
       // 外筒
       const J = [[ax + nx * R, ay + ny * R], [bx + nx * R, by + ny * R], [bx - nx * R, by - ny * R], [ax - nx * R, ay - ny * R]];
@@ -211,7 +211,7 @@ PDEEP.add('yuki-k1', {
       [['水', 1.00, '#5aa9e6'], [S[0], S[1], '#e6c84a']].forEach((q, i) => { const y = 54 + i * 40; g.rect(bx, y, q[1] * sc, 14, q[2]); rt(g, q[0] + '  ' + q[1].toFixed(2), bx, y + 26, { al: 'left', size: 12 }); });
       g.line(bx + sc, 46, bx + sc, 120, c.mut, 1, [3, 3]);
       rt(g, S[1] < 1 ? '水より軽い → 上層' : '水より重い → 下層', bx, 146, { al: 'left', size: 12, b: 1, col: c.fc });
-      g.circle(bx + 6, 176, 4.5, c.ng); rt(g, 'RCOOH → RCOO^−（水層へ）', bx + 14, 176, { al: 'left', size: 11 });
+      g.circle(bx + 6, 176, 4.5, c.ng); rt(g, '酸（塩で水層へ）', bx + 14, 176, { al: 'left', size: 11 });
       g.rect(bx + 2, 194, 8, 8, c.a3); rt(g, 'エステル（残る）', bx + 14, 198, { al: 'left', size: 11 });
     }
   }],
@@ -297,7 +297,7 @@ PDEEP.add('yuki-k2', {
         const chi = dot(crs(at[0].v, at[1].v), at[3].v) > 0 ? 'R' : 'S';
         at.sort((a, b) => a.v[2] - b.v[2]);
         const C = [cx, H / 2 - 4];
-        const drawAt = q => { const x = C[0] + q.v[0] * R * 1.4, y = C[1] - q.v[1] * R * 1.4, rr = 13 + q.v[2] * 3; g.line(C[0], C[1], x, y, c.ink, 2); g.circle(x, y, rr, q.s[2], c.ink, 1); rt(g, q.s[0], x, y, { size: 11, b: 1, col: q.s[0] === 'H' || q.s[0] === 'CH3' ? '#111' : '#fff' }); g.text(String(q.s[3]), x + rr - 2, y - rr + 4, { size: 11, col: c.acc, b: 1 }); };
+        const drawAt = q => { const x = C[0] + q.v[0] * R * 1.4, y = C[1] - q.v[1] * R * 1.4, rr = 17 + q.v[2] * 3; g.line(C[0], C[1], x, y, c.ink, 2); g.circle(x, y, rr, q.s[2], c.ink, 1); rt(g, q.s[0], x, y, { size: 11, b: 1, col: q.s[0] === 'H' || q.s[0] === 'CH3' ? '#111' : '#fff' }); g.text(String(q.s[3]), x + rr - 2, y - rr + 4, { size: 11, col: c.acc, b: 1 }); };
         at.filter(q => q.v[2] < 0).forEach(drawAt); g.circle(C[0], C[1], 9, c.ink); rt(g, 'C', C[0], C[1], { size: 11, col: c.bg, b: 1 }); at.filter(q => q.v[2] >= 0).forEach(drawAt);
         rt(g, `(${chi}) 体`, cx, H - 14, { size: 13, b: 1, col: c.fc });
       };
@@ -357,7 +357,7 @@ PDEEP.add('yuki-k3', {
         });
       }
       const items = [['プロパン 44', -42], ['ジメチルエーテル 46', -24], ['エタノール 46', 78], ['酢酸 60', 118]], X = v => 132 + (W - 142) * (v + 60) / 200;
-      items.forEach((it, i) => { const y = 186 + i * 22; rt(g, it[0], 126, y + 6, { al: 'right', size: 11 }); g.rect(Math.min(X(0), X(it[1])), y, Math.abs(X(it[1]) - X(0)), 12, i >= 2 ? c.a2 : c.mut); g.text(it[1] + '℃', X(it[1]) + (it[1] < 0 ? -4 : 4), y + 10, { size: 11, al: it[1] < 0 ? 'right' : 'left', col: c.mut }); });
+      items.forEach((it, i) => { const y = 186 + i * 22; rt(g, it[0], 126, y + 6, { al: 'right', size: 11 }); g.rect(Math.min(X(0), X(it[1])), y, Math.abs(X(it[1]) - X(0)), 12, i >= 2 ? c.a2 : c.mut); g.text(it[1] + '℃', it[1] < 0 ? X(0) + 4 : X(it[1]) + 4, y + 10, { size: 11, al: 'left', col: c.mut }); });
       g.line(X(0), 182, X(0), 272, c.mut, 1); g.line(X(p.T), 180, X(p.T), 274, c.acc, 2, [4, 3]);
       g.text('沸点（数字は分子量）', W - 6, 182, { al: 'right', size: 11, col: c.mut });
     }
@@ -366,13 +366,14 @@ PDEEP.add('yuki-k3', {
     params: [{ k: 'n', l: '炭素数', min: 1, max: 10, step: 1, v: 5 }],
     draw(g) {
       const { W, H, c, p } = g, bp = [-162, -89, -42, -0.5, 36, 69, 98, 126, 151, 174];
-      const Ax = g.axes({ x: 36, y: 14, w: W - 50, h: H - 44, xmin: 0, xmax: 11, ymin: -180, ymax: 200, xl: '炭素数', yl: '沸点 ℃' });
+      const Ax = g.axes({ x: 36, y: 14, w: W - 50, h: H - 44, xmin: 0, xmax: 11, ymin: -180, ymax: 200, yl: '沸点 ℃' });
+      g.text('炭素数', W - 14, H - 18, { al: 'right', size: 11, col: c.mut });
       [-100, 0, 100].forEach(v => { g.text(String(v), 32, Ax.Y(v) + 4, { al: 'right', size: 11, col: c.mut }); g.line(36, Ax.Y(v), W - 14, Ax.Y(v), c.line, .6, [2, 4]); });
       g.poly(bp.map((v, i) => [Ax.X(i + 1), Ax.Y(v)]), c.fc, 2);
       bp.forEach((v, i) => g.circle(Ax.X(i + 1), Ax.Y(v), 3.5, c.fc));
       [[28, '2-メチルブタン'], [9.5, '2,2-ジメチルプロパン']].forEach((q, i) => { g.circle(Ax.X(5), Ax.Y(q[0]), 4, c.acc); rt(g, q[1] + ' ' + q[0] + '℃', Ax.X(5) + 8, Ax.Y(q[0]) + 10 + i * 12, { al: 'left', size: 11, col: c.acc }); });
       const x = Ax.X(p.n), y = Ax.Y(bp[p.n - 1]); g.circle(x, y, 7 + 2 * Math.sin(g.t * 4), null, c.ng, 2);
-      rt(g, `C${p.n}H${2 * p.n + 2}　沸点 ${bp[p.n - 1]}℃`, 44, 26, { al: 'left', size: 13, b: 1 });
+      rt(g, `C${p.n}H${2 * p.n + 2}　沸点 ${bp[p.n - 1]}℃`, W - 14, 26, { al: 'right', size: 13, b: 1 });
       rt(g, '室温（25℃）', W - 16, Ax.Y(25) - 7, { al: 'right', size: 11, col: c.mut }); g.line(36, Ax.Y(25), W - 14, Ax.Y(25), c.mut, 1, [6, 3]);
     }
   }],
@@ -433,7 +434,7 @@ PDEEP.add('yuki-k4', {
       rt(g, ['構造 I：O に負電荷', '構造 II：オルト位へ', '構造 III：パラ位へ', '構造 IV：もう一方のオルト位へ'][i], cx, 16, { size: 12, b: 1, col: c.fc });
       for (let k = 0; k < 4; k++) g.circle(cx - 24 + k * 16, 34, 4, k === i ? c.fc : c.line);
       const ex = W - 70; rt(g, 'エトキシド', ex, 60, { size: 12, b: 1, col: c.fc });
-      rt(g, 'CH3−CH2−O', ex - 6, 110, { size: 14, b: 1 }); g.circle(ex + 44, 104, 10, null, c.ng, 2); rt(g, '−', ex + 44, 104, { size: 15, b: 1, col: c.ng });
+      rt(g, 'CH3−CH2−O', ex - 6, 110, { size: 14, b: 1 }); g.circle(ex + 52, 100, 10, null, c.ng, 2); rt(g, '−', ex + 52, 100, { size: 15, b: 1, col: c.ng });
       rt(g, '電荷の逃げ場なし', ex, 140, { size: 11, col: c.mut });
       rt(g, 'pKa　フェノール 10.0', ex, 186, { size: 12 }); rt(g, 'エタノール 16', ex + 18, 204, { size: 12 });
       rt(g, '→ 約 10^6 倍強い酸', ex, 226, { size: 12, b: 1, col: c.acc });
@@ -451,7 +452,7 @@ PDEEP.add('yuki-k4', {
         [1, 3, 5].forEach((j, n) => A(g, .5 + .5 * Math.sin(g.t * 5 + n * 2), () => rt(g, 'δ+', v[j][0] + (v[j][0] - cx) * .5, v[j][1] + (v[j][1] - cy) * .5, { size: 11, col: c.acc, b: 1 })));
         const Hp = [v[0][0] - 20, v[0][1] - 24], Bp = [v[0][0] + 22, v[0][1] - 24]; bd(g, v[0][0], v[0][1], Hp[0], Hp[1], { s2: 7 }); bd(g, v[0][0], v[0][1], Bp[0], Bp[1], { s2: 9 }); rt(g, 'H', Hp[0], Hp[1], { size: 14, b: 1 }); rt(g, 'Br', Bp[0] + 2, Bp[1], { size: 14, b: 1 });
         if (i === 2) { rt(g, 'FeBr4^−', cx + 90, 30, { size: 13, b: 1, col: c.a2 }); ca(g, cx + 64, 32, Hp[0] + 8, Hp[1] - 6, .3, c.ng, pr); const m = mid(v[0], Hp); ca(g, m[0] - 4, m[1] + 2, cx - 6, cy - 12, .6, c.ng, pr - .2); }
-        else rt(g, 'σ錯体（芳香族性を失った中間体）', cx + 96, 60, { size: 11, col: c.mut });
+        else rt(g, 'σ錯体（芳香族性を失った中間体）', cx + 150, 112, { size: 11, col: c.mut });
       } else { const v = ring(g, cx, cy, r, { db: [1, 3, 5] }); bd(g, v[0][0], v[0][1], v[0][0], v[0][1] - 22, { s2: 8 }); rt(g, 'Br', v[0][0], v[0][1] - 30, { size: 14, b: 1 }); rt(g, '＋ HBr ＋ FeBr3', cx + 96, 80, { size: 13 }); rt(g, '6π電子の環がもとどおり', cx + 96, 100, { size: 11, col: c.ok, b: 1 }); }
       // エネルギー図
       const y0 = 236, sc = 1.1, xs = [24, 70, 120, 165, 200, 250, W - 20];
@@ -522,7 +523,7 @@ PDEEP.add('yuki-k4', {
 PDEEP.add('yuki-k5', {
   t: '経験則にも理由がある ― マルコフニコフ則・ザイツェフ則・配向性・元素分析',
   sims: [{
-    h: 260, cap: 'H<sup>+</sup> が付いた直後にできる陽イオン（カルボカチオン）は、＋の炭素にアルキル基が多くつくほど安定。安定な陽イオンへ向かう道ほど山（活性化エネルギー）が低く、そちらの生成物が主になる。',
+    h: 280, cap: 'H<sup>+</sup> が付いた直後にできる陽イオン（カルボカチオン）は、＋の炭素にアルキル基が多くつくほど安定。安定な陽イオンへ向かう道ほど山（活性化エネルギー）が低く、そちらの生成物が主になる。',
     params: [{ k: 's', l: 'アルケン', min: 1, max: 2, step: 1, v: 1 }],
     draw(g) {
       const { W, H, c, p } = g, pro = p.s === 1;
@@ -541,7 +542,7 @@ PDEEP.add('yuki-k5', {
     }
   }, {
     h: 250, cap: 'ベンゼン環に置換基があるとき、E<sup>+</sup> がどの位置を攻撃するかで σ錯体の共鳴構造が変わる。オルト・パラ攻撃では＋が置換基のついた炭素（★）に来る構造がある。OH ならそこを O の電子対が安定化し、NO<sub>2</sub> なら＋どうしが隣り合って不安定になる。',
-    params: [{ k: 'sub', l: '置換基（1 OH / 2 NO₂）', min: 1, max: 2, step: 1, v: 1 }, { k: 'pos', l: '攻撃位置（1 o / 2 m / 3 p）', min: 1, max: 3, step: 1, v: 3 }],
+    params: [{ k: 'sub', l: '置換基', min: 1, max: 2, step: 1, v: 1 }, { k: 'pos', l: '攻撃位置', min: 1, max: 3, step: 1, v: 3 }],
     draw(g) {
       const { W, H, c, p } = g, a = p.pos, don = p.sub === 1, r = 25, cy = 112, hl = Math.floor(g.t / 1.2) % 3;
       rt(g, `${don ? '−OH（電子を押す）' : '−NO2（電子を引く）'} に ${['オルト', 'メタ', 'パラ'][a - 1]} 位攻撃`, W / 2, 14, { size: 13, b: 1, col: c.fc });
@@ -553,7 +554,7 @@ PDEEP.add('yuki-k5', {
         if (k === hl) A(g, .15, () => g.rect(cx - W / 6 + 3, 32, W / 3 - 6, 160, hit ? (don ? c.ok : c.ng) : c.fc));
         const v = ring(g, cx, cy, r, { db: pairs.map(M6) });
         bd(g, v[0][0], v[0][1], v[0][0], v[0][1] - 18, { s2: 8 }); rt(g, don ? 'OH' : 'NO2', v[0][0], v[0][1] - 26, { size: 12, b: 1 });
-        const ex = v[a][0] + (v[a][0] - cx) * .62, ey = v[a][1] + (v[a][1] - cy) * .62; rt(g, 'E', ex, ey, { size: 12, b: 1, col: c.acc }); rt(g, 'H', v[a][0] + (v[a][0] - cx) * .3 + 8, v[a][1] + (v[a][1] - cy) * .3 + 10, { size: 11, col: c.mut });
+        const ag = Math.atan2(v[a][1] - cy, v[a][0] - cx); rt(g, 'E', cx + r * 1.6 * Math.cos(ag - .4), cy + r * 1.6 * Math.sin(ag - .4), { size: 12, b: 1, col: c.acc }); rt(g, 'H', cx + r * 1.6 * Math.cos(ag + .4), cy + r * 1.6 * Math.sin(ag + .4), { size: 11, col: c.mut });
         const px = v[pp][0] + (v[pp][0] - cx) * (hit ? -.35 : .45), py = v[pp][1] + (v[pp][1] - cy) * (hit ? -.35 : .45);
         rt(g, '+', px, py, { size: 16, b: 1, col: c.ng });
         if (hit) rt(g, '★', cx + 22, v[0][1] - 8, { size: 13, col: don ? c.ok : c.ng });
@@ -691,7 +692,7 @@ PDEEP.add('yuki-k7', {
   t: 'アミノ酸・タンパク質・核酸はなぜその性質なのか ― 双性イオン・等電点・水素結合',
   sims: [{
     h: 270, cap: 'pH を変えると、各基が H<sup>+</sup> をもつ割合が変わり、分子全体の平均の電荷が変わる。電荷が 0 になる pH が等電点で、電気泳動で動かない。正なら陰極へ、負なら陽極へ動く。',
-    params: [{ k: 'aa', l: 'アミノ酸（1 Gly / 2 Glu / 3 Lys）', min: 1, max: 3, step: 1, v: 1 }, { k: 'pH', l: 'pH', min: 0, max: 14, step: .5, v: 7 }],
+    params: [{ k: 'aa', l: 'アミノ酸', min: 1, max: 3, step: 1, v: 1 }, { k: 'pH', l: 'pH', min: 0, max: 14, step: .5, v: 7 }],
     draw(g) {
       const { W, H, c, p } = g, D = [['グリシン', [[2.34, -1], [9.60, 1]]], ['グルタミン酸（酸性）', [[2.19, -1], [4.25, -1], [9.67, 1]]], ['リシン（塩基性）', [[2.18, -1], [8.95, 1], [10.53, 1]]]][p.aa - 1];
       const q = x => D[1].reduce((s, [k, t]) => s + (t < 0 ? -1 / (1 + Math.pow(10, k - x)) : 1 / (1 + Math.pow(10, x - k))), 0);
@@ -701,7 +702,7 @@ PDEEP.add('yuki-k7', {
       g.text('平均の電荷', 40, 20, { size: 11, col: c.mut });
       curve(g, Ax, range(0, 14, 140), q, c.fc, 2.4);
       g.line(Ax.X(pI), Ax.Y(2.2), Ax.X(pI), Ax.Y(-2.2), c.ok, 1.5, [4, 3]); rt(g, '等電点 ' + pI.toFixed(2), Ax.X(pI) + (pI > 10 ? -4 : 4), Ax.Y(1.9), { al: pI > 10 ? 'right' : 'left', size: 11, b: 1, col: c.ok });
-      const qq = q(p.pH); g.circle(Ax.X(p.pH), Ax.Y(qq), 6, c.acc);
+      const qq0 = q(p.pH), qq = Math.abs(qq0) < .005 ? 0 : qq0; g.circle(Ax.X(p.pH), Ax.Y(qq), 6, c.acc);
       rt(g, `${D[0]}　pH ${p.pH}　電荷 ${qq >= 0 ? '+' : ''}${qq.toFixed(2)}`, W / 2, 186, { size: 12, b: 1 });
       const ly = 226; g.rect(30, ly - 10, W - 60, 20, null, c.line); rt(g, '＋極', 16, ly, { size: 11, col: c.ng, b: 1 }); rt(g, '−極', W - 16, ly, { size: 11, col: c.a2, b: 1 });
       const x = W / 2 + cl(qq, -1.5, 1.5) * ((W - 80) / 3) * ((g.t % 3) / 3); g.circle(x, ly, 7, c.acc);
@@ -778,7 +779,7 @@ PDEEP.add('yuki-k8', {
     params: [{ k: 'Tf', l: '加熱炉の温度', min: 300, max: 420, step: 10, v: 380, u: '℃' }],
     init(g) { g.state.ms = []; g.state.cd = 0; },
     draw(g) {
-      const { W, H, c, p } = g, x0 = 96, x1 = 150, yT = 22, yB = H - 26, Tt = 20, Tb = 400, Y = T => yB - (T - Tt) / (Tb - Tt) * (yB - yT), Tof = y => Tt + (yB - y) / (yB - yT) * (Tb - Tt);
+      const { W, H, c, p } = g, x0 = 96, x1 = 150, yT = 22, yB = H - 26, Tt = 20, Tb = 400, Y = T => yT + (T - Tt) / (Tb - Tt) * (yB - yT), Tof = y => Tt + (y - yT) / (yB - yT) * (Tb - Tt);
       for (let k = 0; k < 24; k++) { const y = yT + (yB - yT) * k / 24, u = k / 23; const col = `rgb(${Math.round(lerp(80, 230, u))},${Math.round(lerp(140, 90, u))},${Math.round(lerp(230, 60, u))})`; A(g, .35, () => g.rect(x0, y, x1 - x0, (yB - yT) / 24 + 1, col)); }
       g.rect(x0, yT, x1 - x0, yB - yT, null, c.ink);
       const F = [['石油ガス', 'C1〜C4', -200, 30], ['ナフサ', 'C5〜C10', 30, 180], ['灯油', 'C10〜C15', 180, 250], ['軽油', 'C15〜C20', 250, 350], ['残油（重油など）', 'C20〜', 350, 999]];
@@ -883,7 +884,7 @@ PDEEP.add('yuki-k9', {
     params: [{ k: 'p', l: '反応率 $p$', min: .5, max: .998, step: .002, v: .98 }, { k: 'r', l: '物質量比 $r$', min: .9, max: 1, step: .005, v: 1 }],
     draw(g) {
       const { W, H, c, p } = g, Xn = (pp, r) => (1 + r) / (1 + r - 2 * r * pp);
-      const Ax = g.axes({ x: 40, y: 18, w: W - 56, h: H - 50, xmin: .5, xmax: 1, ymin: 0, ymax: 200, xl: '反応率 p', yl: '' });
+      const Ax = g.axes({ x: 40, y: 18, w: W - 56, h: H - 50, xmin: .5, xmax: 1, ymin: 0, ymax: 200, yl: '' });
       [50, 100, 150, 200].forEach(v => g.text(String(v), 36, Ax.Y(v) + 4, { al: 'right', size: 11, col: c.mut }));
       [.6, .7, .8, .9, 1].forEach(v => g.text(String(v), Ax.X(v), Ax.Y(0) + 14, { al: 'center', size: 11, col: c.mut }));
       g.text('平均重合度', 44, 16, { size: 11, col: c.mut });
@@ -960,7 +961,7 @@ PDEEP.add('yuki-c', {
       seg(pts(g.t, false), c.line, 3);
       const nI = Math.max(1, Math.round(len / 9)); for (let i = 0; i < nI; i++) { const x = x0 + 5 + i * (len - 10) / Math.max(1, nI - 1); g.circle(x, cy, 4, '#7b3fa0'); }
       seg(pts(g.t, true), c.fc, 3.5);
-      rt(g, 'I', x0 + len / 2, cy + 40, { size: 11, col: '#7b3fa0', b: 1 });
+      rt(g, '● ヨウ素（I3^−・I5^−）', x0, cy + 44, { al: 'left', size: 11, col: '#7b3fa0', b: 1 });
       const tx = W - 46; g.rect(tx - 18, 44, 36, 92, col[1], c.ink); g.line(tx - 18, 44, tx - 22, 40, c.ink, 1.5); g.line(tx + 18, 44, tx + 22, 40, c.ink, 1.5);
       rt(g, col[0], W / 2, H - 40, { size: 13, b: 1, col: c.fc }); rt(g, 'らせんが長い ⇄ 吸収の波長が長い', W / 2, H - 18, { size: 11, col: c.mut });
     }
@@ -1002,24 +1003,24 @@ PDEEP.add('yuki-c', {
 const NEX = [
   { at: [[0, 0], [1, -.5], [2, 0], [3, -.5], [1, -1.6, 'CH3']], bo: [[0, 1], [1, 2], [2, 3], [1, 4]], ch: [0, 1, 2, 3], nm: '2-メチルブタン', wr: '3-メチルブタン', why: '枝に小さい番号（2 ＜ 3）', main: '最も長い炭素鎖：C4 → ブタン' },
   { at: [[0, 0], [1, -.5], [2, 0], [3, -.5], [1, -1.6, 'OH']], bo: [[0, 1], [1, 2], [2, 3], [1, 4]], ch: [0, 1, 2, 3], nm: '2-ブタノール', wr: '3-ブタノール', why: 'OH に小さい番号（2 ＜ 3）', main: 'OH のついた C を含む最長鎖：C4' },
-  { at: [[0, 0], [1, -.5], [2, 0], [3, -.5], [2, 1.1, 'CH3']], bo: [[0, 1, 2], [1, 2], [2, 3], [2, 4]], ch: [0, 1, 2, 3], nm: '3-メチル-1-ブテン', wr: '2-メチル-3-ブテン', why: 'C=C を優先して小さい番号（1 ＜ 3）', main: 'C=C を含む最長鎖：C4 → ブテン' },
+  { at: [[0, 0], [1, -.5], [2, 0], [3, -.5], [2, 1.0, 'CH3']], bo: [[0, 1, 2], [1, 2], [2, 3], [2, 4]], ch: [0, 1, 2, 3], nm: '3-メチル-1-ブテン', wr: '2-メチル-3-ブテン', why: 'C=C を優先して小さい番号（1 ＜ 3）', main: 'C=C を含む最長鎖：C4 → ブテン' },
   { at: [[0, 0], [1, -.5], [2, 0], [3, -.5], [4, 0], [1, -1.6, 'OH'], [3, -1.6, 'CH3']], bo: [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [3, 6]], ch: [0, 1, 2, 3, 4], nm: '4-メチル-2-ペンタノール', wr: '2-メチル-4-ペンタノール', why: '枝より OH を優先（OH が 2）', main: 'OH のついた C を含む最長鎖：C5' }];
 PDEEP.add('yuki-n', {
   t: '名前はなぜその付け方なのか ― 主鎖・番号・優先順位のルール',
   sims: [{
-    h: 250, cap: 'IUPAC 名の決め方。① 主鎖を選ぶ（官能基や C=C を含む最長の鎖）→ ② 官能基が小さい番号になる向きに番号をつける → ③「位置番号-置換基名＋主鎖名＋語尾」と並べる。',
+    h: 260, cap: 'IUPAC 名の決め方。① 主鎖を選ぶ（官能基や C=C を含む最長の鎖）→ ② 官能基が小さい番号になる向きに番号をつける → ③「位置番号-置換基名＋主鎖名＋語尾」と並べる。',
     params: [{ k: 'e', l: '例', min: 1, max: 4, step: 1, v: 1 }],
     draw(g) {
-      const { W, H, c, p } = g, E = NEX[p.e - 1], s = stp(g, 2.4, 4).i, u = 48, n = E.ch.length, ox = W / 2 - (n - 1) * u / 2 - 10, oy = 118;
+      const { W, H, c, p } = g, E = NEX[p.e - 1], s = stp(g, 2.4, 4).i, u = 44, n = E.ch.length, ox = W / 2 - (n - 1) * u / 2 - 10, oy = 140;
       const P = a => [ox + a[0] * u, oy + a[1] * u];
       rt(g, ['① 構造式（線の折れ目・端が C）', '② 主鎖を選ぶ', '③ 番号をつける向き', '④ 名前を組み立てる'][s], W / 2, 16, { size: 13, b: 1, col: c.fc });
       E.bo.forEach(b => { const A_ = E.at[b[0]], B = E.at[b[1]], a = P(A_), bb = P(B), main = s >= 1 && E.ch.includes(b[0]) && E.ch.includes(b[1]); bd(g, a[0], a[1], bb[0], bb[1], { n: b[2] || 1, s2: B[2] ? 12 : 0, col: main ? c.fc : c.ink, w: main ? 3 : 1.8 }); });
       E.at.forEach((a, i) => { if (a[2]) rt(g, a[2], P(a)[0], P(a)[1], { size: 14, b: 1, col: a[2] === 'OH' ? c.ng : c.ink }); else g.circle(P(a)[0], P(a)[1], 3, s >= 1 && E.ch.includes(i) ? c.fc : c.mut); });
       if (s >= 1) rt(g, E.main, W / 2, 40, { size: 12, col: c.mut });
       if (s >= 2) E.ch.forEach((ai, k) => { const q = P(E.at[ai]), up = E.at[ai][1] < -.2; rt(g, String(k + 1), q[0] + (up ? 0 : 0), q[1] + (up ? -14 : 16) * (E.at[ai][2] ? 1 : 1) + (E.at.some(a => a[2] && Math.abs(a[0] - E.at[ai][0]) < .1 && a[1] * (up ? 1 : -1) > 0) ? 0 : 0), { size: 12, b: 1, col: c.ok }); rt(g, String(n - k), q[0] + 12, q[1] + (up ? 18 : -18), { size: 11, col: c.ng }); });
-      if (s >= 2) { rt(g, '緑：正しい向き　赤：逆向き', W / 2, 186, { size: 11, col: c.mut }); rt(g, E.why, W / 2, 204, { size: 12, b: 1, col: c.ok }); }
-      if (s >= 3) { rt(g, E.nm, W / 2, 230, { size: 16, b: 1, col: c.fc }); }
-      else if (s === 2) rt(g, '× ' + E.wr, W / 2, 230, { size: 12, col: c.ng });
+      if (s >= 2) { rt(g, '緑：正しい向き　赤：逆向き', W / 2, 206, { size: 11, col: c.mut }); rt(g, E.why, W / 2, 224, { size: 12, b: 1, col: c.ok }); }
+      if (s >= 3) { rt(g, E.nm, W / 2, 246, { size: 16, b: 1, col: c.fc }); }
+      else if (s === 2) rt(g, '× ' + E.wr, W / 2, 246, { size: 12, col: c.ng });
     }
   }],
   b: `
