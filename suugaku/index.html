@@ -2,12 +2,12 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>数の山</title>
-<meta name="description" content="高校数学の公式を、定義だけから自分で導いて登る山。25の公式の導出と再現、腕試しの戦い、論証道場、未解決問題図鑑、ランキングつき。">
+<meta name="description" content="高校数学の公式を、定義だけから自分で導いて登る山。数I〜IIIの70の公式の導出と再現、腕試しの戦い、論証道場、未解決問題図鑑、ランキングつき。">
 <meta name="theme-color" content="#ffc83a"><meta name="apple-mobile-web-app-title" content="数の山">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="数の山"><meta property="og:description" content="高校数学の公式を、定義だけから自分で導いて登る山。25の公式の導出と再現、腕試しの戦い、論証道場、未解決問題図鑑、ランキングつき。"><meta property="og:type" content="website"><meta property="og:url" content="https://takeba686.github.io/kagaku-lab/suugaku/"><meta property="og:image" content="https://takeba686.github.io/kagaku-lab/suugaku/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="数の山"><meta property="og:description" content="高校数学の公式を、定義だけから自分で導いて登る山。数I〜IIIの70の公式の導出と再現、腕試しの戦い、論証道場、未解決問題図鑑、ランキングつき。"><meta property="og:type" content="website"><meta property="og:url" content="https://takeba686.github.io/kagaku-lab/suugaku/"><meta property="og:image" content="https://takeba686.github.io/kagaku-lab/suugaku/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="claude:search" content="A Japanese game about deriving high-school math formulas from nothing. The player climbs a saffron and vermilion mountain of 25 formula peaks, starting only from definitions: experiment, choose each next step, and use each derived formula as a tool for the next, then rebuild the proof from a blank page. Also has a monster battle quiz with unsolved-problem bosses, a proof dojo, a notebook and a book of open problems.">
+<meta name="claude:search" content="A Japanese game about deriving high-school math formulas from nothing. The player climbs a saffron and vermilion mountain of 70 formula peaks covering every high-school field, starting only from definitions: experiment, choose each next step, and use each derived formula as a tool for the next, then rebuild the proof from a blank page. Also has a monster battle quiz with unsolved-problem bosses, a proof dojo, a notebook and a book of open problems.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=STIX+Two+Text:ital@0;1&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffc83a,#331641);--ink:light-dark(#37163f,#fff1d2);--card:light-dark(#fffaf0,#4b2559);--red:#ee4f2e;--teal:light-dark(#007f78,#4fe0cf);--line:light-dark(#37163f,#8d6399);--soft:light-dark(#ffe6a3,#5d3370)}
@@ -44,27 +44,28 @@ small{font-size:14px}
 .msg{font:400 23px/1.3 "Dela Gothic One",sans-serif}
 .ram{display:block;width:100%;max-width:400px;margin:auto;touch-action:manipulation}.ram g{cursor:pointer}
 .w{width:100%}.list button{display:block;width:100%;text-align:left;margin:9px 0}
-.ov{text-decoration:overline}.pf{display:block;width:100%;max-width:420px;margin:10px auto;color:var(--ink)}.pf text{font:700 14px "Zen Maru Gothic",sans-serif;fill:var(--ink)}
+.ov{text-decoration:overline;white-space:nowrap}.pf{display:block;width:100%;max-width:420px;margin:10px auto;color:var(--ink)}.pf text{font:700 14px "Zen Maru Gothic",sans-serif;fill:var(--ink)}
 /* 公式の山 */
 .sky{text-align:center;padding:18px 16px 0;max-width:760px;margin:auto;position:relative;z-index:1}.sky h1{font-size:clamp(42px,11vw,66px)}.sky p{margin:8px auto 14px;max-width:32em}.sky .go{width:100%;max-width:430px;font-size:18px;line-height:1.45;padding:12px 16px}
-.mt{position:relative;margin-top:14px;padding:78px 10px 40px;overflow:hidden}.mt>svg{position:absolute;inset:0;width:100%;height:100%}.mt .cap{position:absolute;left:50%;top:0;width:190px;height:150px;transform:translateX(-50%)}
+.mt{position:relative;margin-top:14px;padding:78px 10px 40px;overflow:hidden}.mt{background:linear-gradient(90deg,#ee4f2e 64%,#b92f2a 64%) 0 558px/100% 100% no-repeat}.mt>svg{position:absolute;inset:0 0 auto;width:100%;height:560px}.mt .cap{position:absolute;left:50%;top:0;width:190px;height:150px;transform:translateX(-50%)}
 .lvr{position:relative;max-width:640px;margin:0 auto 22px;text-align:center}.lvr h3{display:inline-block;font-size:15px;background:#37163f;color:#ffc83a;border-radius:20px;padding:4px 14px;margin-bottom:9px}.lvr div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
 .pk{font-size:14px;line-height:1.35;padding:7px 12px;border-radius:15px;max-width:46%;position:relative}.pk small{display:block;font-size:13px;letter-spacing:1px}.pk.lk{background:#7d2224;color:#ffe0c4;border:2px dashed #ffb27d}.pk.r1,.pk.r2{background:#ffe08a;color:#37163f}.pk.r3{background:#37163f;color:#ffc83a;border-color:#ffc83a}.pk.nx{outline:4px solid #5fe0d2;outline-offset:1px}.pk em{position:absolute;right:-6px;top:-10px;background:#0a7f77;color:#fff;font-style:normal;font-size:13px;border-radius:10px;padding:0 7px}
+.vc{position:relative}.vc::before{content:"→";position:absolute;left:-.1em;right:-.1em;top:-.8em;text-align:center;font:700 .62em/1 sans-serif}.sj{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:0 0 14px}.sj button{font-size:14px;min-height:44px;padding:4px 13px;border-radius:22px}.sj [aria-pressed=true]{background:#37163f;color:#ffc83a;border-color:#37163f}.stq{display:block;font-size:14px;opacity:.8}
 .stg{display:flex;gap:5px;margin-bottom:12px}.stg i{flex:1;height:9px;border-radius:9px;background:var(--soft)}.stg .o{background:var(--red)}
 .nb{border-left:0;background:var(--soft);border-radius:18px;padding:12px 16px;margin:12px 0}.nb p{margin:7px 0}.nb ol{margin:6px 0;padding-left:1.5em}.nb li{margin:9px 0}
 .opt{display:grid;gap:10px;margin-top:12px}.opt button{text-align:left;font-weight:500;font-size:17px;line-height:1.75;padding:10px 15px}.opt .bad{opacity:.55;text-decoration:line-through}.opt .good{background:#0a7f77;border-color:#0a7f77;color:#fff}.why{margin:12px 0 0}.big{font-size:21px;line-height:2.3;text-align:center;overflow-x:auto}
 .bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.bk .card{margin:0}.bk h3{font-size:17px;margin-bottom:6px}.bk p{margin:0 0 8px}.lock{opacity:.72}
 label{display:flex;gap:10px;padding:9px 0;align-items:flex-start}input{width:24px;height:24px;flex:none;accent-color:var(--red)}
 </style></head><body><div id="app"></div>
-<script src="../config.js?v=16"></script><script src="../labkit.js?v=1"></script><script src="gens.js?v=2"></script><script src="data.js?v=2"></script><script src="peaks.js?v=2"></script>
+<script src="../config.js?v=16"></script><script src="../labkit.js?v=1"></script><script src="gens.js?v=3"></script><script src="data.js?v=3"></script><script src="peaks.js?v=3"></script><script src="peaks2.js?v=3"></script>
 <script>
 {
 const $ = s => document.querySelector(s), app = $('#app');
-const fresh = e => ({ epoch: e || 0, rev: 0, ok: 0, ng: 0, best: 0, clears: {}, book: {}, proofs: {}, miss: [], gone: {}, run: null, xp: 0, wk: '', wb: 0, name: '', pk: {}, pd: {}, pp: {} });
+const fresh = e => ({ epoch: e || 0, rev: 0, ok: 0, ng: 0, best: 0, clears: {}, book: {}, proofs: {}, miss: [], gone: {}, run: null, xp: 0, wk: '', wb: 0, name: '', pk: {}, pd: {}, pp: {}, sj: '' });
 const sumv = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 /* GitHub 版（../config.js と ../labkit.js がある）だけ、ログインとランキングが付く */
 const KIT = window.FIREBASE_CONFIG && window.LABKIT ? LABKIT({ lab: 'suugaku', base: 'kazunoyama1', fresh: () => fresh(), merge: (a, b) => merge(a, b), get: () => St, set: v => { St = v; local(); }, dirty: () => save(), note: t => setNote(t), redraw: () => { if (['home', 'rank'].includes(view.p)) draw(); },
-  row: s => ({ best: Math.min(9999, s.best), clr: Math.min(9999, sumv(s.clears)), pf: Math.min(100, sumv(s.pk)) }), boards: [['wx', '今週', 'pt'], ['xp', '通算', 'pt'], ['best', '最高連続', '問'], ['clr', '制覇', '回'], ['pf', '導出', '★']], how: '公式を導くと30pt、白紙から再現で20pt、日を置いた再現で30pt。腕試しの正解は難しさに応じて5・8・10pt。導出は★の合計です。今週の順位は月曜0時に0から始まります。' }) : null, KEY = KIT ? KIT.key : 'kazunoyama1';
+  row: s => ({ best: Math.min(9999, s.best), clr: Math.min(9999, sumv(s.clears)), pf: Math.min(100, Object.keys(s.pk).length) }), boards: [['wx', '今週', 'pt'], ['xp', '通算', 'pt'], ['best', '最高連続', '問'], ['clr', '制覇', '回'], ['pf', '導出', '個']], how: '公式を導くと30pt、白紙から再現で20pt、日を置いた再現で30pt。腕試しの正解は難しさに応じて5・8・10pt。導出は、自分で導いた公式の数です。今週の順位は月曜0時に0から始まります。' }) : null, KEY = KIT ? KIT.key : 'kazunoyama1';
 let St = fresh();
 try { St = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 let ref = null, saving = false, dirty = false, note = '保存先に接続しています', view = { p: 'home' }, inp = '', fb = null, t0 = 0, fx = '', tick = 0;
@@ -170,9 +171,13 @@ function hintInput(s) { const a = $('#ans'); if (a) a.innerHTML = `<small>${s ||
 /* ---------- 公式の峰 ---------- */
 const pk_ = id => PEAKS.find(p => p.id === id), open_ = p => p.need.every(x => St.pk[x]), day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const isDue = id => St.pk[id] === 2 && day() >= (St.pd[id] || 0);
-const nextPeak = () => PEAKS.find(p => St.pp[p.id] && !St.pk[p.id] && open_(p)) || [...PEAKS].sort((a, b) => pkLv[a.id] - pkLv[b.id]).find(p => !St.pk[p.id] && open_(p));
+const SJ = [['', '全部'], ['I', '数I'], ['A', '数A'], ['II', '数II'], ['B', '数B'], ['C', '数C'], ['III', '数III']], ofS = () => PEAKS.filter(p => !St.sj || p.s === St.sj);
+/* 選んだ科目で次に登る峰。道具が足りなければ、その道具の峰までさかのぼる */
+const baseOf = p => { const x = p.need.find(n => !St.pk[n]); return x ? baseOf(pk_(x)) : p; };
+const nextPeak = () => { const l = ofS(); const c = l.find(p => St.pp[p.id] && !St.pk[p.id] && open_(p)); if (c) return c; const t = [...l].sort((a, b) => pkLv[a.id] - pkLv[b.id]).find(p => !St.pk[p.id]); return t && baseOf(t); };
 /* 再現で、順番を入れ替えてよい行。各行に「先に必要な行」を書く。ない峰は上から順 */
-const DEP = { pyth: [[], [], [1], [0, 2]], dbl: [[], [0], [0], [2], [3]], bern: [[], [0], [1], [1], [3]], dot: [[], [0], [], [1, 2]], exp0: [[], [0], [1], [0]], logp: [[], [0], [1], [0]], sqsum: [[], [0], [0], [1, 2]], trig: [[], [], [0, 1], [2]], comb: [[], [], [0, 1], [2]] };
+const DEP = { pyth: [[], [], [1], [0, 2]], dbl: [[], [0], [0], [2], [3]], bern: [[], [0], [1], [1], [3]], dot: [[], [0], [], [1, 2]], exp0: [[], [0], [1], [0]], logp: [[], [0], [1], [0]], sqsum: [[], [0], [0], [1, 2]], trig: [[], [], [0, 1], [2]], comb: [[], [], [0, 1], [2]], disc: [[], [0], [0], [0]], absv: [[], [0], [], [2]], ceva: [[], [], [0, 1]], mene: [[], [0], [0], [1, 2]], xbar: [[], [0], [0], [2]], vlin: [[], [0], [], [2]], dsin: [[], [0], [], [1, 2]], circ: [[], [], [0, 1]], eucl: [[], [0], [0], [1, 2]], volm: [[], [0], [], [1, 2]] };
+const lineH = (p, i) => PEAKS.indexOf(p) < 25 ? lineOf(p, i) : `<span class="stq">${p.st[i][0]}</span>${p.st[i][1]}`;
 const choice = (c, act, label = '次へ') => { if (!view.o) view.o = shuffle([c[1], ...c[2].map(x => x[0])]); const b = view.bad || [], w = b.length && !view.ok ? c[2].find(x => x[0] === b[b.length - 1]) : null;
   return `<div class="opt">${view.o.map((t, i) => `<button data-opt="${i}" class="${b.includes(t) ? 'bad' : view.ok && t === c[1] ? 'good' : ''}" ${b.includes(t) || view.ok ? 'disabled' : ''}>${t}</button>`).join('')}</div>${view.ok ? `<div class="card" id="fb"><div class="msg" style="color:var(--teal)">その通りです</div><p>${c[3]}</p><button class="go w" data-act="${act}">${label}</button></div>` : w ? `<div class="card" id="fb"><p class="why"><b>そこには落とし穴があります。</b><br>${w[1]}</p></div>` : ''}`; };
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -194,12 +199,13 @@ const hearts = r => `<span aria-label="ハート ${r.h}">${'♥'.repeat(r.h)}${'
 
 const P = {
   home() {
-    const n = sumv(St.pk), nx = nextPeak(), lv = [6, 5, 4, 3, 2, 1], due = PEAKS.filter(p => isDue(p.id)).length, k1 = PEAKS.filter(p => St.pk[p.id]).length;
+    const n = sumv(St.pk), nx = nextPeak(), L = ofS(), lv = [7, 6, 5, 4, 3, 2, 1].filter(l => L.some(p => pkLv[p.id] === l)), due = PEAKS.filter(p => isDue(p.id)).length, k1 = PEAKS.filter(p => St.pk[p.id]).length, all = k1 === PEAKS.length;
     return `<div class="sky"><h1>数の山</h1><p><b>どの公式も、昔は誰かの未解決問題でした。</b><br>道具箱は空っぽ。定義だけを手に、自分で導きながら登ります。</p>
-    ${nx ? `<button class="go" data-peak="${nx.id}">${St.pp[nx.id] ? '続きから' : k1 ? '次の峰へ' : '最初の峰へ'}：${nx.n}</button>` : '<button class="go" data-go="book">すべて導きました。山頂の未解決問題へ</button>'}${St.run ? `<p style="margin:10px 0 0"><button data-go="run">腕試しの続き：${area(St.run.a).name}</button></p>` : ''}</div>
+    ${nx ? `<button class="go" data-peak="${nx.id}">${St.pp[nx.id] ? '続きから' : k1 ? '次の峰へ' : '最初の峰へ'}：${nx.n}</button>` : all ? '<button class="go" data-go="book">すべて導きました。山頂の未解決問題へ</button>' : '<button class="go" data-sj="">この科目はすべて導きました。全部の山へ</button>'}${St.run ? `<p style="margin:10px 0 0"><button data-go="run">腕試しの続き：${area(St.run.a).name}</button></p>` : ''}</div>
+    <main style="padding:16px 12px 0"><div class="sj" role="group" aria-label="科目">${SJ.map(([k, t]) => `<button data-sj="${k}" aria-pressed="${(St.sj || '') === k}">${t}${k ? ` ${PEAKS.filter(p => p.s === k && St.pk[p.id]).length}/${PEAKS.filter(p => p.s === k).length}` : ''}</button>`).join('')}</div></main>
     <div class="mt"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26L14 15 30 30 60 26 84 10 100 22V100H0z" fill="#f79a2f"/><path d="M50 0C56 7 66 15 100 27V100H0V27C34 15 44 7 50 0z" fill="#ee4f2e"/><path d="M50 0C56 7 66 15 100 27V100H64Q78 60 60 34 52 16 50 0z" fill="#b92f2a"/></svg><svg class="cap" viewBox="0 0 190 150" aria-hidden="true"><path d="M95 40Q78 72 48 96l20-6 14 16 16-18 16 18 14-15 16 9Q112 74 95 40z" fill="#fffaf0"/><path d="M95 42V4" stroke="var(--ink)" stroke-width="5"/><path d="M95 4l34 11-34 12z" fill="var(--ink)"/></svg>
     <div class="lvr" style="margin-top:44px"><div><button class="pk" data-go="book"><b>山頂　いまも未解決の問題</b></button></div></div>
-    ${lv.map(l => `<div class="lvr"><h3>${l === 1 ? '登山口　定義だけで導ける' : `${l}合目　導いた公式を道具にする`}</h3><div>${PEAKS.filter(p => pkLv[p.id] === l).map(p => `<button class="pk ${open_(p) ? 'r' + (St.pk[p.id] || 0) : 'lk'} ${nx === p ? 'nx' : ''}" data-peak="${p.id}">${p.n}<small>${open_(p) ? '★'.repeat(St.pk[p.id] || 0) + '☆'.repeat(3 - (St.pk[p.id] || 0)) : '道具が足りない'}</small>${isDue(p.id) ? '<em>再現</em>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
+    ${lv.map(l => `<div class="lvr"><h3>${l === 1 ? '登山口　定義だけで導ける' : `${l}合目　導いた公式を道具にする`}</h3><div>${L.filter(p => pkLv[p.id] === l).map(p => `<button class="pk ${open_(p) ? 'r' + (St.pk[p.id] || 0) : 'lk'} ${nx === p ? 'nx' : ''}" data-peak="${p.id}">${p.n}<small>${open_(p) ? '★'.repeat(St.pk[p.id] || 0) + '☆'.repeat(3 - (St.pk[p.id] || 0)) : '道具が足りない'}</small>${isDue(p.id) ? '<em>再現</em>' : ''}</button>`).join('')}</div></div>`).join('')}</div>
     <main><div class="stat"><div><b>${k1}/${PEAKS.length}</b>導いた公式</div><div><b>${n}</b>★の合計</div><div><b>${due}</b>再現の時期</div></div>
     <p>★1つは導けた、2つは白紙から再現できた、3つは日を置いても再現できた、という印です。</p>
     <div class="row"><button data-go="notes">発見ノート</button><button data-act="dq">定義チェック</button><button data-go="arena">腕試しの戦い</button><button data-go="proofs">論証道場</button><button data-go="book">未解決問題図鑑</button><button data-go="reviews">復習 ${St.miss.length}問</button>${KIT ? '<button data-go="rank">ランキング</button>' : ''}</div>${KIT ? KIT.account() : ''}
@@ -210,7 +216,7 @@ const P = {
     const p = pk_(view.id), s = view.s, n = p.st.length, last = 3 + n;
     if (!open_(p)) return `<main>${top_(p.n)}<div class="card"><h3>まだ道具が足りません</h3><p>この公式を導くには、先に次の公式が必要です。</p><div class="opt">${p.need.filter(x => !St.pk[x]).map(x => `<button data-peak="${x}">${pk_(x).n}</button>`).join('')}</div></div><div class="card"><h3>ここで挑む問い</h3><p>${p.q}</p></div></main>`;
     const bar = `<div class="stg" aria-label="${last + 1}段階中${s + 1}">${[...Array(last + 1)].map((_, i) => `<i class="${i <= s ? 'o' : ''}"></i>`).join('')}</div>`, tools = `<div class="nb"><b>道具箱</b><p>${p.need.length ? p.need.map(x => `${pk_(x).n}：${pk_(x).f}`).join('<br>') : '空っぽ。使えるのは定義だけです。'}</p></div>`;
-    const lines = k => k ? `<div class="nb"><b>ここまでに分かったこと</b><ol>${p.st.slice(0, k).map((x, i) => `<li>${lineOf(p, i)}</li>`).join('')}</ol></div>` : '';
+    const lines = k => k ? `<div class="nb"><b>ここまでに分かったこと</b><ol>${p.st.slice(0, k).map((x, i) => `<li>${lineH(p, i)}</li>`).join('')}</ol></div>` : '';
     if (s === 0) return `<main>${top_(p.n)}${bar}<div class="card"><h3>当時の未解決問題</h3><p class="q"><b>${p.q}</b></p><p>${p.old}</p></div>${tools}<button class="go w" data-act="pnext">この問題に挑む</button>${St.pk[p.id] ? `<button class="w" style="margin-top:10px" data-act="re">白紙から再現する</button>` : ''}</main>`;
     if (s === 1) return `<main>${top_('定義を確かめる')}${bar}<div class="card q">${p.def[0]}</div>${choice(p.def, 'pnext')}</main>`;
     if (s === 2) return `<main>${top_('まず実験')}${bar}<div class="card q">${p.ex[0]}</div>${fb ? `<div class="card"><div class="msg">${fb.t}</div><p>${fb.x}</p>${fb.ok ? '<button class="go w" data-act="pnext">導出に進む</button>' : '<button class="w" data-act="show">答えを見る</button>'}</div>` : ''}${fb && fb.ok ? '' : keys()}</main>`;
@@ -219,7 +225,7 @@ const P = {
     <div class="card q"><b>使ってみる</b><br>${p.use[0]}</div>${fb ? `<div class="card"><div class="msg">${fb.t}</div><p>${fb.x}</p>${fb.ok ? `<button class="go w" data-act="re">白紙から再現する</button><button class="w" style="margin-top:10px" data-go="home">山に戻る</button>` : '<button class="w" data-act="show">答えを見る</button>'}</div>` : ''}${fb && fb.ok ? '' : keys()}</main>`;
   },
   re() {
-    const p = pk_(view.id), L = p.st.map((x, i) => lineOf(p, i));
+    const p = pk_(view.id), L = p.st.map((x, i) => lineH(p, i));
     if (view.s === 0) return `<main>${top_('白紙から再現')}<div class="card"><p style="margin:0">まず定義から。このあと、<b>${p.n}</b>の導出を、何も見ずに順番どおり並べます。先に紙へ書いてみると、もっと力がつきます。</p></div><div class="card q">${p.def[0]}</div>${choice(p.def, 'rnext')}</main>`;
     const done = view.got.length === L.length;
     if (done) return `<main>${top_('白紙から再現')}<div class="card"><div class="msg">${view.win ? '再現できました' : '並べ終わりました'}</div><p>${view.win ? view.msg : `迷った所が ${view.miss} か所ありました。1か所以内なら★が増えます。導出を読み直して、もう一度どうぞ。`}</p><p class="big">${p.f}</p></div><div class="nb"><ol>${L.map((x, i) => `<li>${x}<br><small>${p.st[i][3]}</small></li>`).join('')}</ol></div><div class="row"><button data-act="re">もう一度</button><button class="go" data-go="home">山に戻る</button></div></main>`;
@@ -229,7 +235,7 @@ const P = {
     const L = view.list; if (view.i >= L.length) return `<main>${top_('定義チェック')}<div class="card"><div class="msg">${L.length}問中 ${view.n}問、一発で正解</div><p>あいまいだった定義は、その峰の最初に戻って確かめましょう。公式を忘れても、定義が分かっていれば導き直せます。</p><div class="row"><button data-act="dq">もう一度</button><button class="go" data-go="home">山に戻る</button></div></div></main>`;
     const p = pk_(L[view.i]); return `<main>${top_(`定義チェック ${view.i + 1}/${L.length}`)}<div class="card q">${p.def[0]}</div>${choice(p.def, 'dnext')}</main>`;
   },
-  notes() { return `<main>${top_('発見ノート')}<p>自分で導いた公式だけが書き込まれます。</p>${PEAKS.map(p => St.pk[p.id] ? `<details class="card"><summary><b>${p.n}</b>　${'★'.repeat(St.pk[p.id])}<div class="big">${p.f}</div></summary><p><b>もとになる定義</b><br>${p.def[1]}</p><ol>${p.st.map((x, i) => `<li style="margin:10px 0">${lineOf(p, i)}<br><small>${x[3]}</small></li>`).join('')}</ol><button data-peak="${p.id}">この峰へ</button></details>` : '').join('') || '<div class="card"><p>まだ白紙です。最初の峰から登りましょう。</p></div>'}<p>${PEAKS.filter(p => !St.pk[p.id]).length ? `残り ${PEAKS.filter(p => !St.pk[p.id]).length} の公式が、発見を待っています。` : 'すべての公式を導きました。'}</p></main>`; },
+  notes() { return `<main>${top_('発見ノート')}<p>自分で導いた公式だけが書き込まれます。</p>${PEAKS.map(p => St.pk[p.id] ? `<details class="card"><summary><b>${p.n}</b>　${'★'.repeat(St.pk[p.id])}<div class="big">${p.f}</div></summary><p><b>もとになる定義</b><br>${p.def[1]}</p><ol>${p.st.map((x, i) => `<li style="margin:10px 0">${lineH(p, i)}<br><small>${x[3]}</small></li>`).join('')}</ol><button data-peak="${p.id}">この峰へ</button></details>` : '').join('') || '<div class="card"><p>まだ白紙です。最初の峰から登りましょう。</p></div>'}<p>${PEAKS.filter(p => !St.pk[p.id]).length ? `残り ${PEAKS.filter(p => !St.pk[p.id]).length} の公式が、発見を待っています。` : 'すべての公式を導きました。'}</p></main>`; },
   arena() { return `<main>${top_('腕試しの戦い')}<p>導いた公式を使って、入試レベルの問題で戦います。敵を3体倒すと、未解決問題のボスが現れます。</p><div class="list">${AREAS.map(a => { const l = PEAKS.filter(p => p.a === a.id), k = l.filter(p => St.pk[p.id]).length; return `<button data-area="${a.id}"><b>${a.name}</b>${St.clears[a.id] ? '　制覇 ' + St.clears[a.id] + '回' : ''}<br><small>${a.sub}　導いた公式 ${k}/${l.length}</small></button>`; }).join('')}</div></main>`; },
   area() {
     const a = area(view.a);
@@ -297,8 +303,8 @@ const ACT = {
   grade() { const n = document.querySelectorAll('input:checked').length; St.proofs[view.id] = Math.max(St.proofs[view.id] || 0, n + 1); earn(0); save(); go({ p: 'proofs' }); }
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-peak],[data-opt],[data-ln],[data-k],[data-go],[data-act],[data-area],[data-start],[data-boon],[data-rev],[data-proof],[data-e]'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.peak) toStage(d.peak, !St.pk[d.peak] && St.pp[d.peak] || 0); else if (d.opt) opt(+d.opt); else if (d.ln) line(+d.ln); else if (d.k) key(d.k); else if (d.go) { if (d.go === 'run') t0 = Date.now(); go({ p: d.go }); } else if (d.act) ACT[d.act](); else if (d.area) go({ p: 'area', a: d.area }); else if (d.start) start(d.start); else if (d.boon) take(d.boon); else if (d.rev) go({ p: 'review', id: d.rev }); else if (d.proof) go({ p: 'proof', id: d.proof }); else if (d.e) paint(+d.e);
+  const b = e.target.closest('[data-sj],[data-peak],[data-opt],[data-ln],[data-k],[data-go],[data-act],[data-area],[data-start],[data-boon],[data-rev],[data-proof],[data-e]'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.sj !== undefined) { St.sj = d.sj; save(); draw(); } else if (d.peak) toStage(d.peak, !St.pk[d.peak] && St.pp[d.peak] || 0); else if (d.opt) opt(+d.opt); else if (d.ln) line(+d.ln); else if (d.k) key(d.k); else if (d.go) { if (d.go === 'run') t0 = Date.now(); go({ p: d.go }); } else if (d.act) ACT[d.act](); else if (d.area) go({ p: 'area', a: d.area }); else if (d.start) start(d.start); else if (d.boon) take(d.boon); else if (d.rev) go({ p: 'review', id: d.rev }); else if (d.proof) go({ p: 'proof', id: d.proof }); else if (d.e) paint(+d.e);
 });
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
