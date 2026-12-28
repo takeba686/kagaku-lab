@@ -583,7 +583,7 @@ $('#ok').onclick=()=>{if(T.every((t,i)=>t.n==n[i])){$('#ok').disabled=true;retur
 const a=total(x.a,n.slice(0,k)),b=total(x.b,n.slice(k)),u=unbalanced(a,b);if(!u.length&&T.every((t,i)=>n[i]/t.n==n[0]/T[0].n)){$('#ht').innerHTML='<p class="hint">つり合っています。最も簡単な整数の比に直してください。</p>';return}
 if(tries++||!u.length){$('#ok').disabled=true;return judge(x,false,eqn(x),x.m,rec)}
 $('#ht').innerHTML=`<p class="hint">あと1回。合っていないもの：${u.map(e=>`<b>${e}</b>（左 ${a[e]||0}・右 ${b[e]||0}）`).join('、')}</p>`;$('#ht').scrollIntoView({block:'center'})}}
-const missL=m=>m.length?`<h2 style="font-size:22px">間違えた問題</h2><ul class="miss">${m.map(x=>`<li>${x.q}<b>${x.a}</b></li>`).join('')}</ul>`:'';
+const missL=m=>m.length?`<h2 style="font-size:22px">間違えた問題</h2><ul class="miss">${m.map(x=>`<li>${x.q}<b>${x.a}</b>${window.CHEMDEEP?CHEMDEEP('riron',x.x||x,F,1):''}</li>`).join('')}</ul>`:'';
 const fin=(name,big,msg,m,bt)=>{show(`<header class="res"><div class="w"><p>${name}</p><h2>${big}</h2><p>${msg}</p></div></header><div class="w" style="max-width:680px;padding-top:20px">${missL(m)}<div class="two">${bt.map((b,i)=>`<button class="${i?'sub':'go'}" data-b="${i}">${b[0]}</button>`).join('')}<button class="sub" id="hm">棚に戻る</button></div></div>`);on('[data-b]',b=>bt[b.dataset.b][1]());$('#hm').onclick=home};
 function result(){const n=G.list.length,g=G;fin(g.name,`${g.ok} / ${n}`,`${g.score}点　${g.ok==n?'全問正解。この範囲は固まっています。':g.ok>=n*.7?'あと少し。下の問題だけ見直そう。':'間違えた分は復習リストに入れました。'}`,g.miss,[...(g.miss.length?[['間違えた問題だけもう一度',()=>start(g.name,mix(g.miss.map(m=>m.x)),g.again)]]:[]),['次の問題へ',()=>start(g.name,g.again(),g.again)]])}
 /* ---------- 60秒 ---------- */
@@ -617,7 +617,7 @@ function eqStart(){G={l:bal(),i:0,score:0,combo:0,ok:0,miss:[]};eqAsk()}
 function eqAsk(){const g=G;if(g.i>=g.l.length){const nb=g.score>S.eq;if(nb){S.eq=g.score;save()}return fin('平衡シフト',`${g.ok} / ${g.l.length}`,`${g.score}点　${nb?'自己ベスト更新':'自己ベスト '+S.eq+'点'}`,g.miss,[['次の10問へ',eqStart]])}
 const[q,op,a,m,h]=g.l[g.i];show(hud(g.i/g.l.length*100,g.score+'点')+`<div class="w play"><p class="tag">${g.i+1}問目　平衡シフト</p><div class="eq" style="font-size:18px;margin-top:8px">${F(q)}${h?`<br><span class="tag">正反応の ΔH = ${h<0?'−'+-h:h} kJ</span>`:''}</div>${tank()}<p class="q" style="text-align:center">${F(op)}。平衡は？</p><div class="lr">${[-1,0,1].map(v=>`<button data-v="${v}">${ar(v)}${DN[v]}</button>`).join('')}</div></div>`);$('#bk').onclick=home;
 on('[data-v]',b=>{const ok=+b.dataset.v==a;app.querySelectorAll('[data-v]').forEach(e=>{e.disabled=true;e.style.opacity=1;if(+e.dataset.v==a)e.classList.add('y')});if(!ok)b.classList.add('n');$('#tl').style.transform=`translateY(${a*26}px)`;$('#tr').style.transform=`translateY(${-a*26}px)`;
-if(ok){g.combo++;g.ok++;const p=10+Math.min(g.combo-1,5)*2;g.score+=p;S.xp+=p>>2;save()}else{g.combo=0;g.miss.push({q:F(q)+'<br>'+F(op),a:DN[a]})}$('#sc').textContent=g.score+'点';sheet(ok,ok?okT():'不正解',`平衡は <b>${a?DN[a]+'移動する':'動かない'}</b>`,m,()=>{g.i++;eqAsk()})})}
+if(ok){g.combo++;g.ok++;const p=10+Math.min(g.combo-1,5)*2;g.score+=p;S.xp+=p>>2;save()}else{g.combo=0;g.miss.push({q:F(q)+'<br>'+F(op),a:DN[a],key:'riron-u12'})}$('#sc').textContent=g.score+'点';CUR={key:'riron-u12'};sheet(ok,ok?okT():'不正解',`平衡は <b>${a?DN[a]+'移動する':'動かない'}</b>`,m,()=>{g.i++;eqAsk()})})}
 /* ---------- 未知の水溶液 ---------- */
 /* 未知の水溶液。候補は「pH の近い物質」から6つ出すので、pH と滴定だけでは決まらない。
    an=陰イオン ca=金属イオン fl=炎色 sm=におい nh=NH3 が出る red=還元剤（h:H2O2 ox:シュウ酸 i:I- 1:その他） ox=酸化剤 sug=還元糖 col=色 */
@@ -680,7 +680,7 @@ $('#bk').onclick=home;const cost=k=>TS.find(t=>t[0]==k)[2],lf=()=>{$('#lf').text
 on('[data-r]',b=>{const k=b.dataset.r,[t,e,gr,c]=test(k,id);b.disabled=true;left-=cost(k);lf();$('#lg').insertAdjacentHTML('beforeend',`<li><b>${F(TS.find(q=>q[0]==k)[1].replace('（2回分）',''))}</b>${F(t)}</li>`);$('#tb').innerHTML=beaker(c||bc,ext(e));$('#lg').scrollTop=9999;
 if(gr)$('#gr').insertAdjacentHTML('beforeend',`<div class="fig">${phG(curve(SOL[id],gr,30)+tX([0,10,20,30],v=>v/30))}<p class="tag" style="text-align:center">0.10 mol/L の${gr=='b'?' NaOH 水溶液':'塩酸'}を滴下</p></div>`);$(gr?'#gr':'.bench').scrollIntoView({block:'nearest'})});
 on('[data-i]',b=>{sel=b.dataset.i;app.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',e==b));$('#ok').disabled=false});
-$('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);g.score+=p;if(ok){g.ok++;S.xp+=p>>2;save()}else g.miss.push({q:`${F(sel)} と答えた試料`,a:F(id)});$('#sc').textContent=g.score+'点';sheet(ok,ok?`正解　+${p}点`:'不正解',`正体は <b>${F(id)}</b>（pH ${pH(SOL[id]).toFixed(1)}）`,SOL[id].y,()=>{g.i++;labAsk()})}}
+$('#ok').onclick=()=>{const ok=sel==id,p=ok?20+left*16:0;app.querySelectorAll('.play button').forEach(b=>b.disabled=true);g.score+=p;if(ok){g.ok++;S.xp+=p>>2;save()}else g.miss.push({q:`${F(sel)} と答えた試料`,a:F(id),key:'riron-unk'});CUR={key:'riron-unk'};$('#sc').textContent=g.score+'点';sheet(ok,ok?`正解　+${p}点`:'不正解',`正体は <b>${F(id)}</b>（pH ${pH(SOL[id]).toFixed(1)}）`,SOL[id].y,()=>{g.i++;labAsk()})}}
 function redraw(){if($('#sh')){const y=scrollY;home();scrollTo(0,y)}}
 home();link();
 };

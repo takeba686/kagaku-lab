@@ -264,11 +264,11 @@ function inst(it) {
     }
     if (!o) return null;
     const c = []; o.c.forEach(x => { if (!c.includes(x)) c.push(x); });
-    return mix({ q: o.q, c, ans: 0, e: o.e, h: o.h, fig: o.fig });
+    return mix({ q: o.q, c, ans: 0, e: o.e, h: o.h, fig: o.fig, u: it.u });
   }
   const s = it.src;
-  if (s.fixed) return { q: s.q, c: s.c.slice(), ans: s.a, e: s.e, h: s.h, fig: s.fig };
-  return mix({ q: s.q, c: s.c.slice(), ans: 0, e: s.e, h: s.h, fig: s.fig });
+  if (s.fixed) return { q: s.q, c: s.c.slice(), ans: s.a, e: s.e, h: s.h, fig: s.fig, u: it.u };
+  return mix({ q: s.q, c: s.c.slice(), ans: 0, e: s.e, h: s.h, fig: s.fig, u: it.u });
 }
 function mix(o) { const idx = R.shuffle(o.c.map((_, i) => i)); o.ans = idx.indexOf(o.ans); o.c = idx.map(i => o.c[i]); return o; }
 function pickFresh(pool, n) {
@@ -410,7 +410,7 @@ function answer(j) {
   const h = document.getElementById('hint'); if (h) h.remove();
   document.getElementById('fb').innerHTML = `<div class="sheet${ok ? '' : ' ng'}" role="status"><div class="wrap">
     <h3>${ok ? `正解　+${pts}pt` : '不正解'}</h3>
-    <div class="ex">${ok ? '' : `<p>正解は「${M(c.c[c.ans])}」</p>`}${c.e ? `<p>${M(c.e)}</p>` : ''}</div>${window.PDEEP ? PDEEP.btn(it.u, c.q, c.e) : ''}
+    <div class="ex">${ok ? '' : `<p>正解は「${M(c.c[c.ans])}」</p>`}${c.e ? `<p>${M(c.e)}</p>` : ''}</div>${window.PDEEP ? (it.u ? PDEEP.btn(it.u, c.q, c.e) : PDEEP.fieldBtn(it.f || curF())) : ''}
     <button class="cta" data-act="next">${sess.i + 1 >= sess.items.length ? '結果を見る' : '次へ'}</button></div></div>`;
   document.querySelector('.sheet .cta').focus({ preventScroll: true });
 }
@@ -420,7 +420,7 @@ function renderResult() {
   view = { type: 'result' };
   app.innerHTML = qbar(`<button data-act="home">戻る</button>`, `<div class="bar"><i style="width:100%"></i></div>`, `<span class="pt">${sess.score}点</span>`) +
     `<main class="wrap"><p class="meta">${esc(sess.title)}</p><div class="big">${ok} / ${n}</div><p>${ok === n ? '全問正解です。' : `正解 ${ok}問。間違えた問題は下にまとめています${sess.noRec ? '' : '（復習リストにも入っています）'}。`}</p>
-    ${miss.map(r => `<div class="miss"><div class="qq">${M(r.c.q)}</div><p>正解：${M(r.c.c[r.c.ans])}</p>${r.c.e ? `<p style="color:var(--mut)">${M(r.c.e)}</p>` : ''}</div>`).join('')}
+    ${miss.map(r => `<div class="miss"><div class="qq">${M(r.c.q)}</div><p>正解：${M(r.c.c[r.c.ans])}</p>${r.c.e ? `<p style="color:var(--mut)">${M(r.c.e)}</p>` : ''}${window.PDEEP ? PDEEP.btn(r.it.u || r.c.u, r.c.q, r.c.e, 1) : ''}</div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="home">棚に戻る</button><button class="cta" data-act="again">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
 }
@@ -483,7 +483,7 @@ function gradeKt(timeUp) {
     `<main class="wrap"><p class="meta">共テラン・${M(b.title)}</p><div class="big">${score} / ${total}点</div>
     <p>${timeUp ? '時間切れです。' : ''}かかった時間 ${mmss(used)}。${prev != null && prev >= 0 ? (score > prev ? '自己ベストを更新しました。' : `自己ベストは ${prev}点です。`) : ''}</p>
     ${b.qs.map((q, j) => `<div class="miss"><div class="qq">問${j + 1}　<span class="${res[j] ? 'okc' : 'ngc'}">${res[j] ? '○' : '×'}</span>　<small>（${q.pt}点）</small></div>
-      <p>あなた：${s.ans[j] >= 0 ? MARU[s.ans[j]] + ' ' + M(q.c[s.ans[j]]) : '未解答'}<br>正解：${MARU[q.a]} ${M(q.c[q.a])}</p><p style="color:var(--mut)">${M(q.e)}</p></div>`).join('')}
+      <p>あなた：${s.ans[j] >= 0 ? MARU[s.ans[j]] + ' ' + M(q.c[s.ans[j]]) : '未解答'}<br>正解：${MARU[q.a]} ${M(q.c[q.a])}</p><p style="color:var(--mut)">${M(q.e)}</p>${window.PDEEP ? PDEEP.btn(b.u, `${M(b.title)}　問${j + 1}`, q.e, 1) : ''}</div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="kts">ほかの大問</button><button class="cta" data-act="kt" data-id="${b.id}">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
 }
@@ -546,7 +546,7 @@ function renderChainEnd() {
   view = { type: 'result' };
   app.innerHTML = qbar(`<button data-act="chains">戻る</button>`, `<div class="bar"><i style="width:100%"></i></div>`, `<span class="pt">${s.score}点</span>`) +
     `<main class="wrap"><p class="meta">${M(c.title)}</p><div class="big">${s.okN} / ${n}</div><p>${s.okN === n ? '完答です。この流れは本番の大問でもそのまま使えます。' : '完走しました。×の空欄は解説を読み直してから、もう一度通しで解いてみてください。'}</p>
-    <div class="card"><ul class="ans" style="margin:0">${c.steps.map((st, k) => `<li><b>（${LAB[k]}）</b><span>${M(s.done[k].a)}</span><span class="${s.done[k].ok ? 'o' : 'x'}">${s.done[k].ok ? '○' : '×'}</span></li>`).join('')}</ul></div>
+    <div class="card"><ul class="ans" style="margin:0">${c.steps.map((st, k) => `<li><b>（${LAB[k]}）</b><span>${M(s.done[k].a)}</span><span class="${s.done[k].ok ? 'o' : 'x'}">${s.done[k].ok ? '○' : '×'}</span></li>`).join('')}</ul></div>${window.PDEEP ? PDEEP.btn(c.u, M(c.title), '') : ''}
     <div class="two-b"><button class="ghost" data-act="chains">ほかの大問</button><button class="cta" data-act="chain" data-id="${c.id}">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
 }
@@ -597,7 +597,7 @@ function endAttack() {
   sess = { ...s, kind: 'attack-end' };
   app.innerHTML = qbar(`<button data-act="home">戻る</button>`, `<div class="bar"><i style="width:0"></i></div>`, `<span class="timer">0</span>`) +
     `<main class="wrap"><p class="meta">60秒アタック・${F[s.fid].name}</p><div class="big">${s.okN}問</div><p>${best ? '自己ベストを更新しました。' : `自己ベストは ${prev}問です。`}（解答 ${s.n}問）</p>
-    ${s.miss.map(c => `<div class="miss"><div class="qq">${M(c.q)}</div><p>正解：${M(c.c[c.ans])}</p>${c.e ? `<p style="color:var(--mut)">${M(c.e)}</p>` : ''}</div>`).join('')}
+    ${s.miss.map(c => `<div class="miss"><div class="qq">${M(c.q)}</div><p>正解：${M(c.c[c.ans])}</p>${c.e ? `<p style="color:var(--mut)">${M(c.e)}</p>` : ''}${window.PDEEP ? PDEEP.btn(c.u, c.q, c.e, 1) : ''}</div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="home">棚に戻る</button><button class="cta" data-act="attack">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
 }

@@ -1,6 +1,6 @@
 /* 暗記ノート：各ラボの「暗記ノート」から開く。表を赤シートで隠して覚え、表から作る4択で確かめる。
    記録や経験値は残さない（何度でも気軽に回すため）。行は「左|右」で、右が隠れる側・答えになる側 */
-window.NOTE=(()=>{
+window.NOTE=(()=>{let LAB='';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const F=s=>esc(s).replace(/\^\{([^}]*)\}/g,(m,x)=>'<sup>'+x.replace(/-/g,'−')+'</sup>').replace(/_\{([^}]*)\}/g,'<sub>$1</sub>').replace(/\^(\d*)([+-])/g,(m,n,q)=>'<sup>'+n+(q=='-'?'−':'+')+'</sup>').replace(/([A-Za-z)\]])(\d+)/g,'$1<sub>$2</sub>');
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -337,8 +337,8 @@ function quiz(i){const L=mix((i<0?S.map((_,k)=>k):[i]).flatMap(k=>S[k].rows.map(
 const ask=()=>{if(n>=L.length)return done();const[k,[a,b]]=L[n],s=S[k],o=mix([b,...mix([...new Set(s.rows.map(r=>r[1]))].filter(x=>x!=b)).slice(0,3)]);
  put(hud('確認テスト',`${n+1} / ${L.length}`)+`<div class="w play"><p class="tag">${s.t}</p><p class="q">${F(a)}<br><span style="font-size:16px;font-weight:600">${F(s.b)}は？</span></p><div class="opts">${o.map((t,j)=>`<button data-o="${j}">${F(t)}</button>`).join('')}</div></div>`);$('#nb').onclick=up;
  on('[data-o]',e=>{const y=o[e.dataset.o]==b;app.querySelectorAll('[data-o]').forEach((x,j)=>{x.disabled=true;x.style.opacity=1;if(o[j]==b)x.classList.add('y')});if(y)ok++;else{e.classList.add('n');miss.push([a,b,s.b])}
-  const d=document.createElement('section');d.className='sheet'+(y?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${y?'正解':'不正解'}</h3><p class="a">${F(a)}<br><b>${F(b)}</b></p><button class="go" id="nx">${n+1<L.length?'次へ':'結果を見る'}</button></div>`;app.append(d);$('#nx').onclick=()=>{n++;ask()};$('#nx').focus({preventScroll:true})})};
+  const d=document.createElement('section');d.className='sheet'+(y?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${y?'正解':'不正解'}</h3><p class="a">${F(a)}<br><b>${F(b)}</b></p>${window.CHEMDEEP?CHEMDEEP.note(LAB,s.t,F(a)+' → '+F(b)):''}<button class="go" id="nx">${n+1<L.length?'次へ':'結果を見る'}</button></div>`;app.append(d);$('#nx').onclick=()=>{n++;ask()};$('#nx').focus({preventScroll:true})})};
 const done=()=>{put(hud('確認テスト')+`<header class="res"><div class="w"><p>${i<0?'暗記ノート全部':S[i].t}</p><h2>${ok} / ${L.length}</h2><p>${ok==L.length?'全問正解。':'間違えたところを、表でもう一度見よう。'}</p></div></header><div class="w" style="max-width:680px;padding-top:20px">${miss.length?`<ul class="miss">${miss.map(([a,b,c])=>`<li>${F(a)}（${F(c)}）<b>${F(b)}</b></li>`).join('')}</ul>`:''}<div class="two"><button class="go" id="ag">もう一度（ほかの問題も出る）</button><button class="sub" id="b2">${i<0?'ノートに戻る':'表に戻る'}</button></div></div>`);
  $('#nb').onclick=menu;$('#ag').onclick=()=>quiz(i);$('#b2').onclick=up};ask()}
-const f=(a,k,b)=>{app=a;back=b;S=D[k].map(([t,a,b,r])=>({t,a,b,rows:r.trim().split('\n').map(l=>l.split('|'))}));menu()};
+const f=(a,k,b)=>{app=a;back=b;LAB=k;S=D[k].map(([t,a,b,r])=>({t,a,b,rows:r.trim().split('\n').map(l=>l.split('|'))}));menu()};
 f.icon=ICON;f.data=D;return f})();

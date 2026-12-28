@@ -1,6 +1,6 @@
 /* 混合物の分析（無機：系統分析／有機：抽出による分離）。次の操作を4択から自分で選び、最後に沈殿（水層）ごとの正体を答える。
    まちがえると減点し、正しい操作と理由を見せて進む。最後に、あいまいな沈殿だけ詳しく調べて、入っていたものを全部選ぶ */
-window.MIXG=(()=>{
+window.MIXG=(()=>{let LAB='';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const F=s=>esc(s).replace(/\^(\d*)([+-])/g,(m,n,q)=>'<sup>'+n+(q=='-'?'−':'+')+'</sup>').replace(/([A-Za-z)\]])(\d+)/g,'$1<sub>$2</sub>');
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -58,6 +58,6 @@ function ask(){if(G.i>=5)return end();const set=G.L[G.i],h=id=>set.includes(id),
  on('[data-c]',b=>{const[c,see]=cfg.checks[+b.dataset.c];b.disabled=true;left--;lf();$('#cl').insertAdjacentHTML('beforeend',`<li><b>${F(c)}</b>${F(see(h))}</li>`)});
  $('#ok').onclick=()=>{const res=got.map((s,i)=>{const a=s.ans(h).filter(Boolean);return{s,a,y:a.length==sel[i].size&&a.every(x=>sel[i].has(x))}}),ok=res.every(r=>r.y),p=ok?Math.max(10,40+left*Math.round(60/cfg.budget)-miss*10):0;
   app.querySelectorAll('.play button').forEach(b=>b.disabled=true);G.score+=p;if(ok){G.ok++;o.xp(p>>2)}$('#xs').textContent=G.score+'点';
-  const d=document.createElement('section');d.className='sheet'+(ok?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${ok?`正解　+${p}点`:'不正解'}</h3><ul class="mxw">${res.map(r=>`<li>${r.y?'○':'✕'} ${r.s.lab}：<b>${r.a.map(F).join('、')}</b></li>`).join('')}</ul><p class="a" style="margin-top:8px">入っていたのは ${set.map(nm).join('、')}<br><span style="font-size:15px">手順のまちがい：${miss}回${miss?'（1回10点減）':''}</span></p><ul class="mxw">${set.map(id=>`<li><b>${nm(id)}</b>　${F(cfg.pool.find(q=>q[0]==id)[2])}</li>`).join('')}</ul><button class="go" id="nx">次へ</button></div>`;app.append(d);$('#nx').onclick=()=>{G.i++;ask()};$('#nx').focus({preventScroll:true})}}
+  const d=document.createElement('section');d.className='sheet'+(ok?'':' bad');d.setAttribute('role','status');d.innerHTML=`<div class="w"><h3>${ok?`正解　+${p}点`:'不正解'}</h3><ul class="mxw">${res.map(r=>`<li>${r.y?'○':'✕'} ${r.s.lab}：<b>${r.a.map(F).join('、')}</b></li>`).join('')}</ul><p class="a" style="margin-top:8px">入っていたのは ${set.map(nm).join('、')}<br><span style="font-size:15px">手順のまちがい：${miss}回${miss?'（1回10点減）':''}</span></p><ul class="mxw">${set.map(id=>`<li><b>${nm(id)}</b>　${F(cfg.pool.find(q=>q[0]==id)[2])}</li>`).join('')}</ul>${window.CHEMDEEP?CHEMDEEP(LAB,{key:LAB=='muki'?'muki-ion':'yuki-sep',title:'混合物の分析'}):''}<button class="go" id="nx">次へ</button></div>`;app.append(d);$('#nx').onclick=()=>{G.i++;ask()};$('#nx').focus({preventScroll:true})}}
 function end(){const nb=G.score>o.best();if(nb)o.setBest(G.score);put(`<header class="res"><div class="w"><p>${cfg.title}</p><h2>${G.score}点</h2><p>5つ中${G.ok}つを正しく判定　${nb?'自己ベスト更新':'自己ベスト '+o.best()+'点'}</p></div></header><div class="w" style="max-width:680px;padding-top:20px"><div class="two"><button class="go" id="ag">次の5つを調べる</button><button class="sub" id="hm">棚に戻る</button></div></div>`);$('#ag').onclick=start;$('#hm').onclick=o.back}
-const f=(a,k,opt)=>{app=a;cfg=CF[k];o=opt;start()};f.cf=CF;return f})();
+const f=(a,k,opt)=>{app=a;cfg=CF[k];LAB=k;o=opt;start()};f.cf=CF;return f})();

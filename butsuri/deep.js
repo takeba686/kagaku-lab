@@ -32,6 +32,7 @@ const css = `.pd{position:fixed;inset:0;z-index:90;background:var(--bg);color:va
 .pd .sim .cap{font-size:13px;color:var(--mut);margin:0}
 .pd .tl{display:grid;gap:8px;margin:14px 0}.pd .tl button{text-align:left;border:1px solid var(--line);background:none;border-radius:12px;padding:12px;font-weight:800}
 .pd .tl small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.pdbtn.sm{min-height:36px;font-size:13px;margin:6px 0 0;padding:4px 10px;width:auto;display:inline-block}
 .pdbtn{display:block;width:100%;margin:12px 0 0;min-height:46px;border:2px solid #6a4cc2;background:color-mix(in srgb,#6a4cc2 10%,transparent);color:inherit;border-radius:12px;font-weight:800;font-size:15px}`;
 const st = document.createElement('style'); st.textContent = css; document.head.append(st);
 
@@ -109,19 +110,19 @@ function list(fid) {
   const b = frame(`${fld.name || ''}　なぜそうなるか`, `<p>単元ごとに、公式や結論の<b>根拠</b>を、動く図と大学範囲の考え方まで使って説明します。問題の答え合わせの画面からも開けます。</p><div class="tl">${us.map(u => `<button data-u="${u.id}">${esc(u.name)}<small>${M(T[u.id].t)}</small></button>`).join('')}</div>`);
   b.querySelectorAll('[data-u]').forEach(e => e.onclick = () => open(e.dataset.u, { back: () => list(fid) }));
 }
-let last = null;
+const REG = [];
 window.PDEEP = {
   add(u, x) { if (!T[u]) ORDER.push(u); T[u] = x; },
   has: u => !!T[u], T,
   /* 答え合わせ画面のボタン。q・e を渡すと、開いた画面の頭にこの問題が出る */
-  btn(u, q, e) { if (!T[u]) return ''; last = { u, q, e }; return `<button class="pdbtn" data-pdeep="1">くわしい解説を見る（なぜそうなるか・動く図）</button>`; },
+  btn(u, q, e, small) { if (!T[u]) return ''; REG.push({ u, q, e }); if (REG.length > 400) REG.splice(0, 200, ...Array(200).fill(null)); return `<button class="pdbtn${small ? ' sm' : ''}" data-pdeep="${REG.length - 1}">${small ? 'なぜ？くわしい解説' : 'くわしい解説を見る（なぜそうなるか・動く図）'}</button>`; },
   fieldBtn: fid => (window.PHYS && PHYS.fields || []).some(f => f.id === fid && f.units.some(u => T[u.id])) ? `<button class="pdbtn" data-pdeepf="${fid}">この分野の「なぜ？」をくわしく見る</button>` : '',
   open, list, close
 };
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-pdeep],[data-pdeepf]'); if (!t) return;
   e.preventDefault(); e.stopPropagation();
-  if (t.dataset.pdeepf) list(t.dataset.pdeepf); else if (last) open(last.u, { q: last.q, e: last.e });
+  if (t.dataset.pdeepf) list(t.dataset.pdeepf); else { const r = REG[+t.dataset.pdeep]; if (r) open(r.u, { q: r.q, e: r.e }); }
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && box) close(); });
 })();
