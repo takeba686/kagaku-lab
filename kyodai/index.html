@@ -813,4 +813,5 @@ const start=async d=>{if(d?.V)Object.assign(V,d.V);back=d?.d2;const h=location.h
 loadEv();chkVer();setInterval(()=>{loadEv();chkVer()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadEv();chkVer();store?.ping?.()}});$('#dlg').addEventListener('close',()=>{setTimeout(chkVer,5000);if(!msD&&msT)setTimeout(msAuto,500)});
 render();hot?.ready?hot.ready(start):start(hot?.data);
 }
-</script></body></html>
+</script><script defer src="../apps.js?v=1"></script>
+</body></html>

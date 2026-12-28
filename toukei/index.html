@@ -285,4 +285,5 @@ document.addEventListener('input', e => { if (e.target.closest('#ctl')) drawSim(
 document.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') return tbl(0); if ($('#ans') && $('#tbl').hidden && (/^[0-9/.-]$/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter')) { e.preventDefault(); key({ Backspace: '⌫', Enter: 'ok' }[e.key] || e.key); } });
 draw(); if (window.claude && claude.use) { connect(); vinit(); } else if (KIT) { KIT.connect(); vinit(); } else setNote('この端末に保存中');
 }
-</script></body></html>
+</script><script defer src="../apps.js?v=1"></script>
+</body></html>
