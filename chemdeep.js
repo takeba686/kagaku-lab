@@ -6,7 +6,10 @@ const NOTE={/* 暗記ノートのページ名 → 解説 */
  muki:{'炎色反応':'muki-c','沈殿の色':'muki-c','イオンの色':'muki-c','錯イオン':'muki-k3','鉄イオンの見分け':'muki-k3','ケイ素の化合物の流れ':'muki-k4','気体の製法':'muki-k0','気体の集め方':'muki-k0','工業的製法':'muki-k1'},
  yuki:{'検出反応':'yuki-k0','色':'yuki-c','反応条件':'yuki-r2','名前と示性式':'yuki-n','異性体の数':'yuki-k2','石油の分留':'yuki-k8','重合の種類':'yuki-k9','高分子':'yuki-k9','糖類':'yuki-k6'}};
 const ION='イオン化列と反応性';
+/* 有機の知識4択（21分野）→ いちばん近いくわしい解説 */
+const YK=['yuki-t','yuki-k2','yuki-r0','yuki-r2','yuki-r3','yuki-r4','yuki-r5','yuki-k6','yuki-r6','yuki-r7','yuki-k4','yuki-r8','yuki-k0','yuki-k1','yuki-k6','yuki-k7','yuki-k7','yuki-k9','yuki-k9','yuki-k9','yuki-k8'];
 function key(lab,x){if(x.key)return x.key;
+ if(lab=='yuki'&&x.t=='k')return YK[x.ci]||'';
  if(lab=='riron')return x.u!=null?'riron-u'+x.u:'';
  if(lab=='muki'&&(x.t=='t'||x.t=='e'))return'muki-t';
  const m={k:'-k'+x.ci,r:'-r'+x.si,c:'-c',n:'-n'}[x.t];return m&&!/undefined/.test(m)?lab+m:''}
