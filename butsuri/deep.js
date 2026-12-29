@@ -3,7 +3,7 @@
    シミュ：{ h:高さpx, cap:'説明', params:[{k,l,min,max,step,v,u}], draw(g){…} }
      g.ctx g.W g.H g.t(秒) g.dt g.p(パラメータ) g.c(色) g.line g.arrow g.circle g.text g.poly g.axes g.state(シミュごとの自由領域) */
 (() => {
-const T = {}, ORDER = [];
+const T = {}, ORDER = [], MORE = {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function M(s) {
   return String(s == null ? '' : s).split(/(?<!\\)\$/).map((p, i) => i % 2 === 0 ? p :
@@ -98,7 +98,7 @@ function open(u, opt = {}) {
   const mine = opt.q ? `<div class="mine"><b>この問題</b><br>${M(opt.q)}${opt.e ? `<br><span style="color:var(--mut)">${M(opt.e)}</span>` : ''}</div>` : '';
   const sims = (x.sims || []).map((_, i) => `<div class="sim" data-sim="${i}"></div>`);
   // 本文中の <sim0> などの位置にシミュを置く。書かれていない分は本文の頭にまとめる
-  let body = M(x.b), lead = '';
+  let body = M(x.b + (MORE[u] || []).join('')), lead = '';
   sims.forEach((s, i) => { if (body.includes(`&lt;sim${i}&gt;`) || body.includes(`<sim${i}>`)) body = body.replace(`<sim${i}>`, s).replace(`&lt;sim${i}&gt;`, s); else lead += s; });
   const b = frame(x.t, mine + lead + body, opt.back);
   b.querySelectorAll('[data-sim]').forEach(h => sim(h, x.sims[+h.dataset.sim]));
@@ -113,6 +113,8 @@ function list(fid) {
 const REG = [];
 window.PDEEP = {
   add(u, x) { if (!T[u]) ORDER.push(u); T[u] = x; },
+  /* 既存の解説の最後に節を足す（別ファイルから） */
+  more(u, html) { (MORE[u] = MORE[u] || []).push(html); },
   has: u => !!T[u], T,
   /* 答え合わせ画面のボタン。q・e を渡すと、開いた画面の頭にこの問題が出る */
   btn(u, q, e, small) { if (!T[u]) return ''; REG.push({ u, q, e }); if (REG.length > 400) REG.splice(0, 200, ...Array(200).fill(null)); return `<button class="pdbtn${small ? ' sm' : ''}" data-pdeep="${REG.length - 1}">${small ? 'なぜ？くわしい解説' : 'くわしい解説を見る（なぜそうなるか・動く図）'}</button>`; },
