@@ -22,4 +22,23 @@ window.CHEMDEEP=(lab,x,F,sm)=>{if(!x)return'';F=F||(s=>s);
  const q=x.q?F(x.q):x.n?F(x.n):x.title||'';return PDEEP.btn(k,q,x.m?F(x.m):'',sm)};
 window.CHEMDEEP.note=(lab,title,q)=>{const k=(NOTE[lab]||{})[title];if(title==ION)return ionBtn();return k?window.CHEMDEEP(lab,{key:k,title:q||title}):''};
 const st=document.createElement('style');st.textContent='.deepbtn.sm,.pdbtn.sm{display:inline-block;width:auto;min-height:34px;font-size:13px;margin:6px 0 0;padding:4px 10px}';document.head.append(st);
+/* 化学ラボのトップ：「このラボの『なぜ？』をくわしく見る」 */
+const RN=['原子と周期表','化学式と結合','物質量と濃度','酸・塩基と滴定','酸化還元','結晶','気体','蒸気圧と状態変化','溶液とコロイド','熱とエネルギー','電池と電気分解','反応速度','化学平衡','電離平衡とKsp','冊子にない＋α'];
+const MK=['気体','工業的製法','典型金属','遷移金属','非金属','イオン化列と反応性','冊子で手薄な知識'];
+const MR=['中和','金属の酸化物','非金属の酸化物','弱酸の遊離','酸化剤と還元剤','金属と水・酸','ハロゲンと硫黄','銅・銀・塩素','製錬と還元','酸素との反応','自己酸化還元','揮発性酸と分解','沈殿','錯イオン','一覧にない＋α'];
+const YN=['元素分析と構造決定','異性体','アルカン・アルケン・アルキン','アルコールとエーテル','アルデヒドとケトンの性質','カルボン酸と酸無水物','エステルとアミドの性質','油脂・脂肪酸・セッケン','芳香族炭化水素','フェノール類','芳香族カルボン酸','芳香族アミンとアゾ化合物','検出反応と分離','合成実験と器具','糖類','アミノ酸・タンパク質・酵素','核酸','合成繊維','合成樹脂','ゴムと機能性高分子','石油と有機化学工業'];
+const ionOpen=()=>window.DEEP&&DEEP.list(ION);
+const GROUPS={
+ riron:()=>[['単元',RN.map((n,i)=>['riron-u'+i,n])],['ゲーム',[['riron-unk','未知の水溶液']]]],
+ muki:()=>[['知識の分野',MK.map((n,i)=>i==5?['',n,ionOpen]:['muki-k'+i,n])],['反応式',MR.map((n,i)=>i==5?['',n,ionOpen]:['muki-r'+i,n])],
+  ['色・ゲーム・思考',[['muki-c','色（沈殿・溶液・炎色・錯イオン）'],['muki-ion','未知イオン・混合溶液の分析'],['muki-t','思考問題・論述']]]],
+ yuki:()=>{const used=new Set(YK);const yr=['アルカンとアルケン','アルキン','アルコール','アルデヒドとケトン','カルボン酸','エステルとアミド','ベンゼンとトルエン','フェノール','アニリン','高分子','一覧にない＋α'];
+  return[['知識の分野（21分野）',YN.map((n,i)=>[YK[i],n])],['反応式（上にないもの）',yr.map((n,i)=>['yuki-r'+i,n]).filter(e=>!used.has(e[0]))],
+  ['色・名前・ゲーム・思考',[['yuki-c','色'],['yuki-n','名前と構造'],['yuki-org','未知の有機化合物'],['yuki-route','合成ルート'],['yuki-sep','混合物の分離'],['yuki-t','思考問題']]]]}};
+const LN={riron:'理論化学',muki:'無機化学',yuki:'有機化学'};
+window.CHEMDEEP.index=lab=>{if(!window.PDEEP)return;const g=GROUPS[lab]().map(([h,l])=>[h,l.filter(e=>e[2]||PDEEP.has(e[0]))]).filter(([,l])=>l.length);
+ PDEEP.index(LN[lab]+'　なぜそうなるか','単元ごとに、結論や反応の<b>根拠</b>を、動く図と大学範囲の考え方まで使って説明します。答え合わせの画面からも開けます。',g)};
+window.CHEMDEEP.indexBtn=lab=>window.PDEEP?`<button class="deepbtn chemidx" data-chemidx="${lab}">このラボの「なぜ？」をくわしく見る</button>`:'';
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-chemidx]');if(t){e.preventDefault();window.CHEMDEEP.index(t.dataset.chemidx)}});
+st.textContent+='.deepbtn.chemidx{display:block;width:100%;margin:14px 0 4px;min-height:48px;border:2px solid #6a4cc2;background:color-mix(in srgb,#6a4cc2 10%,transparent);color:inherit;border-radius:12px;font:inherit;font-weight:800;font-size:15px}';
 })();

@@ -111,6 +111,12 @@ function list(fid) {
   b.querySelectorAll('[data-u]').forEach(e => e.onclick = () => open(e.dataset.u, { back: () => list(fid) }));
 }
 const REG = [];
+/* 解説の一覧（化学ラボなど PHYS 以外から使う）：groups = [[見出し, [[キー, 名前, 開く関数(なければ open)], …]], …] */
+function index(title, intro, groups) {
+  const all = groups.flatMap(g => g[1]), again = () => index(title, intro, groups);
+  const b = frame(title, `<p>${intro}</p>${groups.map(([h, l]) => `<h4>${esc(h)}</h4><div class="tl">${l.map(([k, n], i) => `<button data-ix="${all.indexOf(l[i])}">${esc(n)}${T[k] ? `<small>${M(T[k].t)}</small>` : ''}</button>`).join('')}</div>`).join('')}`);
+  b.querySelectorAll('[data-ix]').forEach(e => e.onclick = () => { const [k, , fn] = all[+e.dataset.ix]; if (fn) { close(); fn(); } else open(k, { back: again }); });
+}
 window.PDEEP = {
   add(u, x) { if (!T[u]) ORDER.push(u); T[u] = x; },
   /* 既存の解説の最後に節を足す（別ファイルから） */
@@ -119,7 +125,7 @@ window.PDEEP = {
   /* 答え合わせ画面のボタン。q・e を渡すと、開いた画面の頭にこの問題が出る */
   btn(u, q, e, small) { if (!T[u]) return ''; REG.push({ u, q, e }); if (REG.length > 400) REG.splice(0, 200, ...Array(200).fill(null)); return `<button class="pdbtn${small ? ' sm' : ''}" data-pdeep="${REG.length - 1}">${small ? 'なぜ？くわしい解説' : 'くわしい解説を見る（なぜそうなるか・動く図）'}</button>`; },
   fieldBtn: fid => (window.PHYS && PHYS.fields || []).some(f => f.id === fid && f.units.some(u => T[u.id])) ? `<button class="pdbtn" data-pdeepf="${fid}">この分野の「なぜ？」をくわしく見る</button>` : '',
-  open, list, close
+  open, list, close, index
 };
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-pdeep],[data-pdeepf]'); if (!t) return;
