@@ -707,6 +707,103 @@ Fe^2+ と Fe^3+ を含む水溶液がある。0.0200 mol/L の KMnO4 水溶液�
 ?硫酸のかわりに塩酸で酸性にすると、1回目の滴定値はどうなる？|大きくなる|小さくなる|変わらない|滴定できず 0 になる|Cl^- も MnO4^- に酸化されるため、KMnO4 が余分に必要になる。硝酸なら Fe^2+ を酸化するので小さくなる。
 ?試料 20.0 mL 中の Fe^2+ は何 mmol か？|1.00 mmol|0.200 mmol|0.0400 mmol|5.00 mmol|MnO4^- 0.200 mmol に対して Fe^2+ は5倍。
 ?Fe^3+ の濃度は何 mol/L か？|0.0750 mol/L|0.0500 mol/L|0.125 mol/L|0.150 mol/L|2回目から鉄の合計は 2.50 mmol。差の 1.50 mmol が 20.0 mL 中にある。
+#炎色反応を示さない一つ
+水溶液 A〜D は KCl、MgCl2、CaCl2、BaCl2 のどれか。互いに異なり、濃度はどれも薄い。
+・炎色反応を示さなかったのは B だけだった
+・少量の NaOH 水溶液を加えると、白色沈殿が生じたのは B だけだった
+・(NH4)2CO3 水溶液を加えると、C と D で白色沈殿が生じた
+・K2CrO4 水溶液を加えると、D だけで黄色沈殿が生じた
+?C と D の組は？|C は CaCl2、D は BaCl2|C は BaCl2、D は CaCl2|C は MgCl2、D は BaCl2|C は KCl、D は CaCl2|炭酸塩が沈殿するのは Ca と Ba。BaCrO4 は黄色の難溶塩だが CaCrO4 は溶ける。
+?C の炎色反応の色は？|橙赤色|黄緑色|赤紫色|黄色|Ca は橙赤色、Ba は黄緑色、K は赤紫色、Na は黄色。Be と Mg は炎色反応を示さない。
+?D 50.0 mL に十分な希硫酸を加えると、BaSO4 が 2.33 g 沈殿した。D のモル濃度は？（O=16, S=32, Ba=137）|0.200 mol/L|0.100 mol/L|0.0100 mol/L|0.500 mol/L|BaSO4 の式量は 233 なので 0.0100 mol。これが 0.0500 L 中にあったので 0.200 mol/L。体積で割り忘れると 0.0100 になる。
+#熱湯に消える沈殿
+水溶液 X と Y は、Pb(NO3)2 と、塩酸酸性にした SnCl2 のどちらか。
+・X に希塩酸を加えると白色沈殿が生じ、熱湯を加えると溶けた
+・Y を FeCl3 水溶液に加えると、黄褐色がうすい黄緑色に変わった
+・X と Y に NaOH 水溶液を少しずつ加えると、どちらも白色沈殿が生じ、過剰で溶けた
+?X の白色沈殿は何か？|PbCl2|AgCl|PbSO4|Sn(OH)2|熱湯に溶ける塩化物の沈殿は PbCl2。AgCl は熱湯に溶けず、アンモニア水に溶ける。
+?Y で起こった変化の説明として正しいものは？|Sn^2+ が Fe^3+ を還元し、自身は Sn^4+ になった|Sn^2+ が Fe^3+ に酸化され Sn になった|Cl^- が Fe^3+ を還元した|Fe^3+ が水酸化物として沈殿した|スズは +4 の方が安定なので Sn^2+ は還元剤になる。鉛は逆に +2 が安定で、酸化数 +4 の PbO2 は酸化剤。
+?X 20.0 mL に十分な K2CrO4 水溶液を加えると、黄色沈殿が 0.646 g 生じた。X のモル濃度は？（O=16, Cr=52, Pb=207）|0.100 mol/L|0.0500 mol/L|0.00200 mol/L|0.200 mol/L|PbCrO4 の式量は 207+52+64=323。0.646 g は 0.00200 mol で、0.0200 L で割ると 0.100 mol/L。
+#アンモニア水で二手に分ける
+Al^3+ と Zn^2+ だけを含む水溶液 100 mL に、過剰のアンモニア水を加えてろ過した。沈殿を P、ろ液を Q とする。
+・P を強熱すると、白色の固体が 0.51 g 残った
+・Q に H2S を通じると、白色沈殿が生じた
+?ろ液 Q に含まれる亜鉛の形は？|[Zn(NH3)4]^2+|[Zn(OH)4]^2-|Zn(OH)2|Zn^2+|Zn(OH)2 は過剰のアンモニアに錯イオンとして溶ける。Al(OH)3 は溶けないので P になる。
+?アンモニア水のかわりに過剰の NaOH 水溶液を使うと、分離できないのはなぜか？|Al(OH)3 も Zn(OH)2 も溶けてしまうから|どちらも沈殿として残るから|Al(OH)3 だけが溶けて逆になるから|NaOH が H2S と反応するから|どちらも両性水酸化物で、過剰の OH^- に [Al(OH)4]^- と [Zn(OH)4]^2- として溶ける。違いが出るのはアンモニア錯イオンをつくるかどうか。
+?もとの水溶液の Al^3+ の濃度は？（O=16, Al=27）|0.100 mol/L|0.0500 mol/L|0.0100 mol/L|0.200 mol/L|残った固体は Al2O3（式量 102）で 0.00500 mol。Al は2倍の 0.0100 mol で、0.100 L で割る。Al2O3 の物質量のまま割ると 0.0500 になる。
+#鉄くぎを溶かした液
+鉄くぎ（純粋な鉄とみなす）0.56 g を十分な希硫酸に入れると、気体を発生しながら完全に溶けた。
+・できた溶液はうすい緑色で、KSCN 水溶液を加えても色は変わらなかった
+・この溶液に過酸化水素水を加えると黄褐色になり、KSCN 水溶液で血赤色になった
+?希硫酸に溶けた直後の鉄イオンは？|Fe^2+|Fe^3+|Fe^2+ と Fe^3+ が半分ずつ|[Fe(CN)6]^4-|H^+ は Fe を Fe^2+ までしか酸化しない。KSCN で血赤色にならないのも Fe^3+ がない証拠。
+?溶けた直後の溶液に加えると濃青色の沈殿が生じるのは？|K3[Fe(CN)6] 水溶液|K4[Fe(CN)6] 水溶液|KSCN 水溶液|NH3 水|Fe^2+ はヘキサシアニド鉄(III)酸カリウムで濃青色。K4[Fe(CN)6] で濃青色になるのは Fe^3+ の方。
+?溶液中の鉄をすべて Fe^3+ にするのに必要な H2O2 は最低何 g か？（H=1, O=16, Fe=56）|0.170 g|0.340 g|0.0850 g|0.560 g|Fe^2+ は 0.0100 mol。2Fe^2+ + H2O2 + 2H^+ → 2Fe^3+ + 2H2O より H2O2 は半分の 0.00500 mol で、×34 = 0.170 g。
+#写真の定着液
+硝酸銀水溶液を使って次の操作をした。
+・NaOH 水溶液を加えると褐色沈殿が生じた
+・別に、アンモニア水を過剰に加えると無色の溶液になった
+・この無色の溶液に KBr 水溶液を加えると淡黄色沈殿が生じ、さらに Na2S2O3 水溶液を加えると溶けた
+?褐色沈殿は何か？|Ag2O|AgOH|Ag|Ag2S|AgOH は不安定で、すぐに水がとれて Ag2O になる。黒色の Ag2S と区別する。
+?アンモニア水で溶けているのに淡黄色沈殿が生じたのはなぜか？|AgBr が非常に溶けにくく、錯イオンからわずかに出る Ag^+ でも沈殿するから|Br^- が NH3 を酸化したから|KBr が塩基性で錯イオンを壊したから|Br2 が生じたから|[Ag(NH3)2]^+ は少しだけ Ag^+ を出している。AgBr は AgCl より溶けにくいので沈殿する。
+?AgBr 0.94 g をすべて [Ag(S2O3)2]^3- として溶かすには、0.100 mol/L の Na2S2O3 水溶液が最低何 mL 必要か？（Br=80, Ag=108）|100 mL|50 mL|200 mL|10 mL|AgBr は 0.94/188 = 0.00500 mol。S2O3^2- はその2倍の 0.0100 mol で、0.100 mol/L なら 0.100 L。写真の定着で未感光の AgBr を除くのと同じ反応。
+#過酸化水素はどちら側か
+濃度のわからない過酸化水素水を使って実験した。
+・硫酸酸性の KMnO4 水溶液に加えると、赤紫色が消えて気体が発生した
+・MnO2 に加えても同じ気体が発生したが、MnO2 は減らなかった
+・試料 10.0 mL を硫酸酸性にし、0.0200 mol/L KMnO4 水溶液で滴定すると 16.0 mL で薄い赤紫色が消えなくなった
+?KMnO4 との反応で発生した気体と、H2O2 のはたらきの組は？|O2、還元剤|O2、酸化剤|H2、還元剤|H2O、酸化剤|より強い酸化剤の MnO4^- に対して、H2O2 は電子を出して O2 になる。KI に対しては酸化剤になる。
+?KMnO4 のかわりに硫酸酸性の K2Cr2O7 水溶液に加えると、色はどう変わる？|橙赤色から緑色|赤紫色から無色|黄色から橙赤色|緑色から橙赤色|Cr2O7^2- が還元されて Cr^3+ になる。Cr^3+ は緑色。
+?この過酸化水素水の濃度は？|0.0800 mol/L|0.0320 mol/L|0.0128 mol/L|0.160 mol/L|MnO4^- は 0.320 mmol で、電子を5個受け取る。H2O2 は2個出すので 0.320×5/2 = 0.800 mmol。10.0 mL で割って 0.0800 mol/L。係数を逆にすると 0.0128 になる。
+#ヨウ素で測る塩素水
+塩素水 10.0 mL に過剰の KI 水溶液を加えると、溶液が褐色になった。
+・デンプン水溶液を加えると青紫色になった
+・0.100 mol/L Na2S2O3 水溶液で滴定すると、12.0 mL で青紫色が消えた
+・I2 + 2S2O3^2- → 2I^- + S4O6^2-
+?褐色の原因として最も適切なものは？|I3^- として溶けている I2|Cl2|KI|ICl|Cl2 + 2I^- → 2Cl^- + I2。I2 は水に溶けにくいが、過剰の I^- と I3^- をつくって溶け、褐色を示す。
+?KI のかわりに KF を加えると？|反応しない|F2 が生じる|I2 が生じる|白色沈殿が生じる|F2 は Cl2 より酸化力が強いので、Cl2 は F^- から電子を奪えない。
+?塩素水中の Cl2 の濃度は？|0.0600 mol/L|0.120 mol/L|0.0300 mol/L|0.240 mol/L|S2O3^2- 1.20 mmol に対して I2 は半分の 0.600 mmol。Cl2 も I2 と同じ物質量なので 0.600 mmol を 10.0 mL で割る。
+#硫酸の顔を使い分ける
+硫酸を使った操作 ア〜エ を行った。
+・ア：NaCl に濃硫酸を加えて加熱すると、HCl が発生した
+・イ：スクロースに濃硫酸をたらすと、黒くなった
+・ウ：銅に濃硫酸を加えて加熱すると、刺激臭のある気体が発生した
+・エ：亜鉛に希硫酸を加えると、H2 が発生した
+?ア で利用している濃硫酸の性質は？|不揮発性|脱水作用|酸化作用|吸湿性|揮発性の HCl を、沸点の高い硫酸が追い出している。イ は脱水作用、ウ は熱濃硫酸の酸化作用、エ は強酸としての性質。
+?ウ と エ で、硫酸の中で還元された元素の組は？|ウ は S、エ は H|ウ は H、エ は S|どちらも S|どちらも H|ウ では S の酸化数が +6 から SO2 の +4 に下がる（熱濃硫酸の酸化作用）。エ では H^+ が H2 に還元され、S は +6 のまま（強酸としての作用）。
+?ウ で Cu 1.28 g がすべて反応した。消費された H2SO4 は何 g か？（H=1, O=16, S=32, Cu=64）|3.92 g|1.96 g|7.84 g|1.28 g|Cu + 2H2SO4 → CuSO4 + SO2 + 2H2O。Cu 0.0200 mol に対し H2SO4 は 0.0400 mol（一方は酸化剤、一方は酸）で、×98 = 3.92 g。
+#色の薄くなる気体
+銅に濃硝酸を加えて赤褐色の気体を発生させ、注射器に集めて密閉した。
+・注射器を氷水につけると、色が薄くなった
+・押し縮めると、一瞬濃くなった後、少し薄くなった
+・2NO2 ⇄ N2O4
+?この正反応について正しいのは？|発熱反応である|吸熱反応である|熱の出入りはない|温度で平衡は動かない|冷やすと無色の N2O4 が増える方向へ動いたので、正反応は発熱。
+?この気体の捕集法として正しいものは？|下方置換|上方置換|水上置換|どれでもよい|NO2 は空気より重く、水に溶けて反応する。希硝酸で生じる NO は水に溶けにくいので水上置換。
+?Cu 0.64 g がすべて反応した。密閉した容器内の気体の物質量の合計が 0.0150 mol のとき、NO2 の何％が N2O4 になっているか？（Cu=64）|50％|25％|75％|33％|Cu + 4HNO3 → Cu(NO3)2 + 2NO2 + 2H2O で NO2 は 0.0200 mol。N2O4 を x mol とすると 0.0200 − 2x + x = 0.0150 で x = 0.0050。使われた NO2 は 2x = 0.0100 mol で半分。
+#ケイ砂からシリカゲルへ
+ケイ砂 SiO2 から次の手順でシリカゲルをつくった。
+・SiO2 を Na2CO3 と混ぜて融解すると、気体を出して Na2SiO3 になった
+・Na2SiO3 に水を加えて加熱すると、粘り気のある液体になった
+・これに塩酸を加えて生じた白色ゲル状の沈殿を、乾燥させた
+?粘り気のある液体と、塩酸で生じた沈殿の組は？|水ガラス、ケイ酸|水ガラス、SiO2 の結晶|ケイ酸、水ガラス|石英ガラス、ケイ酸|ケイ酸ナトリウムの濃い水溶液が水ガラス。弱酸の塩に強酸を加えると弱酸のケイ酸が遊離する。
+?シリカゲルが乾燥剤に使われる理由は？|多孔質で、表面の -OH が水分子と水素結合するから|水と反応して Si(OH)4 になるから|潮解性があるから|SiO2 が水を酸化するから|ケイ酸を脱水したもので、細かい穴が多く表面積が大きい。
+?SiO2 3.0 g がすべて反応したとき、融解で減る質量は何 g か？（C=12, O=16, Si=28）|2.2 g|1.1 g|4.4 g|5.3 g|SiO2 + Na2CO3 → Na2SiO3 + CO2。SiO2 は 0.050 mol で、CO2 0.050 mol が出ていくので ×44 = 2.2 g。
+#手もとの試薬で気体をつくる
+次の組み合わせで気体 ア〜エ を発生させた。
+・ア：NH4Cl と Ca(OH)2 を混ぜて加熱
+・イ：MnO2 に過酸化水素水を加える
+・ウ：CaCO3 に希塩酸を加える
+・エ：FeS に希硫酸を加える
+?上方置換で集めるのは？|ア|イ|ウ|エ|水に溶けやすく空気より軽い NH3 だけが上方置換。イ の O2 は水上置換、ウ の CO2 とエ の H2S は下方置換。
+?エ の気体の乾燥剤として適当なものは？|塩化カルシウム|ソーダ石灰|濃硫酸|酸化カルシウム|エ の H2S は弱酸性なので、塩基性のソーダ石灰や CaO と反応する。還元性もあるので、酸化作用をもつ濃硫酸にも酸化される。中性の CaCl2 を使う。
+?ア で NH4Cl 5.35 g がすべて反応すると、標準状態で何 L の気体が発生するか？（H=1, N=14, Cl=35.5）|2.24 L|1.12 L|4.48 L|22.4 L|2NH4Cl + Ca(OH)2 → CaCl2 + 2NH3 + 2H2O。NH4Cl 0.100 mol から NH3 も 0.100 mol。係数の2に引きずられて半分や2倍にしない。
+#アンモニアソーダ法の帳簿
+アンモニアソーダ法で、食塩から炭酸ナトリウムをつくる。
+・飽和食塩水に NH3 を吸収させ、CO2 を通じると NaHCO3 が沈殿する
+・NaHCO3 を焼いて Na2CO3 にし、出た CO2 は再利用する
+・副生した NH4Cl に Ca(OH)2 を加えて NH3 を回収する
+?NaHCO3 が沈殿として取り出せる理由は？|溶液中の塩の中で溶解度が比較的小さいから|NaHCO3 は水に全く溶けないから|NH3 が NaHCO3 を還元するから|NaHCO3 は気体だから|NaCl、NH4Cl、NaHCO3 の中で NaHCO3 が溶けにくく、析出する。
+?全体をまとめた反応式として正しいものは？|2NaCl + CaCO3 → Na2CO3 + CaCl2|NaCl + CO2 + H2O → NaHCO3 + HCl|2NaCl + H2O + CO2 → Na2CO3 + 2HCl|Na2O + CO2 → Na2CO3|NH3 と CO2 の一部は回収されて消えるので、原料は NaCl と CaCO3、廃棄物は CaCl2 になる。
+?NaCl 117 kg から Na2CO3 が 84.8 kg 得られた。収率は何％か？（C=12, O=16, Na=23, Cl=35.5）|80％|40％|72％|64％|NaCl は 2.00 kmol で、理論上の Na2CO3 は 1.00 kmol = 106 kg。84.8/106 = 0.80。NaCl と同じ物質量できるとすると 40％ になる。
 `.trim().split(/\n?^#/m).filter(Boolean).map(b=>{const[n,bg,...l]=b.split('\n');return{t:'t',id:'t'+n,n,bg,d:l.filter(x=>x[0]=='・').map(x=>x.slice(1)),s:l.filter(x=>x[0]=='?').map(x=>{const p=x.slice(1).split('|');return{q:p[0],o:p.slice(1,5),m:p[5]}})}});
 // 論述  問い|解答例|採点ポイント…
 const ESS=`石灰石から二酸化炭素を発生させるとき、希硫酸ではなく希塩酸を使うのはなぜか。|希硫酸では水に溶けにくい硫酸カルシウムが生じて石灰石の表面を覆い、反応が進みにくくなるから。|CaSO4 が生じる|それが水に難溶である|表面を覆って反応が止まる
@@ -782,12 +879,12 @@ const show=h=>{onHome=false;app.innerHTML=h;scrollTo(0,0)};
 const on=(s,f)=>app.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 function home(){clearInterval(timer);G=null;const ri=RANK.findLastIndex(r=>S.xp>=r[0]),nx=RANK[ri+1],w=weak().length;
 show(`<header class="top"><div class="w"><nav class="labs" aria-label="ラボの切り替え"><a href="#riron">理論</a><a href="#muki" aria-current="page">無機</a><a href="#yuki">有機</a><a href="#rank">順位</a></nav><h1>無機化学ラボ</h1><div class="rank"><b>${RANK[ri][1]}</b><span>正解済み ${got(ALL)} / ${ALL.length}問</span></div><div class="bar"><i style="width:${nx?(S.xp-RANK[ri][0])/(nx[0]-RANK[ri][0])*100:100}%"></i></div><button class="go" id="auto">おまかせ10問を始める</button></div></header>
-<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>${CH.length}分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button><button id="m-mx">${tube('赤褐')}<span><b>混合溶液の分析</b><small>系統分析で全部当てる</small></span></button></div>${window.CHEMDEEP&&CHEMDEEP.indexBtn?CHEMDEEP.indexBtn('muki'):''}
+<div class="w"><div class="modes"><button class="big" id="m-th">${tube("黄","s")}<span><b>思考問題</b><small>実験データから推理 ${CASES.length}題・論述 ${ESS.length}題</small></span></button><button id="m-ion">${tube('青白')}<span><b>未知イオン</b><small>試薬を加えて正体を推理</small></span></button><button id="m-col">${tube('赤紫','f')}<span><b>色あて</b><small>沈殿・溶液・炎色・気体</small></span></button><button id="m-kno">${tube('黄緑','g')}<span><b>知識4択</b><small>${CH.length}分野 ${K.length}問</small></span></button><button id="m-time">${tube('橙赤','s')}<span><b>60秒アタック</b><small>最高 ${S.best}問</small></span></button><button id="m-kt">${window.KTCHEM?KTCHEM.icon:''}<span><b>共テラン</b><small>本番と同じ形の大問・時間つき</small></span></button><button id="m-nt">${NOTE.icon}<span><b>暗記ノート</b><small>赤シートで覚える</small></span></button><button id="m-mx">${tube('赤褐')}<span><b>混合溶液の分析</b><small>系統分析で全部当てる</small></span></button></div>${window.CHEMDEEP&&CHEMDEEP.indexBtn?CHEMDEEP.indexBtn('muki'):''}
 <div class="hd"><h2>反応式の棚</h2><div class="seg" role="group" aria-label="難しさ"><button id="lv0" aria-pressed="${!S.coef}">生成物だけ</button><button id="lv1" aria-pressed="${S.coef}">係数まで</button></div></div>
 <div class="shelf">${STAGES.map(([n,c],i)=>{const l=R.filter(r=>r.si==i),g=got(l);return`<button data-s="${i}">${flask(c,g/l.length)}<span class="bd">${n}<small>${g} / ${l.length}</small></span></button>`}).join('')}</div>
 <div style="padding-top:24px"><button class="sub" style="width:100%" id="weak" ${w?'':'disabled'}>${w?`間違えた${w}問を復習する`:'間違えた問題はまだありません'}</button></div>
 <div class="foot"><span id="sv"></span><button id="rs">記録を消す</button></div></div>`);
-onHome=true;note();$('#auto').onclick=()=>start('おまかせ',pick(BASE,10),()=>pick(BASE,10));$('#m-ion').onclick=()=>ionStart();$('#m-col').onclick=()=>start('色あて',pick(COL,10),()=>pick(COL,10));$('#m-kno').onclick=chapters;$('#m-th').onclick=think;$('#m-time').onclick=timeStart;$('#m-nt').onclick=()=>{onHome=false;NOTE(app,'muki',home)};$('#m-mx').onclick=()=>{onHome=false;MIXG(app,'muki',{back:home,xp:p=>{S.xp+=p;save()},best:()=>S.mx||0,setBest:v=>{S.mx=v;save()}})};
+onHome=true;note();$('#auto').onclick=()=>start('おまかせ',pick(BASE,10),()=>pick(BASE,10));$('#m-ion').onclick=()=>ionStart();$('#m-col').onclick=()=>start('色あて',pick(COL,10),()=>pick(COL,10));$('#m-kno').onclick=chapters;$('#m-th').onclick=think;$('#m-time').onclick=timeStart;$('#m-kt').onclick=()=>{if(window.KTOPEN){location.hash='#riron';setTimeout(()=>KTOPEN(),60)}else{try{sessionStorage.setItem('open-kt','1')}catch(e){}location.hash='#riron'}};$('#m-nt').onclick=()=>{onHome=false;NOTE(app,'muki',home)};$('#m-mx').onclick=()=>{onHome=false;MIXG(app,'muki',{back:home,xp:p=>{S.xp+=p;save()},best:()=>S.mx||0,setBest:v=>{S.mx=v;save()}})};
 $('#weak').onclick=()=>start('苦手の復習',mix(weak()).slice(0,10),()=>mix(weak()).slice(0,10));
 [0,1].forEach(v=>$('#lv'+v).onclick=()=>{S.coef=!!v;save();$('#lv0').setAttribute('aria-pressed',!v);$('#lv1').setAttribute('aria-pressed',!!v)});
 on('[data-s]',b=>{const l=R.filter(r=>r.si==b.dataset.s),n=STAGES[b.dataset.s][0];start(n,pick(l,10),()=>pick(l,10))});

@@ -246,42 +246,47 @@ ol .p1,ol .p2,ol .p3{background:var(--soft)}ol .p1 i{background:var(--cr);color:
 <style>.pd{--mut:var(--mute);--fc:var(--mn);--yel:#ffd23f}</style>
 </head><body><p id="boot" class="w" style="padding-block:40px">読み込んでいます…</p><main id="lab-riron" hidden></main><main id="lab-muki" hidden></main><main id="lab-yuki" hidden></main><main id="lab-rank" hidden></main>
 <script>const LABS={};</script>
-<script src="config.js?v=22"></script>
-<script src="cloud.js?v=22"></script>
-<script src="mixg.js?v=22"></script>
-<script src="note.js?v=22"></script>
-<script src="deep.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="cloud.js?v=23"></script>
+<script src="mixg.js?v=23"></script>
+<script src="note.js?v=23"></script>
+<script src="ktchem.js?v=23"></script>
+<script src="chem/kt_chem1.js?v=23"></script>
+<script src="chem/kt_chem2.js?v=23"></script>
+<script src="chem/kt_chem3.js?v=23"></script>
+<script src="chem/kt_chem4.js?v=23"></script>
+<script src="deep.js?v=23"></script>
 <link rel="stylesheet" href="butsuri/katex/katex.min.css?v=3">
 <script defer src="butsuri/katex/katex.min.js?v=3"></script>
-<script src="butsuri/deep.js?v=22"></script>
-<script src="chemdeep.js?v=22"></script>
-<script src="chem/deep_riron.js?v=22"></script>
-<script src="chem/deep_riron2.js?v=22"></script>
-<script src="chem/deep_riron3.js?v=22"></script>
-<script src="chem/deep_riron4.js?v=22"></script>
-<script src="chem/deep_riron5.js?v=22"></script>
-<script src="chem/deep_riron6.js?v=22"></script>
-<script src="chem/deep_riron7.js?v=22"></script>
-<script src="chem/deep_muki.js?v=22"></script>
-<script src="chem/deep_muki2.js?v=22"></script>
-<script src="chem/deep_muki3.js?v=22"></script>
-<script src="chem/deep_muki4.js?v=22"></script>
-<script src="chem/deep_muki5.js?v=22"></script>
-<script src="chem/deep_muki6.js?v=22"></script>
-<script src="chem/deep_yuki.js?v=22"></script>
-<script src="chem/deep_yuki2.js?v=22"></script>
-<script src="chem/deep_extra.js?v=22"></script>
-<script src="chem/deep_extra2.js?v=22"></script>
-<script src="chem/deep_yuki3.js?v=22"></script>
-<script src="chem/deep_yuki4.js?v=22"></script>
-<script src="chem/deep_yuki5.js?v=22"></script>
-<script src="chem/deep_yuki6.js?v=22"></script>
-<script src="chem/deep_yuki7.js?v=22"></script>
+<script src="butsuri/deep.js?v=23"></script>
+<script src="chemdeep.js?v=23"></script>
+<script src="chem/deep_riron.js?v=23"></script>
+<script src="chem/deep_riron2.js?v=23"></script>
+<script src="chem/deep_riron3.js?v=23"></script>
+<script src="chem/deep_riron4.js?v=23"></script>
+<script src="chem/deep_riron5.js?v=23"></script>
+<script src="chem/deep_riron6.js?v=23"></script>
+<script src="chem/deep_riron7.js?v=23"></script>
+<script src="chem/deep_muki.js?v=23"></script>
+<script src="chem/deep_muki2.js?v=23"></script>
+<script src="chem/deep_muki3.js?v=23"></script>
+<script src="chem/deep_muki4.js?v=23"></script>
+<script src="chem/deep_muki5.js?v=23"></script>
+<script src="chem/deep_muki6.js?v=23"></script>
+<script src="chem/deep_yuki.js?v=23"></script>
+<script src="chem/deep_yuki2.js?v=23"></script>
+<script src="chem/deep_extra.js?v=23"></script>
+<script src="chem/deep_extra2.js?v=23"></script>
+<script src="chem/deep_yuki3.js?v=23"></script>
+<script src="chem/deep_yuki4.js?v=23"></script>
+<script src="chem/deep_yuki5.js?v=23"></script>
+<script src="chem/deep_yuki6.js?v=23"></script>
+<script src="chem/deep_yuki7.js?v=23"></script>
 
-<script src="riron.js?v=22"></script>
-<script src="muki.js?v=22"></script>
-<script src="yuki.js?v=22"></script>
-<script src="rank.js?v=22"></script>
+<script src="riron.js?v=23"></script>
+<script src="muki.js?v=23"></script>
+<script src="yuki.js?v=23"></script>
+<script src="rank.js?v=23"></script>
 <script>
 {
 /* 3つのラボの切り替え。各ラボは最初に開いたときに1回だけ起動し、以後は表示・非表示だけを変える */
@@ -300,6 +305,6 @@ else if(LABS[k].show)LABS[k].show();scrollTo(0,pos[k]||0);if(moved){const a=el.q
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#m~'))location.reload();else go()});go();
 }
 {/* 新しい版が出ていたら、古いページのままにせず読み直す（同じ版では1回だけ） */
-const V='22';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(!t||t==V)return;try{const k='lab-upd-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}fetch(location.pathname,{cache:'reload'}).finally(()=>location.reload())}).catch(()=>{})}
+const V='23';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(!t||t==V)return;try{const k='lab-upd-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}fetch(location.pathname,{cache:'reload'}).finally(()=>location.reload())}).catch(()=>{})}
 </script><script defer src="apps.js?v=1"></script>
 </body></html>
