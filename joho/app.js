@@ -435,9 +435,9 @@ function renderKt() {
   view = { type: 'kt' };
   const tbl = b.table ? `<div class="scroll"><table class="ktt"><thead><tr>${b.table.cols.map(c => `<th>${M(c)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r => `<tr>${r.map(c => `<td>${M(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   app.innerHTML = qbar(`<button data-act="quit">やめる</button>`, `<div class="bar"><i id="ktb" style="width:100%"></i></div>`, `<span class="timer" id="ktt">${mmss(b.time || 900)}</span>`) +
-    `<main class="wrap"><p class="meta">${b.mock ? '通し模試' : `共テラン・${F[sess.fid].name}`}（${total}点・${Math.round((b.time || 900) / 60)}分）</p>
+    `<main class="wrap"><p class="meta">${b.mock ? b.title : `共テラン・${F[sess.fid].name}`}（${total}点・${Math.round((b.time || 900) / 60)}分）</p>
     <div class="card"><h2>${M(b.title)}</h2><div>${M(b.intro)}</div>${b.fig ? `<div class="fig" style="background:var(--bg)">${b.fig}</div>` : ''}${tbl}</div>
-    ${b.qs.map((q, j) => `${q.pre || ''}<section class="ktq" id="ktq${j}"><p class="ktn">問${j + 1}<small>（${q.pt}点）</small></p><div class="qt">${M(q.q.replace(/^問\s*\d+\s*/, ''))}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}
+    ${b.qs.map((q, j) => `${q.pre || ''}<section class="ktq" id="ktq${j}"><p class="ktn">${q.k || '問' + (j + 1)}<small>（${q.pt}点）</small></p><div class="qt">${M(q.q.replace(/^問\s*\d+\s*/, ''))}</div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}
       <div class="ch ktc">${q.c.map((x, k) => `<button data-act="kta" data-q="${j}" data-k="${k}" aria-pressed="false"><span class="mk">${MARU[k]}</span><span>${M(x)}</span></button>`).join('')}</div></section>`).join('')}
     <p class="tag" id="ktn" style="text-align:center">解答 0 / ${b.qs.length}</p>
     <button class="cta" data-act="ktgo" style="margin:6px 0 48px">採点する</button></main>`;
@@ -456,16 +456,16 @@ function gradeKt(timeUp) {
   const res = b.qs.map((q, j) => { const ok = s.ans[j] === q.a; if (ok) score += q.pt; return ok; });
   res.forEach((ok, j) => record(b.qs[j].rid || b.id + '-q' + (j + 1), ok));
   const prev = S.kt[b.id];
-  S.kt[b.id] = Math.max(prev == null ? -1 : prev, score); save();
+  S.kt[b.id] = Math.max(prev == null ? -1 : prev, score); if (b.yoso) yosoMark(b, res); save();
   const used = Math.min((Date.now() - s.t0) / 1000, b.time || 900);
   sess = { ...s, kind: 'kt-end' };
   view = { type: 'result' };
   app.innerHTML = qbar(`<button data-act="${b.mock ? 'home' : 'kts'}">戻る</button>`, `<div class="bar"><i style="width:${score / total * 100}%"></i></div>`, `<span class="pt">${score}点</span>`) +
     `<main class="wrap"><p class="meta">${b.mock ? '' : '共テラン・'}${M(b.title)}</p><div class="big">${score} / ${total}点</div>
-    <p>${timeUp ? '時間切れです。' : ''}かかった時間 ${mmss(used)}。${prev != null && prev >= 0 ? (score > prev ? '自己ベストを更新しました。' : `自己ベストは ${prev}点です。`) : ''}</p>
-    ${b.qs.map((q, j) => `<div class="miss"><div class="qq">問${j + 1}　<span class="${res[j] ? 'okc' : 'ngc'}">${res[j] ? '○' : '×'}</span>　<small>（${q.pt}点）</small></div>
+    <p>${timeUp ? '時間切れです。' : ''}かかった時間 ${mmss(used)}。${prev != null && prev >= 0 ? (score > prev ? '自己ベストを更新しました。' : `自己ベストは ${prev}点です。`) : ''}</p>${b.yoso ? yosoSum(b, res) : ''}
+    ${b.qs.map((q, j) => `<div class="miss">${q.hd ? `<h2 class="sec">${q.hd}</h2>` : ''}<div class="qq">${q.k || '問' + (j + 1)}　<span class="${res[j] ? 'okc' : 'ngc'}">${res[j] ? '○' : '×'}</span>　<small>（${q.pt}点）</small></div>
       <p>あなた：${s.ans[j] >= 0 ? MARU[s.ans[j]] + ' ' + M(q.c[s.ans[j]]) : '未解答'}<br>正解：${MARU[q.a]} ${M(q.c[q.a])}</p><p style="color:var(--mut)">${M(q.e)}</p></div>`).join('')}
-    <div class="two-b"><button class="ghost" data-act="${b.mock ? 'home' : 'kts'}">${b.mock ? '戻る' : 'ほかの大問'}</button><button class="cta" data-act="${b.mock ? 'mock' : 'kt'}" data-id="${b.id}">${b.mock ? '別の組合せで' : 'もう一度'}</button></div></main>`;
+    <div class="two-b"><button class="ghost" data-act="${b.mock ? 'home' : 'kts'}">${b.mock ? '戻る' : 'ほかの大問'}</button><button class="cta" data-act="${b.yoso ? 'ym' : b.mock ? 'mock' : 'kt'}" data-id="${b.id}">${b.yoso ? 'もう一度' : b.mock ? '別の組合せで' : 'もう一度'}</button></div></main>`;
   window.scrollTo(0, 0);
 }
 
@@ -1003,9 +1003,40 @@ const kcBar = () => !FB ? '' : FBS.state === 'out' ? '<p class="tag"><a href="#r
   : kc.st === 'none' ? `<p class="tag"><a href="${KCU}">京大クラブ</a>に同じIDで登録すると、過去問と実戦問題の点数がそのまま記録されます。</p>`
     : kc.st === 'in' ? `<button class="kcb" data-act="pxk" aria-pressed="${!kcOff()}"><span><b>京大クラブにも記録する</b><small>採点を終えると、情報Ⅰの点として順位に入ります。</small></span><i>${kcOff() ? 'オフ' : 'オン'}</i></button><p class="tag"><a href="${KCU}">京大クラブを開く</a></p>` : '';
 const kcTag = e => { const c = kcRec(e.id); return !c || c.s == null ? '' : c.s === pscore(e) ? '　京大クラブに記録ずみ' : `　京大クラブは${c.s}点`; };
+// ===== 今年の予想（data/yoso.js） =====
+// 模試の間違いは、過去問と同じ形（S.px['y27|大問記号']）で単元に結びつける
+const YO = JOHO.yoso, YE = YO ? [{ id: 'y27', name: '2027年 予想模試', pn: '', q: YO.parts.flatMap(p => p.qs.map(q => [p.sec, q.k, '', q.pt, q.u, q.w, {}])) }] : [];
+const yosoN = YO ? YE[0].q.length : 0, OFF = PAST.filter(e => !/^sd/.test(e.id));
+function yosoMark(b, res) {
+  const t = Date.now();
+  res.forEach((ok, j) => { const k = pkey(YE[0], YE[0].q[j]), o = S.px[k]; if (!ok || (o && o[0])) S.px[k] = ok ? [0, 0, t, 0, ''] : [2, o ? o[1] : 0, t, 0, o ? o[4] : '']; });
+}
+function yosoSum(b, res) {
+  let i = 0;
+  return `<ul class="kv">${YO.parts.map(p => { const g = p.qs.reduce((a, q) => a + (res[i++] ? q.pt : 0), 0); return `<li><span>${p.no}　${p.t}</span><b>${g} / ${p.pt}点</b></li>`; }).join('')}</ul><p class="tag">間違えた設問は、「過去問」タブの「間違いと知識の結びつき」に入れました。</p>`;
+}
+function startYoso() {
+  const b = { id: 'y27', mock: true, yoso: true, title: YE[0].name, time: 3600, intro: '大問4つ、100点満点、60分です。過去5回の出題をもとに作った新作の問題です。どの大問から解いてもかまいません。',
+    qs: YO.parts.flatMap(p => p.qs.map((q, i) => ({ ...q, rid: `y27-${p.sec}${q.k}`, hd: i ? '' : `${p.no}　${p.t}`, pre: (i ? '' : `<div class="card yc"><h2>${p.no}　${p.t}（${p.pt}点）</h2><div>${p.intro}</div></div>`) + (q.pre ? `<div class="yp">${q.pre}</div>` : '') }))) };
+  sess = { kind: 'kt', b, fid: FIELDS[0], ans: b.qs.map(() => -1), t0: Date.now(), end: Date.now() + 3600e3, timer: 0, back: 'past' };
+  sess.timer = setInterval(ktTick, 250); renderKt();
+}
+const yosoBar = () => !YO ? '' : `<h2 class="sec">2027年 本試験のガチ予想</h2><div class="modes"><button class="mode wide big1" data-act="ym"><span class="bi">${IC.kt}</span><span><b>予想模試</b><small>新作${yosoN}問・100点・60分${S.kt.y27 >= 0 ? `　最高 ${S.kt.y27}点` : ''}</small></span></button><button class="mode wide" data-act="yg">${IC.fig || IC.kt}<span><b>何が出るか</b><small>大問ごとの本命・対抗・穴と、その根拠</small></span></button></div>`;
+function renderGuess() {
+  view = { type: 'list' }; const pts = {}; for (const e of OFF) for (const q of e.q) for (const u of q[4].split(' ')) (pts[u] = pts[u] || {})[e.id] = (pts[u][e.id] || 0) + q[3];
+  const us = Object.keys(UN), sum = u => OFF.reduce((a, e) => a + ((pts[u] || {})[e.id] || 0), 0), top = us.filter(u => pts[u]).sort((a, b) => Object.keys(pts[b]).length - Object.keys(pts[a]).length || sum(b) - sum(a)).slice(0, 12), no = us.filter(u => !pts[u] && !/＋α/.test(UN[u].u.name));
+  const link = u => `<button data-act="weak" data-f="${UN[u].fid}" data-u="${u}">${UN[u].u.name}</button>`, SN = { sm: '試作', r7t: "25追", r7h: "25本", r8t: "26追", r8h: "26本" }, E = ['sm', 'r7h', 'r7t', 'r8h', 'r8t'];
+  app.innerHTML = qbar('<button data-act="home">戻る</button>', '<b style="flex:1">2027年 本試験の予想</b>', '') + `<main class="wrap"><p class="meta">試作問題と、2025年・2026年の本試験と追試験の5回について、配点を単元ごとに数えて決めました。予想なので、出題を約束するものではありません。単元の名前を押すと、10問解けます。</p>
+    <button class="cta" data-act="ym">予想模試を解く　100点・60分</button>
+    <div class="card"><h2>全体の形</h2><p style="margin:0">大問4つ、100点、60分は変わらない見込みです。平均点は2025年が69.26点、2026年が56.59点で、答える欄は51から60に増えました。60前後の量を、時間内に解く準備をしておくと安心です。</p></div>
+    ${YO.guess.map(g => `<section class="yg"><h2 class="sec">${g[0]}<small>${g[1]}</small></h2>${g[2].map(x => `<div class="yr ${x[0]}"><i>${YO.marks[x[0]]}</i><div><b>${x[1]}</b><p>${x[2]}</p><div class="yl">${x[3].map(link).join('')}</div></div></div>`).join('')}</section>`).join('')}
+    <h2 class="sec">よく出ている単元</h2><p class="tag">数字は、その単元が関係した設問の配点の合計です。1つの設問が2つの単元に入ることもあります。</p><div class="scroll"><table class="ktt yt"><thead><tr><th>単元</th>${E.map(i => `<th>${SN[i]}</th>`).join('')}</tr></thead><tbody>${top.map(u => `<tr><td>${UN[u].u.name}</td>${E.map(i => { const v = (pts[u] || {})[i] || 0; return `<td style="background:color-mix(in srgb,var(--yel) ${Math.min(80, v * 5)}%,var(--bg))${v >= 7 ? ';color:#2a0a1d' : ''}">${v || '−'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+    <h2 class="sec">5回で1点も出ていない単元</h2><p class="tag">教科書の内容なので、第1問に入る可能性があります。直前の確認に使ってください。</p><div class="yl" style="margin-bottom:48px">${no.map(link).join('')}</div></main>`;
+  window.scrollTo(0, 0);
+}
 function pxAll() {
   const a = [];
-  for (const e of PAST) for (const q of e.q) { const k = pkey(e, q), s = pst(k); if (s[0]) a.push({ k, e: e.name, at: `${PSEC[q[0]]}　${q[1]}`, us: q[4].split(' '), w: q[5], pt: lost(q, s[0]), why: s[1], c: s[3], m: s[4], pg: `${e.pn} ${q[6].p}ページ`, ts: s[2] }); }
+  for (const e of [...PAST, ...YE]) for (const q of e.q) { const k = pkey(e, q), s = pst(k); if (s[0]) a.push({ k, e: e.name, at: `${PSEC[q[0]]}　${q[1]}`, us: q[4].split(' '), w: q[5], pt: lost(q, s[0]), why: s[1], c: s[3], m: s[4], pg: q[6].p ? `${e.pn} ${q[6].p}ページ` : '', ts: s[2] }); }
   for (const [k, s] of Object.entries(S.pc)) if (s[5] < 2 && UN[s[1]]) a.push({ k, own: 1, e: s[0], at: '', us: [s[1]], w: '', pt: 0, why: s[3], c: s[5], m: s[2], pg: '', ts: s[4] });
   return a;
 }
@@ -1033,7 +1064,7 @@ function renderPast() {
       <button class="cta" data-act="weak" data-f="${n.fid}" data-u="${r.u}">この単元を10問解く</button></details>`; }))}
     <h2 class="sec">間違えた理由</h2><ul class="kv">${why.map(w => `<li><span>${w[0]}</span><b>${w[1]}問</b></li>`).join('')}</ul>` : '<p class="tag">間違いを登録すると、単元ごとの失点と、必要だった知識がここに並びます。</p>'}`;
   app.innerHTML = header('past', `<h1 class="ttl">過去問</h1><p class="hp">${pxLeft() || '間違えた問題を登録すると、足りない知識が単元ごとに集まります。'}</p>`) + `<main class="wrap">
-    ${rows.length ? map + exams : exams + map}
+    ${yosoBar()}${rows.length ? map + exams : exams + map}
     ${done.length ? `<details class="dt"><summary>解き直して正解した問題　${done.length}問</summary><ul class="pl">${done.map(pxMiss).join('')}</ul></details>` : ''}
     <details class="dt" id="pxadd" ${pxF ? 'open' : ''}><summary>一覧にない問題を登録する</summary><p class="tag">ほかの模試や問題集の間違いも、単元に結びつけて残せます。</p>
       <label class="fl">冊子と問題番号<input id="pcn" maxlength="40" placeholder="例：実戦問題 第3回 第2問ア" autocomplete="off"></label>
@@ -1253,6 +1284,8 @@ app.addEventListener('click', e => {
     case 'cnext': sess.i++; nextStep(); break;
     case 'attack': startAttack(); break;
     case 'aans': attackAns(+b.dataset.j); break;
+    case 'ym': if (sess && sess.timer) clearInterval(sess.timer); startYoso(); break;
+    case 'yg': renderGuess(); break;
     case 'mock': if (sess && sess.timer) clearInterval(sess.timer); startMock(); break;
     case 'dset': S.pg.data = [DS[+b.dataset.i][1], Date.now()]; save(); document.getElementById('dta').value = S.pg.data[0]; dataView(); break;
     case 'tolab': { const c = sess.res[+b.dataset.i].c, go = () => { S.pg.prog = [c.run, Date.now()]; save(); labT = 'prog'; P = null; sess = null; if (curF() === 'ch5') renderLab(); else { pending = renderLab; location.hash = 'ch5'; } }; const old = S.pg.prog; if (!old || old[0] === c.run || SAMP.prog.some(x => x[1] === old[0])) go(); else ask('プログラミング工房に書いてあるプログラムを、この問題のものに置き換えますか？', '置き換える', go); break; }
