@@ -27,9 +27,9 @@ U.forEach(u=>{
  u.words=[];
  u.terms.forEach(x=>{x.u=u;if(!TERM.has(x.t))TERM.set(x.t,x);const q={t:'w',q:x.m,a:x.t,f:u.f,u,src:'用語',name:u.name,key:'w'+x.t};reg(q);x.q=q;u.words.push(q)});
 });
-const OLDS=OLD.stages.map(S=>{const o={id:S.id,f:S.f,name:S.name,tip:S.tip,src:S.src,items:[]};S.qs.forEach((x,i)=>{const [t,q,a]=x;const y=t==='o'?{t,q,a:!!a,e:x[3]}:t==='s'?{t,q,items:a,e:x[3]}:{t:'m',q,a,w:x[3],e:x[4],fixed:x[5]||0};Object.assign(y,{f:S.f,S:o,src:S.src==='共テ対策'?'共テ形式':'失点した論点',name:S.name,key:'o'+S.id+':'+i+q,oid:S.id+':'+(t==='s'?'s':'')+i});reg(y);o.items.push(y);
- /* 失点した論点は、合う単元の問題の中に入れる */
- const M=OMAP[S.id];if(M){const [b,...m]=M.split(' ');const h=m.map(z=>z.split(':')).find(z=>z[0].split(',').includes(String(i)));y.u=U.find(u=>u.id===(h?h[1]:b));y.f=y.u.f;y.name=y.u.name;y.src='失点した論点';y.u.items.push(y)}});return o});
+const OLDS=OLD.stages.map(S=>{const o={id:S.id,f:S.f,name:S.name,tip:S.tip,src:S.src,items:[]};S.qs.forEach((x,i)=>{const [t,q,a]=x;const y=t==='o'?{t,q,a:!!a,e:x[3]}:t==='s'?{t,q,items:a,e:x[3]}:{t:'m',q,a,w:x[3],e:x[4],fixed:x[5]||0};Object.assign(y,{f:S.f,S:o,src:S.src==='共テ対策'?'共テ形式':'論点',name:S.name,key:'o'+S.id+':'+i+q,oid:S.id+':'+(t==='s'?'s':'')+i});reg(y);o.items.push(y);
+ /* 「85点への道」の論点は、合う単元の問題の中に入れる */
+ const M=OMAP[S.id];if(M){const [b,...m]=M.split(' ');const h=m.map(z=>z.split(':')).find(z=>z[0].split(',').includes(String(i)));y.u=U.find(u=>u.id===(h?h[1]:b));y.f=y.u.f;y.name=y.u.name;y.src='論点';y.u.items.push(y)}});return o});
 for(const t in OLD.G)if(!TERM.has(t)&&![...TERM.keys()].some(k=>k.includes(t)&&t.length>2))TERM.set(t,{t,m:OLD.G[t],u:null});
 const stem=s=>s.replace(/（.*?）/g,'');
 /* 用語問題の誤答：同じ単元から。名前が似すぎるものや、説明に出てくる語は外す */
@@ -38,7 +38,7 @@ function termOpts(q){const a=stem(q.a);const c=shuffle(q.u.terms.filter(x=>x.t!=
 
 /* ---------- 記録 ---------- */
 const KEY='seikei-100';
-const blank=()=>({q:{},star:{},ct:[],read:{},day:{},goal:20,imp:0,reset:0,sess:null,sT:0,w:{}});
+const blank=()=>({q:{},star:{},ct:[],read:{},day:{},goal:20,imp:0,reset:0,sess:null,sT:0,w:{},px:{},pd:{},pc:{}});
 const norm=v=>Object.assign(blank(),v&&typeof v==='object'&&v.q?v:{});
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ldel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 let uid=lget('seikei-uid')||'';const lkey=()=>KEY+(uid?'@'+uid:'');
@@ -56,7 +56,7 @@ function merge(a,b){a=norm(a);b=norm(b);const o=blank();o.reset=Math.max(a.reset
  for(const x of[a,b]){if(x.reset<o.reset)x.q={};for(const k in x.q){const c=o.q[k],r=x.q[k];if(!c||r[2]>c[2]||(r[2]===c[2]&&r[1]>c[1]))o.q[k]=r}
   for(const k in x.star){if(!(k in o.star)||Math.abs(x.star[k])>Math.abs(o.star[k]))o.star[k]=x.star[k]}
   for(const k in x.read)o.read[k]=Math.max(x.read[k],o.read[k]||0);
-  for(const k in x.day){const d=o.day[k]||[0,0],e=x.day[k];o.day[k]=[Math.max(d[0],e[0]),Math.max(d[1],e[1])]}o.imp=Math.max(o.imp,x.imp);for(const k in x.w){const c=o.w[k];if(!c||x.w[k][2]>c[2])o.w[k]=x.w[k]}}
+  for(const k in x.day){const d=o.day[k]||[0,0],e=x.day[k];o.day[k]=[Math.max(d[0],e[0]),Math.max(d[1],e[1])]}o.imp=Math.max(o.imp,x.imp);for(const[n,i] of[['w',2],['px',2],['pd',1],['pc',4]])for(const k in x[n]){const c=o[n][k];if(!c||x[n][k][i]>c[i])o[n][k]=x[n][k]}}
  const seen=new Set();o.ct=[...a.ct,...b.ct].filter(x=>!seen.has(x.t)&&seen.add(x.t)).sort((x,y)=>y.t-x.t).slice(0,40);
  const n=(b.gT||0)>(a.gT||0)?b:a;o.goal=n.goal;o.gT=n.gT||0;const s=b.sT>a.sT?b:a;o.sess=s.sess;o.sT=s.sT;return o}
 
@@ -114,7 +114,7 @@ const OQ=new Map(ALL.filter(q=>q.oid).map(q=>[q.oid,q]));
 const toMin=t=>Math.max(0,Math.floor(((t||0)-T0)/6e4));
 /* 85点アプリの単語と、同じ意味の用語を探す */
 const sameTerm=w=>TERM.has(w)?w:[...TERM.keys()].find(k=>stem(k)===w||k.includes('（'+w+'）'))||null;
-function take85(o){
+function take85(o,lost){
  if(!o||typeof o!=='object'||!o.q||typeof o.q!=='object')throw Error('form');
  let n=0,ok=0,ng=0,w=0;
  for(const k in o.q){const q=OQ.get(k),r=o.q[k];if(!q||!r||!(r.seen||r.ok||r.miss))continue;const a=toMin(r.at),c=st.q[q.id],m=[Math.min(9,r.ok||0),r.miss||0,a];
@@ -123,14 +123,18 @@ function take85(o){
   const memo=String(d.memo||'').slice(0,500);
   if(t){const now=st.star[t];if(!now||Math.abs(now)<=at)st.star[t]=at;if(memo&&(!st.w[t]||at>=st.w[t][2]))st.w[t]=['',memo,toMin(d.u||d.t)]}
   else{st.w[k]=[String(d.mean||OLD.G[k]||'').slice(0,500),memo,toMin(d.u||d.t)];const now=st.star[k];if(!now||Math.abs(now)<=at)st.star[k]=at}}
- st.imp=Date.now();save();return{n,ok,ng,w}}
+ let l=0;if(lost){const cl=id=>{const S=stageQs(id);return S.length&&S.filter(q=>o.q[q.oid]&&(o.q[q.oid].ok||0)>=2).length/S.length>=.8?1:0};
+  for(const x of window.LOST85||[]){l++;if(x.length===2){const p=st.px[x[0]];if(!p||(!p[0]&&!p[2])||!p[2])st.px[x[0]]=[1,0,mins(),cl(x[1]),''];else if(!p[0])l--}
+   else{const id='85'+hid(x[0]);if(!st.pc[id]){const S=OLDS.find(o=>o.id===x[1]);st.pc[id]=[x[0],S.items[0].u.id,'論点：'+S.name,0,mins(),cl(x[1]),x[1],x[2]]}}}}
+ st.imp=Date.now();save();return{n,ok,ng,w,l}}
 const wordOf=t=>{const x=TERM.get(t),m=st.w[t];return x?{...x,memo:m&&m[1]}:m?{t,m:m[0]||'（意味は未登録）',memo:m[1],u:null}:null};
 function importPage(msg){screen='import';
  const ta=el('textarea');ta.rows=6;ta.placeholder='ここに貼り付け';ta.setAttribute('aria-label','85点への道でコピーした記録');
  const out=el('div','fb');out.hidden=true;out.setAttribute('role','status');
- const run=t=>{out.hidden=false;out.classList.remove('ng');try{const i=t.indexOf('{'),j=t.lastIndexOf('}');const r=take85(JSON.parse(t.slice(i,j+1)));out.replaceChildren(el('strong',null,'取り込みました'),`問題 ${r.n}問（⭕${r.ok}・❌${r.ng}）と、単語帳 ${r.w}語。`);ta.value=''}catch(e){out.classList.add('ng');out.replaceChildren(el('strong',null,'読み込めませんでした'),'「記録を書き出す」でコピーした文字を、最初から最後まで貼り付けてください。')}out.scrollIntoView({block:'nearest'})};
- const x=[back('ホームへ',home),el('h1',null,'85点への道から引き継ぐ'),el('div','sub','問題ごとの正誤・間違えた回数と、単語帳（メモも）を取り込みます。何度やっても大丈夫で、新しいほうの記録が残ります。')];
+ const run=t=>{out.hidden=false;out.classList.remove('ng');try{const i=t.indexOf('{'),j=t.lastIndexOf('}');const r=take85(JSON.parse(t.slice(i,j+1)),ck.checked);out.replaceChildren(el('strong',null,'取り込みました'),`問題 ${r.n}問（⭕${r.ok}・❌${r.ng}）、単語帳 ${r.w}語${r.l?`、失点した論点 ${r.l}か所`:''}。`);ta.value=''}catch(e){out.classList.add('ng');out.replaceChildren(el('strong',null,'読み込めませんでした'),'「記録を書き出す」でコピーした文字を、最初から最後まで貼り付けてください。')}out.scrollIntoView({block:'nearest'})};
+ const x=[back('ホームへ',home),el('h1',null,'85点への道から引き継ぐ'),el('div','sub','問題ごとの正誤・間違えた回数、単語帳（メモも）、失点した論点を取り込みます。何度やっても大丈夫で、新しいほうの記録が残ります。')];
  const L=(()=>{try{const o=JSON.parse(lget('jakuten-v1'));return o&&o.q&&(Object.keys(o.q).length||Object.keys(o.words||{}).length)?o:null}catch(e){return null}})();
+ const ck=el('input');ck.type='checkbox';ck.checked=true;const cl=el('label','ckl');cl.append(ck,el('span',null,'失点した論点（2018〜2026年の過去問と模試）も引き継ぐ'));x.push(cl);
  x.push(el('div','lab','ボタンで取り込む'));
  if(L)x.push(btn('main',`この端末の記録を取り込む（${Object.keys(L.q).length}問・${Object.keys(L.words||{}).length}語）`,()=>run(JSON.stringify(L))));
  if(user)x.push(btn(L?'plain':'main','同じIDのクラウドの記録を取り込む',async e=>{const b=e.target;b.disabled=true;try{const s=await F.getDoc(ref('koukyo'));if(s.exists())run(s.data().json);else{out.hidden=false;out.textContent='このIDには、85点への道の記録がありませんでした。'}}catch(z){out.hidden=false;out.classList.add('ng');out.textContent='通信できませんでした。もう一度押してください。'}b.disabled=false}));
@@ -146,6 +150,14 @@ const SHAPES={公共:'<circle cx="20" cy="26" r="8"/><circle cx="40" cy="20" r="
  融合:'<circle cx="29" cy="40" r="24" opacity=".75"/><circle cx="51" cy="40" r="24" opacity=".75"/>',
  今日:'<rect x="12" y="14" width="56" height="56" rx="8" opacity=".9"/><path d="M26 42l10 10 20-22" fill="none" stroke="var(--card)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'};
 const illo=(f,r)=>{const id='k'+Object.keys(SHAPES).indexOf(f);return `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><clipPath id="${id}"><rect x="0" y="${80-80*r}" width="80" height="${80*r+1}"/></clipPath></defs><g fill="currentColor" opacity=".18">${SHAPES[f]}</g><g fill="currentColor" clip-path="url(#${id})">${SHAPES[f]}</g></svg>`};
+/* 紙幣の地模様（彩紋）。細い曲線を少しずつずらして重ねる */
+const GUI=(()=>{const P=(R,k,a,n,ph)=>{let d='';for(let i=0;i<=n;i++){const t=i/n*Math.PI*2,q=R+a*Math.sin(k*t+ph);d+=(i?'L':'M')+(q*Math.cos(t)).toFixed(1)+' '+(q*Math.sin(t)).toFixed(1)}return `<path d="${d}Z"/>`};
+ let a='',b='';for(let i=0;i<9;i++)a+=P(78,12,20,240,i*.35);for(let i=0;i<7;i++)b+=P(38,8,13,160,i*.4);
+ let w='';for(let i=0;i<9;i++){let d='M-300 '+(118+i*3);for(let x=-300;x<=140;x+=8)d+=`L${x} ${(118+i*3+7*Math.sin(x/26+i*.42)).toFixed(1)}`;w+=`<path d="${d}"/>`}
+ return `<svg class="gui" viewBox="-330 -92 440 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".7">${a}${b}${w}</g></svg>`})();
+/* 進み具合の輪 */
+const ring=(r,t)=>{const e=el('span','ring');const c=2*Math.PI*17;e.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17" stroke-dasharray="${(c*r).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${t}</b>`;return e};
+const theme=f=>{app.style.setProperty('--fc',FCOL[f]||'var(--acc)')};
 const STL={n:'解いてない',a:'1回⭕',d:'完了（2回⭕）',x:'間違え'};
 const legend=qs=>{const c={n:0,a:0,d:0,x:0};qs.forEach(q=>c[stt(q)]++);const l=el('div','leg');for(const k in STL){const s=el('span');s.innerHTML=`<i class="dot ${k}"></i>${STL[k]} ${c[k]}`;l.append(s)}return l};
 const dots=qs=>{const d=el('div','dots');qs.forEach(q=>d.append(el('i','dot '+stt(q))));return d};
@@ -178,18 +190,19 @@ const units=f=>U.filter(u=>u.f===f);
 const daysLeft=()=>Math.max(0,Math.ceil((EXAM-new Date(new Date().setHours(0,0,0,0)))/864e5));
 function setSess(s){st.sess=s;st.sT=Date.now();save()}
 function home(){
- screen='home';const h=el('h1');h.innerHTML='公共政治経済<b>100点への道</b>';
+ screen='home';theme(tab);const n0=ALL.filter(done).length,pc=n0/ALL.length*100,[c0]=dayN();
+ const h=el('header','hero');h.innerHTML=GUI+`<div class="ht"><h1><small>公共政治経済</small>100点への道</h1><div class="hd"><span>共通テストまで</span><b>${daysLeft()}<i>日</i></b></div></div><div class="hs"><div><b>${pc.toFixed(pc<10?1:0)}<i>%</i></b><span>完了 ${n0} / ${ALL.length}</span></div><div><b>${c0}<i>/${st.goal}</i></b><span>今日の問題</span></div><div><b>${pAll().filter(x=>!x.c).length}</b><span>過去問の失点</span></div></div><div class="hb"><i style="width:${Math.max(1,pc)}%"></i></div>`;
  const fl=el('div','flasks');
- [...FIELDS,'今日'].forEach(f=>{const r=f==='今日'?Math.min(1,dayN()[0]/st.goal):frac(fieldQ(f));const b=btn('flask'+(tab===f?' sel':''),null,()=>{tab=f;home()});b.style.color=f==='今日'?'var(--acc)':FCOL[f];b.innerHTML=illo(f,r);b.setAttribute('aria-pressed',tab===f);const t=el('b',null,f);t.style.color='var(--ink)';b.append(t,el('span','sub',f==='今日'?dayN()[0]+'問':Math.round(r*100)+'%'));fl.append(b)});
+ [...FIELDS,'今日'].forEach(f=>{const r=f==='今日'?Math.min(1,dayN()[0]/st.goal):frac(fieldQ(f));const b=btn('flask'+(tab===f?' sel':''),null,()=>{tab=f;home()});b.style.color=f==='今日'?'var(--acc)':FCOL[f];b.style.setProperty('--fc',f==='今日'?'var(--acc)':FCOL[f]);b.innerHTML=illo(f,r);b.setAttribute('aria-pressed',tab===f);const t=el('b',null,f);t.style.color='var(--ink)';b.append(t,el('span','sub',f==='今日'?dayN()[0]+'問':Math.round(r*100)+'%'));fl.append(b)});
  const s=st.sess;const go=s&&s.i<s.q.length?btn('main',`続きから：${s.title}（${s.i+1}/${s.q.length}）`,()=>play(s.q.map(x=>typeof x==='string'?BYID.get(x):x).filter(Boolean),s.title,s)):null;
- show(h,el('div','sub','解説で理由までわかり、問題で2回連続⭕にすると「完了」。間違いを1つずつ消して、100点を目指そう。'),syncLine(),go,fl,tab==='今日'?todayPanel():fieldPanel(tab));
+ show(h,syncLine(),go,fl,tab==='今日'?todayPanel():fieldPanel(tab));
 }
 function todayPanel(){
  const d=el('div');const n=ALL.filter(done).length,left=daysLeft(),[cnt,ok]=dayN();
- const c=el('div','card cnt');c.innerHTML=`<span class="sub">共通テストまで</span><b>${left}</b><span class="sub">日</span><b style="font-size:26px">${Math.round(n/ALL.length*100)}</b><span class="sub">%完了</span>`;d.append(c);
+
  const dueQ=ALL.filter(q=>due(q)&&!(rec(q)[0]>=5)).sort((a,b)=>rec(a)[0]-rec(b)[0]||rec(b)[1]-rec(a)[1]);
- d.append(el('div','lab','今日のメニュー'));
- const step=(i,t,s,f,dn)=>{const b=btn('plan'+(dn?' dn':''),null,f);const k=el('i',null,dn?'✓':i),x=el('span',null,t);x.append(el('small',null,s));b.append(k,x);d.append(b)};
+ d.append(el('div','lab','今日のメニュー'));const mn=el('div','ledger');d.append(mn);
+ const step=(i,t,s,f,dn)=>{const b=btn('plan'+(dn?' dn':''),null,f);const k=el('i',null,dn?'✓':i),x=el('span',null,t);x.append(el('small',null,s));b.append(k,x);mn.append(b)};
  step(1,`忘れかけを復習（${dueQ.length}問）`,dueQ.length?'間違えた問題と、日にちがたった問題から20問':'今は復習する問題がない',()=>dueQ.length?play(shuffle(dueQ.slice(0,20)),'復習'):0,!dueQ.length);
  step('★',`過去問で抜けていた知識（${PRI.filter(done).length}/${PRI.length}語）`,'過去問と照らして見つけた、落としやすい用語。最初にここから',()=>play(order(PRI).slice(0,20),'抜けていた知識'),PRI.every(done));
  const nu=nextUnit();
@@ -199,6 +212,7 @@ function todayPanel(){
  step(5,'共テ模試（32問・60分・100点）',st.ct.filter(x=>x.f==='模試')[0]?`最高 ${Math.max(...st.ct.filter(x=>x.f==='模試').map(x=>x.s))}点`:'知識・資料・計算をまぜた本番形式',mockIntro,false);
  const g=el('div','panel');g.append(el('div','sub','1日の目標。2次試験の勉強時間を残せる量にしよう。'));const ch=el('div','chips');[10,20,40,60,100].forEach(v=>ch.append(btn('chip'+(st.goal===v?' on':''),v+'問',()=>{st.goal=v;st.gT=Date.now();save();home()})));g.append(ch);
  const core=ALL.filter(q=>q.src!=='用語'&&!done(q)).length;g.append(el('div','sub',left&&core?`残りは問題${core}問と用語${ALL.length-n-core}語。本番まで${left}日なので、全部を目指すより、★→次の単元→復習の順に進めるのが効率的。単元は、失点しやすい順に出る。`:''));d.append(g);
+ const pm=pAll().filter(x=>!x.c).length;step('過','過去問の間違いを登録',pm?`登録した間違い${pm}問に関係する、アプリの問題を解ける`:'間違えた設問を選ぶと、同じ知識を問う問題が集まる',pastPage,false);
  d.append(el('div','lab','弱点'));
  const miss=ALL.filter(q=>rec(q)[1]>0&&!done(q)).sort((a,b)=>rec(b)[1]-rec(a)[1]);const p=el('div','pair');p.append(btn('plain',`間違いノート（${miss.length}）`,()=>missPage(miss)),btn('plain',`単語帳（${Object.keys(st.star).filter(starOn).length}語）`,starPage));d.append(p);
  const weak=U.filter(u=>u.items.concat(u.words).some(q=>st.q[q.id])).map(u=>{const a=u.items.concat(u.words).filter(q=>st.q[q.id]);return[u,a.filter(q=>rec(q)[0]===0).length/a.length]}).filter(x=>x[1]>=.25).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -211,7 +225,7 @@ function todayPanel(){
  if(sync==='rule'){const r=el('div','sub');r.innerHTML='管理者は<a href="../rules.html">ルールのページ</a>から、新しいルールを公開してください。';a.append(r)}
  if(user){a.append(btn('plain','ログアウト',async()=>{await push();await F.signOut(auth);ldel('seikei-uid');location.reload()}))}else a.append(btn('plain','ログイン・登録',login));
  d.append(a);
- d.append(btn('plain','85点への道から、正誤と単語帳を取り込む',()=>importPage()));
+ d.append(btn('plain','85点への道から、正誤・単語帳・失点を取り込む',()=>importPage()));
  let arm=false;const rs=btn('plain sub','この端末と、アカウントの記録を消す',()=>{if(!arm){arm=true;rs.textContent='もう一度押すと、全部消えます';return}const g=st.goal;st=blank();st.goal=g;st.reset=Date.now();st.sT=Date.now();save();home()});d.append(rs);
  return d}
 /* 失点が多く、配点の大きい単元から */
@@ -219,24 +233,30 @@ const ORDER='e5 i1 x1 p5 e4 i3 i4 e2 p9 p6 p10 i5 e8 e9 e3 e6 p8 i2 p4 x2 k3 k2 
 const nextUnit=()=>{const o=U.filter(u=>frac(u.items)<1).sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));return o.find(u=>st.read[u.id])||o[0]};
 /* 過去問と照らして見つけた、抜けやすい知識 */
 const PRI='パグウォッシュ会議|ASEAN地域フォーラム|名古屋議定書|累積債務問題|重債務貧困国|資源ナショナリズム|ねじれ国会|株式の持ち合い|損失補償|合区|法定外税|エスノセントリズム|旧優生保護法違憲判決|欧州中央銀行|保護する責任|拘禁刑|相対的貧困率|貸借対照表|GDPデフレーター|実質金利|ISバランス|国内総支出（GDE）|ローレンツ曲線|購買力平価|国籍法違憲判決|婚外子相続分違憲決定|再婚禁止期間違憲判決|成年後見制度|消費性向|労働審判|36協定|M字カーブ|ユニオン・ショップ|高度プロフェッショナル制度|共通だが差異ある責任|ケネディ・ラウンド|東京ラウンド|ウルグアイ・ラウンド|ドーハ・ラウンド|ルワンダ内戦|コソボ紛争|クルド人|カシミール紛争|ロヒンギャ|育成就労制度|フリーランス新法|インボイス制度|カーボン・プライシング|株主代表訴訟|ステークホルダー|パブリックコメント|ゲリマンダー|社会関係資本|関係人口|利回り|マネタリーベース|市中消化の原則|信託統治理事会|ヘッジファンド|PKO参加5原則'.split('|').map(t=>TERM.get(t)).filter(x=>x&&x.q).map(x=>x.q);
-function mix(n){const pool=ALL.filter(q=>!done(q)),out=[],per={};const sc=q=>(q.src==='用語'?0:3)+(rec(q)[1]&&!done(q)?4:0)+(st.q[q.id]?0:1)+(q.u&&st.read[q.u.id]?3:0)+Math.random()*5;
+function mix(n){const pool=ALL.filter(q=>!done(q)),out=[],per={};pMark();const sc=q=>(q.src==='用語'?0:3)+(PLOST.has(q.id)?4:0)+(rec(q)[1]&&!done(q)?4:0)+(st.q[q.id]?0:1)+(q.u&&st.read[q.u.id]?3:0)+Math.random()*5;
  for(const [,q] of pool.map(q=>[sc(q),q]).sort((a,b)=>b[0]-a[0])){const k=q.name;if((per[k]||0)>=3)continue;per[k]=(per[k]||0)+1;out.push(q);if(out.length>=n)break}
  return shuffle(out.length?out:shuffle(ALL).slice(0,n))}
 function fieldPanel(f){
- const d=el('div','panel');d.style.marginTop='10px';const qs=fieldQ(f);
- d.append(el('div','lab',f+'分野'),legend(qs));
+ const d=el('div','fieldp');const qs=fieldQ(f);
+ d.append(legend(qs));
  d.append(btn('main',`共テラン（${f}・10問・30点満点）`,()=>play(ctRun(f),'共テラン：'+f)));
  const c=st.ct.filter(x=>x.f===f);if(c.length)d.append(el('div','sub',`これまで${c.length}回・最高${Math.max(...c.map(x=>x.s))}点・直近${c[0].s}点`));
  const p=el('div','pair');p.append(btn('plain','計算ドリル',()=>play(genCalc(f,5),f+'の計算ドリル')),btn('plain','公式カード',()=>cards(OLD.cards.filter(x=>x[0]===f).map(x=>({t:x[1],m:x[2]})),f+'の公式カード',()=>{tab=f;home()})));d.append(p);
  d.append(el('div','lab','単元ごとに、解説から'));
- units(f).forEach(u=>{const all=u.items.concat(u.words),r=frac(all),b=el('div','word unit');const t=el('b','un',(r===1?'✓ ':'')+u.name);b.append(t,el('div','sub','合言葉：'+u.tip));const w=el('div','pair');
-  w.append(btn(st.read[u.id]?'plain':'main',st.read[u.id]?'解説 ✓':'解説',()=>unitPage(u)),btn('plain',`問題 ${u.items.filter(done).length}/${u.items.length}`,()=>play(order(u.items),u.name)),btn('plain',`用語 ${u.words.filter(done).length}/${u.words.length}`,()=>play(order(u.words).slice(0,20),u.name+'の用語')));b.append(w,okBar(r));d.append(b)});
+ units(f).forEach((u,i)=>{const all=u.items.concat(u.words),r=frac(all),b=el('div','word unit');const t=el('div','uh');const tx=el('div');tx.append(el('b','un',u.name),el('div','sub',u.tip));t.append(el('span','no',String(i+1).padStart(2,'0')),tx,ring(r,r===1?'✓':Math.round(r*100)));b.append(t);const w=el('div','pair');
+  w.append(btn(st.read[u.id]?'plain':'main',st.read[u.id]?'解説 ✓':'解説',()=>unitPage(u)),btn('plain',`問題 ${u.items.filter(done).length}/${u.items.length}`,()=>play(order(u.items),u.name)),btn('plain',`用語 ${u.words.filter(done).length}/${u.words.length}`,()=>play(order(u.words).slice(0,20),u.name+'の用語')));b.append(w);d.append(b)});
  const old=OLDS.filter(S=>S.f===f),sec=(t,l)=>{if(!l.length)return;const e=el('details'),s=el('summary');s.append(el('span',null,t),el('span','sub',Math.round(frac(l.flatMap(S=>S.items))*100)+'%'));e.append(s);l.forEach(S=>{const b=btn('stage',null,()=>play(order(S.items),S.name));b.append(el('span',null,(frac(S.items)===1?'✓ ':'')+S.name),dots(S.items),el('div','sub','合言葉：'+S.tip));e.append(b)});d.append(e)};
  sec('共テ形式（計算・資料・思考）',old.filter(S=>S.src==='共テ対策'));
+
+ /* 自分が登録した間違いに対応する問題。過去問で×をつけるたびに増える */
+ const lost=pAll().filter(x=>!x.c&&x.us[0].f===f),lq=uniq(lost.flatMap(x=>x.qs)),e=el('details'),s=el('summary');e.className='lost';s.append(el('span',null,'過去の試験で失点した論点'),el('span','sub',lost.length?`${lost.length}か所・${Math.round(frac(lq)*100)}%`:'0か所'));e.append(s);
+ if(lost.length){if(lost.length)e.open=lost.length<=3;e.append(btn('main',`失点した論点をまとめて解く（${lq.length}問）`,()=>play(order(lq).slice(0,20),'失点した論点')));lost.sort((a,b)=>b.pt-a.pt).forEach(x=>{const b=btn('stage',null,()=>play(order(x.qs),x.n));b.append(el('span',null,(frac(x.qs)===1?'✓ ':'')+x.n),dots(x.qs),el('div','sub',x.w||x.m||x.us[0].name));e.append(b)})}
+ else e.append(el('div','sub','まだ登録がありません。過去問で間違えた設問に×をつけると、対応する問題がここに増えます。'));
+ e.append(btn('plain','過去問の間違いを登録する',pastPage));d.append(e);
  return d}
 const order=a=>shuffle(a).sort((x,y)=>done(x)-done(y)||(rec(y)[1]>0&&!done(y))-(rec(x)[1]>0&&!done(x)));
-function ctRun(f){const q=fieldQ(f),n=l=>shuffle(l).sort((a,b)=>done(a)-done(b));return shuffle([...n(q.filter(x=>x.src==='新しい問題')).slice(0,4),...n(q.filter(x=>x.src==='共テ形式')).slice(0,2),...n(q.filter(x=>x.src==='失点した論点')).slice(0,2),...genCalc(f,2)]).slice(0,10)}
-function unitPage(u,anchor){
+function ctRun(f){pMark();const q=fieldQ(f),n=l=>shuffle(l).sort((a,b)=>done(a)-done(b));return shuffle([...n(q.filter(x=>x.src==='新しい問題')).slice(0,4),...n(q.filter(x=>x.src==='共テ形式')).slice(0,2),...n(q.filter(x=>x.src==='論点')).sort((a,b)=>PLOST.has(b.id)-PLOST.has(a.id)).slice(0,2),...genCalc(f,2)]).slice(0,10)}
+function unitPage(u,anchor){theme(u.f);
  screen='unit';const L=units(u.f),i=L.indexOf(u);
  const h=el('h1',null,u.name);h.style.marginTop='14px';
  const dt=el('details'),s=el('summary');s.append(el('span',null,`用語の一覧（${u.terms.length}語）`));dt.append(s);u.terms.forEach(x=>{const r=el('div','term');r.append(el('b',null,x.t),star(x.t),el('p',null,x.m));dt.append(r)});
@@ -245,6 +265,50 @@ function unitPage(u,anchor){
  show(back(u.f+'へ',()=>{tab=u.f;home()}),h,el('div','fb','合言葉：'+u.tip),lesson(u.les),dt,p,btn('main',`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)),nx?btn('plain','次の単元：'+nx.name,()=>unitPage(nx)):null,syncLine());
  if(!st.read[u.id]){const last=app.querySelector('.main');if('IntersectionObserver'in window){const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){st.read[u.id]=mins();save();o.disconnect()}});o.observe(last)}}
 }
+/* ---------- 過去問：間違いを登録すると、関係する問題が集まる ---------- */
+/* st.px['冊子|解答番号']=[1なら不正解, 原因, 更新(分), 1なら解き直し済み, メモ]　st.pd[冊子]=[採点を終えた, 時刻]　st.pc[id]=[冊子と問題, 単元, メモ, 原因, 時刻, 1解き直し済み・2削除] */
+const PAST=window.PAST||[],PWHY=['','知識不足','読み違い','計算ミス','時間切れ'];
+const pk=(e,q)=>e.id+'|'+q[2],pst=k=>st.px[k]||[0,0,0,0,''],pUnits=q=>q[5].split(' ').map(i=>U.find(u=>u.id===i)).filter(Boolean),stageQs=id=>{const S=OLDS.find(o=>o.id===id);return S?S.items:[]};
+const L85=new Map((window.LOST85||[]).map(x=>[x[0],x[1]]));
+/* 設問に関係する問題。同じ知識を問うものがない設問（資料の読み取りなど）は、同じ単元から */
+const pIds=q=>q[8].split(' ').map(i=>BYID.get(i)).filter(Boolean);
+const pQs=(q,k)=>{const l=uniq([...pIds(q),...stageQs(L85.get(k))]);return l.length?l:pUnits(q).flatMap(u=>u.items).slice(0,6)};
+const uniq=a=>[...new Set(a)];
+/* 自分で足した問題は、メモの言葉に合う問題を単元からさがす */
+function ownQs(v,u){if(v[6])return stageQs(v[6]);const w=v[2].split(/[\s、。・,／]+/).filter(x=>x.length>1),l=u.items.concat(u.words).filter(q=>{const t=q.q+(typeof q.a==='string'?q.a:'')+(q.e||'');return w.some(x=>t.includes(x))});return (l.length?l:u.items).slice(0,12)}
+const pScore=e=>e.q.reduce((a,q)=>a+(pst(pk(e,q))[0]?0:q[4]),0);
+const pSet=(k,f)=>{const v=pst(k).slice();f(v);v[2]=mins();st.px[k]=v;save()};
+function pAll(){const a=[];for(const e of PAST)for(const q of e.q){const k=pk(e,q),v=st.px[k];if(v&&v[0])a.push({k,n:`${e.name}　第${q[0]}問 ${q[1]}`,us:pUnits(q),w:q[6],pt:q[4],why:v[1],c:v[3],m:v[4],pg:q[7],qs:pQs(q,k)})}
+ for(const k in st.pc){const v=st.pc[k],u=U.find(x=>x.id===v[1]);if(v[5]<2&&u)a.push({k,own:1,n:v[0],us:[u],w:'',pt:v[7]||0,why:v[3],c:v[5],m:v[2],qs:ownQs(v,u)})}return a}
+/* 登録した間違いに関係する問題（まだ完了していないものを先に） */
+const pLostQ=()=>uniq(pAll().filter(x=>!x.c).flatMap(x=>x.qs));
+let PLOST=new Set();const pMark=()=>{PLOST=new Set(pLostQ().map(q=>q.id))};
+function pRel(qs,title,exit){const d=el('div');if(!qs.length)return d;const n=qs.filter(done).length;d.append(btn('main',`関係する問題を解く（${qs.length}問${n?`・完了${n}`:''}）`,()=>play(order(qs),title)));
+ const t=el('details'),s=el('summary');s.append(el('span',null,'どの問題か見る'));t.append(s);qs.forEach(q=>{const x=(q.t==='w'?q.a+'：':'')+q.q.replace(/\n/g,' ');t.append(el('div','sub',(done(q)?'✓ ':'・')+x.slice(0,80)+(x.length>80?'…':'')+`（${q.name}）`))});d.append(t);return d}
+function pMiss(x,re){const d=el('div','word');d.append(el('b',null,x.n));if(x.w)d.append(el('div',null,x.w));if(x.m)d.append(el('div','sub','メモ：'+x.m));d.append(el('div','sub',[x.pt?`−${x.pt}点`:'',PWHY[x.why],x.pg?`PDF ${x.pg}ページ`:''].filter(Boolean).join('　')));
+ if(x.qs.length)d.append(pRel(x.qs,x.n));const c=el('div','chips');x.us.forEach(u=>c.append(btn('chip','解説：'+u.name,()=>unitPage(u))));
+ c.append(btn('chip',x.c?'未解決にもどす':'解き直して正解した',()=>{if(x.own){st.pc[x.k][5]=x.c?0:1;st.pc[x.k][4]=mins();save()}else pSet(x.k,v=>{v[3]=x.c?0:1});re()}));if(x.own)c.append(btn('chip','消す',()=>{st.pc[x.k][5]=2;st.pc[x.k][4]=mins();save();re()}));d.append(c);return d}
+function pastPage(){theme('');screen='past';const y=scrollY,all=pAll(),act=all.filter(x=>!x.c),fin=all.filter(x=>x.c),qs=order(pLostQ()),x=[back('ホームへ',home),el('h1',null,'過去問')];
+ x.push(el('div','sub','間違えた設問の「×」を押すと、同じ知識を問うアプリの問題が集まります。問題文は載せていないので、手元の冊子やPDFで解いてから登録してください。'));
+ if(act.length){x.push(btn('main',`間違いの復習を20問（全${qs.length}問）`,()=>play(qs.slice(0,20),'過去問の弱点')));
+  const by=new Map();act.forEach(a=>a.us.forEach((u,i)=>{const v=by.get(u)||[0,[]];v[0]+=i?0:a.pt;v[1].push(a);by.set(u,v)}));const l=[...by].sort((a,b)=>b[1][0]-a[1][0]||b[1][1].length-a[1][1].length),mx=Math.max(1,...l.map(v=>v[1][0]));
+  x.push(el('div','lab','足りない知識（失点の多い単元の順）'));l.forEach(([u,[p,m]])=>{const t=el('details'),s=el('summary');s.append(el('span',null,u.name),el('span','sub',(p?`−${p}点　`:'')+m.length+'問'));t.append(s,okBar(p/mx));t.append(btn('plain',`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)));m.forEach(a=>t.append(pMiss(a,pastPage)));x.push(t)});
+  x.push(el('div','lab','間違えた原因'),el('div','sub',PWHY.slice(1).map((w,i)=>`${w} ${act.filter(a=>a.why===i+1).length}問`).join('　')))}
+ x.push(el('div','lab','採点して登録する'));PAST.forEach(e=>{const m=e.q.filter(q=>pst(pk(e,q))[0]).length,d=(st.pd[e.id]||[0])[0];const b=btn('stage',null,()=>examPage(e));b.append(el('span',null,(d?'✓ ':'')+e.name),el('div','sub',e.sub+(d?`　${pScore(e)}点　間違い${m}問`:m?`　採点の途中（間違い${m}問）`:'')));x.push(b)});
+ const t=el('details'),s=el('summary');s.append(el('span',null,'一覧にない問題を登録する'));const n=el('input'),g=el('select'),w=el('select'),o=el('input');n.maxLength=40;n.placeholder='例：2022年本試 政経 第2問 問3';n.setAttribute('aria-label','冊子と問題');o.maxLength=100;o.placeholder='足りなかった知識など';o.setAttribute('aria-label','メモ');g.setAttribute('aria-label','単元');w.setAttribute('aria-label','原因');
+ U.forEach(u=>{const z=el('option',null,u.f+'：'+u.name);z.value=u.id;g.append(z)});PWHY.forEach((c,i)=>{const z=el('option',null,c||'原因を選ばない');z.value=i;w.append(z)});
+ t.append(s,el('div','sub','ほかの年度や模試の間違いも、単元に結びつけて残せます。'),el('div','lab','冊子と問題'),n,el('div','lab','単元'),g,el('div','lab','原因'),w,el('div','lab','メモ'),o,btn('main','登録する',()=>{if(!n.value.trim()){n.focus();return}st.pc['o'+Date.now().toString(36)]=[n.value.trim(),g.value,o.value.trim(),+w.value,mins(),0];save();pastPage()}));x.push(t);
+ if(fin.length){const f=el('details'),z=el('summary');z.append(el('span',null,`解き直して正解した問題（${fin.length}問）`));f.append(z);fin.forEach(a=>f.append(pMiss(a,pastPage)));x.push(f)}
+ show(...x,syncLine());window.scrollTo(0,Math.min(y,0))}
+function examPage(e){screen='exam';const sc=el('b','psc'),up=()=>{sc.textContent=pScore(e)+'点'};up();const h=el('div','row');h.append(el('h1',null,e.name),sc);
+ const x=[back('過去問の一覧へ',pastPage),h,el('div','sub',`間違えた設問の×を押してください。押すたびに保存されます。ページは『${e.pn}』のPDFの番号です。`)];let g=0;
+ e.q.forEach(q=>{if(q[0]!==g){g=q[0];x.push(el('div','lab','第'+g+'問'))}const k=pk(e,q),d=el('div','word pr'),b=el('div','row'),l=el('div');l.append(el('b',null,`${q[1]}`),el('div','sub',`解答番号${q[2]}　正解 ${q[3]}　${q[4]}点　p.${q[7]}`));const ox=el('div','pox'),more=el('div');
+  const draw=()=>{const v=pst(k),o=btn(v[0]?'':'on','○',()=>{pSet(k,z=>{z[0]=0});draw();up()}),n=btn(v[0]?'on ng':'','×',()=>{pSet(k,z=>{z[0]=1;z[3]=0});draw();up()});o.setAttribute('aria-pressed',!v[0]);n.setAttribute('aria-pressed',!!v[0]);o.setAttribute('aria-label',q[1]+' 正解');n.setAttribute('aria-label',q[1]+' 不正解');ox.replaceChildren(o,n);more.replaceChildren();
+   if(!v[0])return;more.append(el('div','fb ng','必要な知識：'+q[6]),pRel(pQs(q,k),`${e.name} 第${q[0]}問 ${q[1]}`));
+   const u=el('div','chips');pUnits(q).forEach(y=>u.append(btn('chip','解説：'+y.name,()=>unitPage(y))));more.append(u);const w=el('div','chips');PWHY.slice(1).forEach((c,i)=>w.append(btn('chip'+(v[1]===i+1?' on':''),c,()=>{pSet(k,z=>{z[1]=z[1]===i+1?0:i+1});draw()})));
+   const m=el('input');m.maxLength=100;m.placeholder='メモ（どう間違えたか）';m.value=v[4]||'';m.setAttribute('aria-label',q[1]+'のメモ');m.onchange=()=>pSet(k,z=>{z[4]=m.value.trim()});more.append(w,m)};draw();b.append(l,ox);d.append(b,more);x.push(d)});
+ let arm=false;const rs=btn('plain sub','この回の登録を消す',()=>{if(!arm){arm=true;rs.textContent='もう一度押すと消えます';return}e.q.forEach(q=>{const k=pk(e,q);if(st.px[k])st.px[k]=[0,0,mins(),0,'']});st.pd[e.id]=[0,mins()];save();examPage(e)});
+ show(...x,btn('main','採点を終える',()=>{st.pd[e.id]=[1,mins()];save();pastPage()}),rs,syncLine())}
 function cards(list,title,exit){screen='cards';const q=shuffle(list);let i=0,ok=0;
  const next=()=>{if(i>=q.length)return show(el('h1',null,title+' おわり'),el('div','card',`覚えた ${ok}枚／${list.length}枚`),btn('main','もう一度',()=>cards(list,title,exit)),btn('plain','もどる',exit));
   const c=q[i],t=el('div','top');t.append(btn('','中断',exit),el('span','sub',`${i+1}/${q.length}`));const b=el('div','fb',c.m);b.style.whiteSpace='pre-line';b.hidden=true;const r=el('div','ox');r.hidden=true;const a=btn('opt','まだ',()=>{q.splice(Math.min(q.length,i+5),0,c);i++;next()}),y=btn('opt','覚えた',()=>{ok++;i++;next()});a.style.fontSize=y.style.fontSize='18px';r.append(a,y);const v=btn('main','答えを見る',()=>{b.hidden=false;r.hidden=false;v.hidden=true});show(t,bar(i/q.length),el('div','card',c.t),v,b,r)};next()}
@@ -260,14 +324,14 @@ function searchPage(){screen='search';const i=el('input');i.type='search';i.plac
 const optsOf=q=>q.t==='w'?termOpts(q):q.fixed||shuffle([q.a,...q.w]);
 function record(q,ok){if(!q.gen){const r=rec(q).slice();r[0]=ok?r[0]+1:0;if(!ok)r[1]++;r[2]=mins();st.q[q.id]=r}const d=dayN().slice();d[0]++;if(ok)d[1]++;st.day[today()]=d;const k=Object.keys(st.day);if(k.length>90)delete st.day[k[0]]}
 function play(queue,title,from){
- queue=queue.slice();if(!queue.length)return home();
+ queue=queue.slice();if(!queue.length)return home();pMark();
  let i=0,first=0,combo=0;const total=from?from.total:queue.length,missed=new Set(),again=new Set();
  if(from){i=from.i;first=from.first;from.miss.forEach(x=>{const q=queue.find(y=>y.id===x);if(q)missed.add(q)});from.again.forEach(x=>{const q=queue.find(y=>y.id===x);if(q)again.add(q)})}
  const keep=n=>setSess({title,q:queue.map(q=>q.gen?q:q.id),i:n,total,first,miss:[...missed].map(q=>q.id).filter(Boolean),again:[...again].map(q=>q.id).filter(Boolean)});
  const next=()=>{
-  if(i>=queue.length)return result();screen='play';const q=queue[i];let ans=false;
+  if(i>=queue.length)return result();screen='play';const q=queue[i];theme(q.f);let ans=false;
   const t=el('div','top');t.append(btn('','中断',home),el('span','sub',`${title} ${i+1}/${queue.length}`),el('span','sub',combo>1?combo+'連続':''));
-  const s=stt(q);show(t,bar(i/queue.length),q.gen?null:el('span','st '+s,{n:'未解答',a:'⭕ 1回（あと1回で完了）',x:'❌ 前に間違えた問題',d:'完了'}[s]),el('div','sub',`${q.f}・${q.src}・${q.name}`),el('div','card',q.t==='w'?'次の説明に当てはまる用語は？\n\n'+q.q:q.q));
+  const s=stt(q);show(t,bar(i/queue.length),q.gen?null:el('span','st '+s,{n:'未解答',a:'⭕ 1回（あと1回で完了）',x:'❌ 前に間違えた問題',d:'完了'}[s]),el('div','sub',`${q.f}・${q.src}・${q.name}${PLOST.has(q.id)?'・過去問で×':''}`),el('div','card',q.t==='w'?'次の説明に当てはまる用語は？\n\n'+q.q:q.q));
   const fin=(ok,right)=>{if(ans)return;ans=true;app.querySelectorAll('.opt').forEach(b=>b.disabled=true);
    if(ok){combo++;if(!again.has(q))first++}else{combo=0;missed.add(q);if(!again.has(q)){again.add(q);queue.splice(Math.min(queue.length,i+4),0,q)}}
    record(q,ok);keep(i+1);
@@ -294,7 +358,7 @@ function mockIntro(){screen='mock';const h=st.ct.filter(x=>x.f==='模試');show(
 function mock(){
  const pick=(f,n,src)=>{const l=fieldQ(f).filter(q=>q.t==='m'&&(q.w||[]).length===3&&(src?q.src===src:q.src!=='用語'));return shuffle(l).slice(0,n)};
  const uniq=l=>[...new Set(l)];
- const sec=(f,n)=>{const g=genCalc(f,2),a=pick(f,3,'共テ形式'),b=shuffle([...pick(f,14,'新しい問題'),...pick(f,6,'失点した論点')]);return uniq([...g,...a,...b]).slice(0,n)};
+ const sec=(f,n)=>{const g=genCalc(f,2),a=pick(f,3,'共テ形式'),b=shuffle([...pick(f,14,'新しい問題'),...pick(f,6,'論点')]);return uniq([...g,...a,...b]).slice(0,n)};
  const Q=[...shuffle(sec('公共',8)),...shuffle(sec('政治',7)),...shuffle(sec('経済',8)),...shuffle(sec('国際',6)),...shuffle(sec('融合',3))];
  /* 公共 3×7+4=25点、残り24問 3×21+4×3=75点 */
  const pts=Q.map((_,i)=>i===7||i===14||i===22||i===28?4:3),O=Q.map(optsOf),A=Q.map(()=>null),t0=Date.now(),LIM=3600e3;let i=0,end=false;screen='play';
