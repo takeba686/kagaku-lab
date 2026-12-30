@@ -127,6 +127,43 @@ table.ktt{border-collapse:collapse;margin:10px 0;font-size:15px;min-width:100%}.
 .timer.warn{color:var(--yel)}.okc{color:var(--ok);font-weight:800}.ngc{color:var(--ng);font-weight:800}
 </style>
 <script src="../config.js?v=6"></script>
+<!-- デザイン：方眼ノート（見た目だけ。内容・機能は変えない） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{--bg:light-dark(#fbfaf4,#12161a);--card:light-dark(#ffffff,#1b2127);--ink:light-dark(#15181c,#eeece4);--mut:light-dark(#4d5560,#aab2ba);--line:light-dark(#15181c,#cfccc2);--soft:light-dark(#c9d3dc,#2f3a43);--grid:light-dark(#e3eaf0,#1b242c);--yel:#ffe03d;--yink:#15181c;--tint:color-mix(in srgb,var(--fc) 9%,var(--card));--tint2:color-mix(in srgb,var(--fc) 20%,var(--card));--sh:4px 4px 0 var(--line)}
+body{font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:500;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.ttl,.sheet h3,.big,.stat b,.myrank b,.rl i,.hd .me span b,.ktn,.timer{font-family:"Zen Kaku Gothic New",sans-serif!important;font-weight:900!important}
+.hd{background-color:var(--fc);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;border-bottom:3px solid var(--line)}
+.tabs{background:none;padding:0;gap:6px}.tabs a{border:2px solid rgba(255,255,255,.55);border-radius:8px;min-height:40px;font-size:14px}.tabs a[aria-current=page]{background:var(--yel);color:var(--yink);border-color:#15181c;box-shadow:3px 3px 0 #15181c}
+.ttl{font-size:clamp(34px,9vw,48px);letter-spacing:-.02em;line-height:1.05;margin:14px 0 12px}
+.rank b{background:#fff;color:#15181c;padding:1px 8px;border-radius:4px;font-size:13px}
+.bar{height:10px;border-radius:3px;border:2px solid rgba(0,0,0,.35);background:rgba(255,255,255,.25)}.bar i{border-radius:0}
+.cta{background:var(--yel);color:var(--yink);border:2.5px solid #15181c;border-radius:10px;box-shadow:4px 4px 0 #15181c;transition:transform .08s,box-shadow .08s}.cta:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #15181c}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 var(--fc)}.mode:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--fc)}.mode b{font-weight:900}
+.shead h2,.rk .sec,.card h2,.card h3{font-weight:900}
+.chips{background:var(--card);border:2px solid var(--line);border-radius:10px}.chips button{border-radius:6px;color:var(--ink)}.chips button[aria-pressed=true]{background:var(--line);color:var(--bg)}
+.unit::before{background:var(--line);height:4px}.unit b{font-weight:900}
+.review{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:var(--sh);color:var(--ink)}.review:disabled{box-shadow:none;border-style:dashed}
+.qbar{border-bottom:3px solid var(--line)}.qbar .bar{background:rgba(255,255,255,.3)}
+.meta{color:var(--mut);font-weight:700}.meta::before{content:"";display:inline-block;width:10px;height:10px;background:var(--fc);margin-right:8px;vertical-align:0}
+.qt{font-weight:900}
+.ch button{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:3px 3px 0 var(--soft)}.ch button.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:var(--ok);box-shadow:3px 3px 0 var(--ok)}.ch button.ng{background:color-mix(in srgb,var(--ng) 12%,var(--card));border-color:var(--ng);box-shadow:3px 3px 0 var(--ng)}
+.ktc button[aria-pressed=true]{background:var(--yel);color:var(--yink);border-color:#15181c;box-shadow:3px 3px 0 #15181c}.ktc button[aria-pressed=true] .mk{color:#15181c}
+.hint,.ghost,.item{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:3px 3px 0 var(--soft)}
+.hbox{background:var(--yel);color:var(--yink);border:2px solid #15181c;border-radius:8px}
+.sheet{background:var(--card);border-top:4px solid var(--ok);box-shadow:0 -6px 0 rgba(0,0,0,.06)}.sheet h3{font-size:22px}
+.card,.fig{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 var(--fc)}.fig{box-shadow:none;border-style:dashed}
+div.big{color:var(--ink);background:linear-gradient(transparent 62%,light-dark(var(--yel),#8a7400) 62%);display:inline-block;padding:0 4px}
+.stat div{background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:3px 3px 0 var(--fc)}.stat b{color:var(--ink)}
+.frow .bar{border-color:var(--line);background:var(--card)}
+table.note td,table.note th,.ktt th,.ktt td{border-color:var(--line)}.ktt th{background:var(--tint2)}.rs.on{background:#e0352b;border-radius:4px}
+.rl li{border-bottom:1.5px dashed var(--soft)}.rl .p1,.rl .p2,.rl .p3{background:var(--card)}.rl .p1 i{background:var(--yel);border:2px solid #15181c;border-radius:6px}.rl .mine{box-shadow:inset 6px 0 0 var(--fc)}
+.hd .gap{border:2px solid #15181c;box-shadow:3px 3px 0 #15181c}
+.lf input:not([type=checkbox]),.sel,textarea{border:2px solid var(--line)!important;border-radius:8px!important}.hd .lf input:not([type=checkbox]){border-color:#15181c!important}
+.dt{border-top:2px solid var(--line)}
+.rk .sec.big{color:var(--ink);border-top:3px solid var(--line)}
+.toast{border-radius:6px;border:2px solid var(--bg)}
+</style>
 <script>window.PHYS={fields:[],kt:{},field(f){this.fields.push(f)},kyotei(f,a){this.kt[f]=a}};</script>
 <script defer src="katex/katex.min.js?v=3"></script>
 <script defer src="data/mech.js?v=4"></script>
