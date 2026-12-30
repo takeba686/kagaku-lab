@@ -1,0 +1,283 @@
+/* 公共政治経済100点への道
+   データ：data/*.js の UNIT(id,分野,名前,合言葉,解説,用語,問題) と、koukyo/ から取り込んだ OLD
+   記録：この端末（localStorage）と、ログイン時は Firestore の users/<uid>/labs/seikei */
+const FIELDS=['公共','政治','経済','国際','融合'],FCOL={公共:'#d97706',政治:'#2563eb',経済:'#059669',国際:'#7c3aed',融合:'#db2777'};
+const EXAM=new Date(2027,0,16);
+const app=document.getElementById('app');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(c,x,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
+const bar=r=>{const h=el('div','hp'),i=el('i');i.style.width=Math.min(100,r*100)+'%';h.append(i);return h};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* 問題文から短い番号をつくる。並べ替えたり足したりしても、記録がずれない */
+const hid=s=>{let a=5381,b=52711;for(const c of s){const k=c.codePointAt(0);a=(a*33^k)>>>0;b=(b*31+k)>>>0}return(a.toString(36)+b.toString(36)).slice(0,9)};
+
+/* ---------- 問題をつくる ---------- */
+const ALL=[],BYID=new Map(),TERM=new Map();
+const reg=q=>{q.id=hid(q.key);if(BYID.has(q.id))return;BYID.set(q.id,q);ALL.push(q)};
+U.forEach(u=>{
+ u.terms=u.terms.map(l=>{const i=l.indexOf('=');return{t:l.slice(0,i),m:l.slice(i+1)}});
+ const qs=u.qs;u.items=[];
+ qs.forEach(l=>{l=l.replace(/⏎/g,'\n');const k=l[0],p=l.split('|');let q;
+  if(k==='○'||k==='×')q={t:'o',q:p[0].slice(1),a:k==='○',e:p[1]};
+  else if(k==='順'&&p.length===3)q={t:'s',q:p[0].slice(1).trim(),items:p[1].split('>'),e:p[2]};
+  /* 選択肢は並べ替えて出すので、解説の「2番目」などは、選択肢の文に置きかえる */
+  else q={t:'m',q:p[0],a:p[1],w:p.slice(2,5),e:(p[5]||'').replace(/([1-4])(?:・([1-4]))?番目/g,(_,x,y)=>`「${p[x]}」`+(y?`「${p[y]}」`:'')).replace(/」と「/g,'」と「')};
+  Object.assign(q,{f:u.f,u,src:'新しい問題',name:u.name,key:u.id+q.q+(q.a||'')});reg(q);u.items.push(q)});
+ u.words=[];
+ u.terms.forEach(x=>{x.u=u;if(!TERM.has(x.t))TERM.set(x.t,x);const q={t:'w',q:x.m,a:x.t,f:u.f,u,src:'用語',name:u.name,key:'w'+x.t};reg(q);x.q=q;u.words.push(q)});
+});
+const OLDS=OLD.stages.map(S=>{const o={id:S.id,f:S.f,name:S.name,tip:S.tip,src:S.src,items:[]};S.qs.forEach((x,i)=>{const [t,q,a]=x;const y=t==='o'?{t,q,a:!!a,e:x[3]}:t==='s'?{t,q,items:a,e:x[3]}:{t:'m',q,a,w:x[3],e:x[4],fixed:x[5]||0};Object.assign(y,{f:S.f,S:o,src:S.src==='共テ対策'?'共テ形式':'過去問の弱点',name:S.name,key:'o'+S.id+':'+i+q,oid:S.id+':'+(t==='s'?'s':'')+i});reg(y);o.items.push(y)});return o});
+for(const t in OLD.G)if(!TERM.has(t)&&![...TERM.keys()].some(k=>k.includes(t)&&t.length>2))TERM.set(t,{t,m:OLD.G[t],u:null});
+const stem=s=>s.replace(/（.*?）/g,'');
+/* 用語問題の誤答：同じ単元から。名前が似すぎるものや、説明に出てくる語は外す */
+function termOpts(q){const a=stem(q.a);const c=shuffle(q.u.terms.filter(x=>x.t!==q.a&&!stem(x.t).includes(a)&&!a.includes(stem(x.t))&&!q.q.includes(stem(x.t))&&x.m!==q.q));
+ c.sort((x,y)=>(stem(y.t).slice(-2)===a.slice(-2))-(stem(x.t).slice(-2)===a.slice(-2)));return shuffle([q.a,...c.slice(0,3).map(x=>x.t)])}
+
+/* ---------- 記録 ---------- */
+const KEY='seikei-100';
+const blank=()=>({q:{},star:{},ct:[],read:{},day:{},goal:20,imp:0,reset:0,sess:null,sT:0});
+const norm=v=>Object.assign(blank(),v&&typeof v==='object'&&v.q?v:{});
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ldel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let uid=lget('seikei-uid')||'';const lkey=()=>KEY+(uid?'@'+uid:'');
+let st=norm((()=>{try{return JSON.parse(lget(lkey()))}catch(e){return null}})());
+const T0=Date.UTC(2026,0,1),mins=()=>Math.floor((Date.now()-T0)/6e4);
+/* q[id]=[連続正解数, 間違えた回数, 最後に解いた時刻(分)] */
+const rec=q=>st.q[q.id]||[0,0,0];
+const done=q=>rec(q)[0]>=2;
+const stt=q=>{const r=st.q[q.id];return !r?'n':r[0]>=2?'d':r[0]===1?'a':'x'};
+const GAP=[0,1,3,7,14,30];
+const due=q=>{const r=st.q[q.id];if(!r)return false;const g=GAP[Math.min(r[0],5)]*1440;return mins()-r[2]>=(r[0]?g-240:10)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayN=()=>st.day[today()]||[0,0];
+function merge(a,b){a=norm(a);b=norm(b);const o=blank();o.reset=Math.max(a.reset,b.reset);
+ for(const x of[a,b]){if(x.reset<o.reset)x.q={};for(const k in x.q){const c=o.q[k],r=x.q[k];if(!c||r[2]>c[2]||(r[2]===c[2]&&r[1]>c[1]))o.q[k]=r}
+  for(const k in x.star){if(!(k in o.star)||Math.abs(x.star[k])>Math.abs(o.star[k]))o.star[k]=x.star[k]}
+  for(const k in x.read)o.read[k]=Math.max(x.read[k],o.read[k]||0);
+  for(const k in x.day){const d=o.day[k]||[0,0],e=x.day[k];o.day[k]=[Math.max(d[0],e[0]),Math.max(d[1],e[1])]}o.imp=Math.max(o.imp,x.imp)}
+ const seen=new Set();o.ct=[...a.ct,...b.ct].filter(x=>!seen.has(x.t)&&seen.add(x.t)).sort((x,y)=>y.t-x.t).slice(0,40);
+ const n=(b.gT||0)>(a.gT||0)?b:a;o.goal=n.goal;o.gT=n.gT||0;const s=b.sT>a.sT?b:a;o.sess=s.sess;o.sT=s.sT;return o}
+
+/* ---------- Firebase ---------- */
+const V='10.14.1',CDN='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
+const WHY={'auth/email-already-in-use':'このIDはもう使われています。別のIDにしてください。','auth/invalid-credential':'IDかパスワードが違います。','auth/user-not-found':'IDかパスワードが違います。','auth/wrong-password':'IDかパスワードが違います。','auth/too-many-requests':'何度も間違えたため、少し待ってから試してください。','auth/network-request-failed':'通信できませんでした。電波を確認してください。','auth/weak-password':'パスワードをもっと長くしてください。'};
+let F=null,auth,db,user=null,sync='load',dirty=false,busy=false,tm=0,loaded=false;
+const SYNC={load:'記録を読み込み中…',saving:'保存中…',ok:'✓ 保存済み（ほかの端末でも使えます）',local:'この端末にだけ保存中。ログインすると、ほかの端末でも使えます。',err:'⚠ 通信できません。この端末に保存し、つながったら自動で送ります。',rule:'この端末に保存中。Firebaseのルールを公開すると、クラウドにも自動で保存されます。'};
+function setSync(s){sync=s;document.querySelectorAll('.sync').forEach(e=>{e.textContent=SYNC[s];e.classList.toggle('bad',s==='err'||s==='rule')})}
+const ref=k=>F.doc(db,'users',user.uid,'labs',k);
+async function pull(){const s=await F.getDoc(ref('seikei'));if(s.exists()){st=merge(st,JSON.parse(s.data().json));lset(lkey(),JSON.stringify(st))}loaded=true}
+async function push(){if(!user||busy||!dirty)return;busy=true;dirty=false;setSync('saving');
+ try{await pull();await F.setDoc(ref('seikei'),{json:JSON.stringify(st)});busy=false;if(dirty)later();else setSync('ok')}
+ catch(e){busy=false;dirty=true;const r=e&&e.code==='permission-denied';setSync(r?'rule':'err');clearTimeout(tm);tm=setTimeout(push,r?60000:8000)}}
+const later=()=>{clearTimeout(tm);tm=setTimeout(push,2500)};
+function save(){lset(lkey(),JSON.stringify(st));if(user){dirty=true;if(sync!=='rule')later()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty){clearTimeout(tm);push()}}else if(user&&loaded&&screen!=='play'&&!dirty)pull().then(()=>{if(screen==='home')home()}).catch(()=>{})});
+const load=window.FIREBASE_LOADER||(async()=>{const[a,b,c]=await Promise.all(['app','auth','firestore'].map(n=>import(CDN+n+'.js')));return{...a,...b,...c}});
+const adopt=v=>{const g=lget(KEY);if(g&&v){uid=v;let mine=null;try{mine=JSON.parse(lget(lkey()))}catch(e){}lset(lkey(),JSON.stringify(merge(mine,JSON.parse(g))));ldel(KEY)}};
+async function connect(){
+ if(!window.FIREBASE_CONFIG)return setSync('local');
+ try{F=await load();const a=F.initializeApp(window.FIREBASE_CONFIG);auth=F.getAuth(a);db=F.getFirestore(a);
+  user=await new Promise((y,n)=>F.onAuthStateChanged(auth,y,n));
+  const id=user?user.uid:'';
+  if(id!==uid){if(id)adopt(id);uid=id;id?lset('seikei-uid',id):ldel('seikei-uid');st=norm((()=>{try{return JSON.parse(lget(lkey()))}catch(e){return null}})())}
+  if(!user){setSync('local');if(screen==='home')home();if(!lget('seikei-skip')&&!Object.keys(st.q).length)login();return}
+  try{await pull();setSync('ok')}catch(e){setSync(e&&e.code==='permission-denied'?'rule':'err')}
+  if(Object.keys(st.q).length){dirty=true;push()}
+  if(screen==='home')home();
+ }catch(e){setSync(uid?'err':'local')}
+}
+const mail=id=>id+'@kagaku-lab.invalid',okId=id=>/^[a-z0-9_-]{4,20}$/.test(id);
+function login(){
+ const d=el('div','lg');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');let up=0,msg='';
+ const draw=()=>{d.innerHTML=`<div><h1>公共政治経済<b>100点への道</b></h1><p class="sub" style="margin:8px 0 14px">化学ラボや「85点への道」と同じIDでログインできます。ログインすると、どの端末でも同じ記録が使えます。</p>
+<div class="pair"><button type="button" data-m="0">ログイン</button><button type="button" data-m="1">新しく登録</button></div>
+<form><label>ID${up?'（半角の英数字と _ - で4〜20文字）':''}<input name="id" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+<label>パスワード${up?'（8文字以上）':''}<input name="pw" type="password" autocomplete="${up?'new-password':'current-password'}" required></label>${up?'<label>パスワードをもう一度<input name="p2" type="password" autocomplete="new-password" required></label>':''}
+<button class="main" type="submit">${up?'登録して始める':'ログイン'}</button></form><p role="alert" class="sync bad" style="min-height:1.6em;font-size:14px"></p><button type="button" class="plain" data-skip>ログインせずに使う（この端末に保存）</button></div>`;
+  const m=d.querySelector('[role=alert]');m.classList.remove('sync');m.textContent=msg;m.style.color='var(--red)';
+  d.querySelectorAll('[data-m]').forEach(b=>{b.className=+b.dataset.m===up?'main':'plain';b.onclick=()=>{up=+b.dataset.m;msg='';draw()}});
+  d.querySelector('[data-skip]').onclick=()=>{lset('seikei-skip','1');d.remove()};
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,id=f.elements.id.value.normalize('NFKC').trim().toLowerCase(),pw=f.elements.pw.value;
+   if(!okId(id))return m.textContent='IDは半角の英数字と _ - で4〜20文字にしてください。';
+   if(pw.length<8)return m.textContent='パスワードは8文字以上です。';
+   if(up&&pw!==f.elements.p2.value)return m.textContent='パスワードが一致しません。';
+   if(!F)return m.textContent='通信の準備中です。少し待ってから、もう一度押してください。';
+   m.textContent='確認中…';
+   try{const r=await(up?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword)(auth,mail(id),pw);adopt(r.user.uid);lset('seikei-uid',r.user.uid);location.reload()}
+   catch(x){m.textContent=WHY[x&&x.code]||'うまくいきませんでした。少し待ってから、もう一度試してください。'}}};
+ draw();document.body.append(d);d.querySelector('input').focus()}
+/* 「85点への道」で克服した問題を引き継ぐ */
+async function importOld(b){b.disabled=true;b.textContent='読み込み中…';try{const s=await F.getDoc(ref('koukyo'));const o=s.exists()?JSON.parse(s.data().json):{q:{}};let n=0;ALL.forEach(q=>{const r=q.oid&&o.q[q.oid];if(r&&r.seen&&!st.q[q.id]){st.q[q.id]=[Math.min(3,r.ok||0),r.miss||0,Math.max(0,Math.floor(((r.at||Date.now())-T0)/6e4))];n++}});st.imp=Date.now();save();alert(n?`${n}問の記録を引き継ぎました。`:'引き継げる記録はありませんでした。');home()}catch(e){b.disabled=false;b.textContent='読み込めませんでした。もう一度';}}
+
+/* ---------- 見た目の部品 ---------- */
+const SHAPES={公共:'<circle cx="20" cy="26" r="8"/><circle cx="40" cy="20" r="9"/><circle cx="60" cy="26" r="8"/><path d="M6 68q0-24 14-24t14 24zM26 70q0-28 14-28t14 28zM46 68q0-24 14-24t14 24z"/>',
+ 政治:'<polygon points="6,36 40,12 74,36"/><rect x="8" y="64" width="64" height="8"/><rect x="14" y="40" width="8" height="22"/><rect x="28" y="40" width="8" height="22"/><rect x="44" y="40" width="8" height="22"/><rect x="58" y="40" width="8" height="22"/>',
+ 経済:'<circle cx="22" cy="20" r="12"/><rect x="14" y="52" width="14" height="20"/><rect x="33" y="38" width="14" height="34"/><rect x="52" y="24" width="14" height="48"/>',
+ 国際:'<circle cx="40" cy="40" r="32"/><g fill="none" stroke="var(--card)" stroke-width="2.4"><ellipse cx="40" cy="40" rx="14" ry="32"/><path d="M8 40h64M12 24h56M12 56h56"/></g>',
+ 融合:'<circle cx="29" cy="40" r="24" opacity=".75"/><circle cx="51" cy="40" r="24" opacity=".75"/>',
+ 今日:'<rect x="12" y="14" width="56" height="56" rx="8" opacity=".9"/><path d="M26 42l10 10 20-22" fill="none" stroke="var(--card)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'};
+const illo=(f,r)=>{const id='k'+Object.keys(SHAPES).indexOf(f);return `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><clipPath id="${id}"><rect x="0" y="${80-80*r}" width="80" height="${80*r+1}"/></clipPath></defs><g fill="currentColor" opacity=".18">${SHAPES[f]}</g><g fill="currentColor" clip-path="url(#${id})">${SHAPES[f]}</g></svg>`};
+const STL={n:'解いてない',a:'1回⭕',d:'完了（2回⭕）',x:'間違え'};
+const legend=qs=>{const c={n:0,a:0,d:0,x:0};qs.forEach(q=>c[stt(q)]++);const l=el('div','leg');for(const k in STL){const s=el('span');s.innerHTML=`<i class="dot ${k}"></i>${STL[k]} ${c[k]}`;l.append(s)}return l};
+const dots=qs=>{const d=el('div','dots');qs.forEach(q=>d.append(el('i','dot '+stt(q))));return d};
+const okBar=r=>{const b=bar(r);b.firstChild.style.background='var(--ok)';return b};
+const frac=a=>a.length?a.filter(done).length/a.length:0;
+const syncLine=()=>{const e=el('div','sub sync');setTimeout(()=>setSync(sync));return e};
+const back=(t,f)=>btn('back','← '+t,f);
+const starOn=t=>(st.star[t]||0)>0;
+const star=t=>{const b=btn('star'+(starOn(t)?' on':''),starOn(t)?'★':'☆',e=>{e.stopPropagation();st.star[t]=(starOn(t)?-1:1)*mins();save();b.textContent=starOn(t)?'★':'☆';b.classList.toggle('on',starOn(t));b.setAttribute('aria-pressed',starOn(t))});b.setAttribute('aria-label',t+'を単語帳に入れる');b.setAttribute('aria-pressed',starOn(t));return b};
+
+/* 解説の記法 → HTML */
+function lesson(src){
+ const box=el('div','les');const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ const L=src.trim().split('\n');let i=0,h='';const figs=[];
+ while(i<L.length){const l=L[i];
+  if(l.startsWith('## ')){h+=`<h3>${inl(l.slice(3))}</h3>`;i++}
+  else if(l[0]==='@'){figs.push(l.slice(1).trim());h+=`<div data-fig="${figs.length-1}"></div>`;i++}
+  else if(l[0]==='|'){const r=[];while(i<L.length&&L[i][0]==='|')r.push(L[i++].slice(1).split('|'));const n=Math.max(...r.map(x=>x.length));h+='<div class="tblw"><table>'+r.map((x,k)=>'<tr>'+Array.from({length:n},(_,j)=>`<${k?'td':'th'}>${inl(x[j]||'')}</${k?'td':'th'}>`).join('')+'</tr>').join('')+'</table></div>'}
+  else if(l.startsWith('- ')){h+='<ul>';while(i<L.length&&L[i].startsWith('- '))h+=`<li>${inl(L[i++].slice(2))}</li>`;h+='</ul>'}
+  else if(/^\d+\. /.test(l)){h+='<ol>';while(i<L.length&&/^\d+\. /.test(L[i]))h+=`<li>${inl(L[i++].replace(/^\d+\. /,''))}</li>`;h+='</ol>'}
+  else if(l.startsWith('> ')){h+=`<div class="trap">${inl(l.slice(2))}</div>`;i++}
+  else{if(l.trim())h+=`<p>${inl(l)}</p>`;i++}}
+ box.innerHTML=h;box.querySelectorAll('[data-fig]').forEach(e=>{const f=FIGS[figs[+e.dataset.fig]];if(f)f(e)});return box}
+
+/* ---------- 画面 ---------- */
+let screen='home',tab='今日';
+const show=(...x)=>{app.replaceChildren(...x.filter(Boolean));scrollTo(0,0)};
+const fieldQ=f=>ALL.filter(q=>q.f===f);
+const units=f=>U.filter(u=>u.f===f);
+const daysLeft=()=>Math.max(0,Math.ceil((EXAM-new Date(new Date().setHours(0,0,0,0)))/864e5));
+function setSess(s){st.sess=s;st.sT=Date.now();save()}
+function home(){
+ screen='home';const h=el('h1');h.innerHTML='公共政治経済<b>100点への道</b>';
+ const fl=el('div','flasks');
+ [...FIELDS,'今日'].forEach(f=>{const r=f==='今日'?Math.min(1,dayN()[0]/st.goal):frac(fieldQ(f));const b=btn('flask'+(tab===f?' sel':''),null,()=>{tab=f;home()});b.style.color=f==='今日'?'var(--acc)':FCOL[f];b.innerHTML=illo(f,r);b.setAttribute('aria-pressed',tab===f);const t=el('b',null,f);t.style.color='var(--ink)';b.append(t,el('span','sub',f==='今日'?dayN()[0]+'問':Math.round(r*100)+'%'));fl.append(b)});
+ const s=st.sess;const go=s&&s.i<s.q.length?btn('main',`続きから：${s.title}（${s.i+1}/${s.q.length}）`,()=>play(s.q.map(x=>typeof x==='string'?BYID.get(x):x).filter(Boolean),s.title,s)):null;
+ show(h,el('div','sub','解説で理由までわかり、問題で2回連続⭕にすると「完了」。間違いを1つずつ消して、100点を目指そう。'),syncLine(),go,fl,tab==='今日'?todayPanel():fieldPanel(tab));
+}
+function todayPanel(){
+ const d=el('div');const n=ALL.filter(done).length,left=daysLeft(),[cnt,ok]=dayN();
+ const c=el('div','card cnt');c.innerHTML=`<span class="sub">共通テストまで</span><b>${left}</b><span class="sub">日</span><b style="font-size:26px">${Math.round(n/ALL.length*100)}</b><span class="sub">%完了</span>`;d.append(c);
+ const dueQ=ALL.filter(q=>due(q)&&!(rec(q)[0]>=5)).sort((a,b)=>rec(a)[0]-rec(b)[0]||rec(b)[1]-rec(a)[1]);
+ d.append(el('div','lab','今日のメニュー'));
+ const step=(i,t,s,f,dn)=>{const b=btn('plan'+(dn?' dn':''),null,f);const k=el('i',null,dn?'✓':i),x=el('span',null,t);x.append(el('small',null,s));b.append(k,x);d.append(b)};
+ step(1,`忘れかけを復習（${dueQ.length}問）`,dueQ.length?'間違えた問題と、日にちがたった問題から20問':'今は復習する問題がない',()=>dueQ.length?play(shuffle(dueQ.slice(0,20)),'復習'):0,!dueQ.length);
+ step('★',`過去問で抜けていた知識（${PRI.filter(done).length}/${PRI.length}語）`,'過去問と照らして見つけた、落としやすい用語。最初にここから',()=>play(order(PRI).slice(0,20),'抜けていた知識'),PRI.every(done));
+ const nu=nextUnit();
+ if(nu)step(2,`次の単元「${nu.name}」`,st.read[nu.id]?'解説は読んだ。問題と用語を解こう':'くわしい解説を読んでから、問題へ',()=>unitPage(nu),false);
+ step(3,`新しい問題をまぜて${st.goal}問`,`今日は${cnt}問（正解${ok}問）。目標は${st.goal}問`,()=>play(mix(st.goal),'今日の演習'),cnt>=st.goal);
+ step(4,'計算ドリル 5問','数字が毎回変わる。全分野から',()=>play(genMix(5),'計算ドリル'),false);
+ step(5,'共テ模試（32問・60分・100点）',st.ct.filter(x=>x.f==='模試')[0]?`最高 ${Math.max(...st.ct.filter(x=>x.f==='模試').map(x=>x.s))}点`:'知識・資料・計算をまぜた本番形式',mockIntro,false);
+ const g=el('div','panel');g.append(el('div','sub','1日の目標。2次試験の勉強時間を残せる量にしよう。'));const ch=el('div','chips');[10,20,40,60,100].forEach(v=>ch.append(btn('chip'+(st.goal===v?' on':''),v+'問',()=>{st.goal=v;st.gT=Date.now();save();home()})));g.append(ch);
+ const core=ALL.filter(q=>q.src!=='用語'&&!done(q)).length;g.append(el('div','sub',left&&core?`残りは問題${core}問と用語${ALL.length-n-core}語。本番まで${left}日なので、全部を目指すより、★→次の単元→復習の順に進めるのが効率的。単元は、失点しやすい順に出る。`:''));d.append(g);
+ d.append(el('div','lab','弱点'));
+ const miss=ALL.filter(q=>rec(q)[1]>0&&!done(q)).sort((a,b)=>rec(b)[1]-rec(a)[1]);const p=el('div','pair');p.append(btn('plain',`間違いノート（${miss.length}）`,()=>missPage(miss)),btn('plain',`単語帳（${Object.keys(st.star).filter(starOn).length}語）`,starPage));d.append(p);
+ const weak=U.filter(u=>u.items.concat(u.words).some(q=>st.q[q.id])).map(u=>{const a=u.items.concat(u.words).filter(q=>st.q[q.id]);return[u,a.filter(q=>rec(q)[0]===0).length/a.length]}).filter(x=>x[1]>=.25).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ weak.forEach(([u,r])=>d.append(btn('stage',`${u.name}（間違い${Math.round(r*100)}%）`,()=>unitPage(u))));
+ d.append(el('div','lab','調べる'));d.append(btn('plain',`用語と解説を検索（${TERM.size}語）`,searchPage));
+ if(st.ct.length){d.append(el('div','lab','点数の記録'));st.ct.slice(0,8).forEach(x=>{const k=new Date(x.t);const e=el('div','sub',`${k.getMonth()+1}/${k.getDate()} ${x.f}　${x.s}点／${x.n}点`);d.append(e,okBar(x.s/x.n))})}
+ d.append(el('div','lab','記録とアカウント'));
+ const a=el('div','card');a.style.cssText='font-weight:400;font-size:15px;white-space:normal';const id=user&&user.email?user.email.split('@')[0]:'';
+ a.append(el('b',null,id?'ログイン中：'+id:'ログインしていません'),syncLine());
+ if(sync==='rule'){const r=el('div','sub');r.innerHTML='管理者は<a href="../rules.html">ルールのページ</a>から、新しいルールを公開してください。';a.append(r)}
+ if(user){if(!st.imp)a.append(btn('plain','「85点への道」の記録を引き継ぐ',e=>importOld(e.target)));a.append(btn('plain','ログアウト',async()=>{await push();await F.signOut(auth);ldel('seikei-uid');location.reload()}))}else a.append(btn('plain','ログイン・登録',login));
+ d.append(a);
+ let arm=false;const rs=btn('plain sub','この端末と、アカウントの記録を消す',()=>{if(!arm){arm=true;rs.textContent='もう一度押すと、全部消えます';return}const g=st.goal;st=blank();st.goal=g;st.reset=Date.now();st.sT=Date.now();save();home()});d.append(rs);
+ return d}
+/* 失点が多く、配点の大きい単元から */
+const ORDER='e5 i1 x1 p5 e4 i3 i4 e2 p9 p6 p10 i5 e8 e9 e3 e6 p8 i2 p4 x2 k3 k2 p7 e7 p3 k4 p2 p1 e1 x3 k1 k5'.split(' ');
+const nextUnit=()=>{const o=U.filter(u=>frac(u.items)<1).sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));return o.find(u=>st.read[u.id])||o[0]};
+/* 過去問と照らして見つけた、抜けやすい知識 */
+const PRI='パグウォッシュ会議|ASEAN地域フォーラム|名古屋議定書|累積債務問題|重債務貧困国|資源ナショナリズム|ねじれ国会|株式の持ち合い|損失補償|合区|法定外税|エスノセントリズム|旧優生保護法違憲判決|欧州中央銀行|保護する責任|拘禁刑|相対的貧困率|貸借対照表|GDPデフレーター|実質金利|ISバランス|国内総支出（GDE）|ローレンツ曲線|購買力平価|国籍法違憲判決|婚外子相続分違憲決定|再婚禁止期間違憲判決|成年後見制度|消費性向|労働審判|36協定|M字カーブ|ユニオン・ショップ|高度プロフェッショナル制度|共通だが差異ある責任|ケネディ・ラウンド|東京ラウンド|ウルグアイ・ラウンド|ドーハ・ラウンド|ルワンダ内戦|コソボ紛争|クルド人|カシミール紛争|ロヒンギャ|育成就労制度|フリーランス新法|インボイス制度|カーボン・プライシング|株主代表訴訟|ステークホルダー|パブリックコメント|ゲリマンダー|社会関係資本|関係人口|利回り|マネタリーベース|市中消化の原則|信託統治理事会|ヘッジファンド|PKO参加5原則'.split('|').map(t=>TERM.get(t)).filter(x=>x&&x.q).map(x=>x.q);
+function mix(n){const pool=ALL.filter(q=>!done(q)),out=[],per={};const sc=q=>(q.src==='用語'?0:3)+(rec(q)[1]&&!done(q)?4:0)+(st.q[q.id]?0:1)+(q.u&&st.read[q.u.id]?3:0)+Math.random()*5;
+ for(const [,q] of pool.map(q=>[sc(q),q]).sort((a,b)=>b[0]-a[0])){const k=q.name;if((per[k]||0)>=3)continue;per[k]=(per[k]||0)+1;out.push(q);if(out.length>=n)break}
+ return shuffle(out.length?out:shuffle(ALL).slice(0,n))}
+function fieldPanel(f){
+ const d=el('div','panel');d.style.marginTop='10px';const qs=fieldQ(f);
+ d.append(el('div','lab',f+'分野'),legend(qs));
+ d.append(btn('main',`共テラン（${f}・10問・30点満点）`,()=>play(ctRun(f),'共テラン：'+f)));
+ const c=st.ct.filter(x=>x.f===f);if(c.length)d.append(el('div','sub',`これまで${c.length}回・最高${Math.max(...c.map(x=>x.s))}点・直近${c[0].s}点`));
+ const p=el('div','pair');p.append(btn('plain','計算ドリル',()=>play(genCalc(f,5),f+'の計算ドリル')),btn('plain','公式カード',()=>cards(OLD.cards.filter(x=>x[0]===f).map(x=>({t:x[1],m:x[2]})),f+'の公式カード',()=>{tab=f;home()})));d.append(p);
+ d.append(el('div','lab','単元ごとに、解説から'));
+ units(f).forEach(u=>{const all=u.items.concat(u.words),r=frac(all),b=el('div','word unit');const t=el('b','un',(r===1?'✓ ':'')+u.name);b.append(t,el('div','sub','合言葉：'+u.tip));const w=el('div','pair');
+  w.append(btn(st.read[u.id]?'plain':'main',st.read[u.id]?'解説 ✓':'解説',()=>unitPage(u)),btn('plain',`問題 ${u.items.filter(done).length}/${u.items.length}`,()=>play(order(u.items),u.name)),btn('plain',`用語 ${u.words.filter(done).length}/${u.words.length}`,()=>play(order(u.words).slice(0,20),u.name+'の用語')));b.append(w,okBar(r));d.append(b)});
+ const old=OLDS.filter(S=>S.f===f),sec=(t,l)=>{if(!l.length)return;const e=el('details'),s=el('summary');s.append(el('span',null,t),el('span','sub',Math.round(frac(l.flatMap(S=>S.items))*100)+'%'));e.append(s);l.forEach(S=>{const b=btn('stage',null,()=>play(order(S.items),S.name));b.append(el('span',null,(frac(S.items)===1?'✓ ':'')+S.name),dots(S.items),el('div','sub','合言葉：'+S.tip));e.append(b)});d.append(e)};
+ sec('共テ形式（計算・資料・思考）',old.filter(S=>S.src==='共テ対策'));sec('過去の試験で失点した論点',old.filter(S=>S.src!=='共テ対策'));
+ return d}
+const order=a=>shuffle(a).sort((x,y)=>done(x)-done(y)||(rec(y)[1]>0&&!done(y))-(rec(x)[1]>0&&!done(x)));
+function ctRun(f){const q=fieldQ(f),n=l=>shuffle(l).sort((a,b)=>done(a)-done(b));return shuffle([...n(q.filter(x=>x.src==='新しい問題')).slice(0,4),...n(q.filter(x=>x.src==='共テ形式')).slice(0,2),...n(q.filter(x=>x.src==='過去問の弱点')).slice(0,2),...genCalc(f,2)]).slice(0,10)}
+function unitPage(u,anchor){
+ screen='unit';const L=units(u.f),i=L.indexOf(u);
+ const h=el('h1',null,u.name);h.style.marginTop='14px';
+ const dt=el('details'),s=el('summary');s.append(el('span',null,`用語の一覧（${u.terms.length}語）`));dt.append(s);u.terms.forEach(x=>{const r=el('div','term');r.append(el('b',null,x.t),star(x.t),el('p',null,x.m));dt.append(r)});
+ const p=el('div','pair');p.append(btn('plain','用語カード',()=>cards(u.terms,u.name+'の用語カード',()=>unitPage(u))),btn('plain','用語テスト20問',()=>play(order(u.words).slice(0,20),u.name+'の用語')));
+ const nx=L[i+1];
+ show(back(u.f+'へ',()=>{tab=u.f;home()}),h,el('div','fb','合言葉：'+u.tip),lesson(u.les),dt,p,btn('main',`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)),nx?btn('plain','次の単元：'+nx.name,()=>unitPage(nx)):null,syncLine());
+ if(!st.read[u.id]){const last=app.querySelector('.main');if('IntersectionObserver'in window){const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){st.read[u.id]=mins();save();o.disconnect()}});o.observe(last)}}
+}
+function cards(list,title,exit){screen='cards';const q=shuffle(list);let i=0,ok=0;
+ const next=()=>{if(i>=q.length)return show(el('h1',null,title+' おわり'),el('div','card',`覚えた ${ok}枚／${list.length}枚`),btn('main','もう一度',()=>cards(list,title,exit)),btn('plain','もどる',exit));
+  const c=q[i],t=el('div','top');t.append(btn('','中断',exit),el('span','sub',`${i+1}/${q.length}`));const b=el('div','fb',c.m);b.style.whiteSpace='pre-line';b.hidden=true;const r=el('div','ox');r.hidden=true;const a=btn('opt','まだ',()=>{q.splice(Math.min(q.length,i+5),0,c);i++;next()}),y=btn('opt','覚えた',()=>{ok++;i++;next()});a.style.fontSize=y.style.fontSize='18px';r.append(a,y);const v=btn('main','答えを見る',()=>{b.hidden=false;r.hidden=false;v.hidden=true});show(t,bar(i/q.length),el('div','card',c.t),v,b,r)};next()}
+function missPage(l){screen='miss';const x=l.slice(0,60).map(q=>{const c=el('div','word imp'),b=el('span');const t=(q.t==='w'?q.a+'：':'')+q.q.replace(/\n/g,' ');b.append(el('strong',null,t.slice(0,70)+(t.length>70?'…':'')),el('div','sub',q.f+'・'+q.name));c.append(el('b',null,rec(q)[1]+'回'),b);if(q.u)b.append(btn('back','解説を読む',()=>unitPage(q.u)));return c});
+ show(back('ホームへ',home),el('h1',null,'間違いノート'),el('div','sub','間違えた回数の多い順。2回連続⭕で消える。'),l.length?btn('main',`上から${Math.min(20,l.length)}問を解き直す`,()=>play(l.slice(0,20),'解き直し')):el('div','fb','いま残っている間違いはありません。'),...x)}
+function termRow(x){const r=el('div','term');r.append(el('b',null,x.t),star(x.t),el('p',null,x.m));if(x.u)r.append(btn('back',x.u.name+'の解説',()=>unitPage(x.u)));return r}
+function starPage(){screen='star';const l=Object.keys(st.star).filter(starOn).sort((a,b)=>st.star[b]-st.star[a]).map(t=>TERM.get(t)).filter(Boolean);show(back('ホームへ',home),el('h1',null,'単語帳'),l.length?btn('main','カードで確認',()=>cards(l,'単語帳',starPage)):el('div','fb','用語の☆を押すと、ここに集まります。'),...l.map(termRow))}
+function searchPage(){screen='search';const i=el('input');i.type='search';i.placeholder='例：最恵国待遇、合区、貸借対照表';i.setAttribute('aria-label','用語と解説を検索');const o=el('div');
+ const run=()=>{const k=i.value.normalize('NFKC').trim().toLowerCase();if(!k)return o.replaceChildren(el('div','sub','用語の名前でも、説明の言葉でも探せます。'));const N=s=>s.normalize('NFKC').toLowerCase();const l=[...TERM.values()].filter(x=>N(x.t+x.m).includes(k)).sort((a,b)=>N(b.t).includes(k)-N(a.t).includes(k)||a.t.length-b.t.length);const us=U.filter(u=>N(u.les.replace(/\*\*/g,'')).includes(k));o.replaceChildren(...(us.length?[el('div','lab','この言葉が出てくる解説')]:[]),...us.slice(0,6).map(u=>btn('stage',u.f+'：'+u.name,()=>unitPage(u))),el('div','lab',`用語 ${l.length}件`),...l.slice(0,40).map(termRow))};
+ i.oninput=run;show(back('ホームへ',home),el('h1',null,'検索'),i,o);run();i.focus()}
+
+/* ---------- 問題を解く ---------- */
+const optsOf=q=>q.t==='w'?termOpts(q):q.fixed||shuffle([q.a,...q.w]);
+function record(q,ok){if(!q.gen){const r=rec(q).slice();r[0]=ok?r[0]+1:0;if(!ok)r[1]++;r[2]=mins();st.q[q.id]=r}const d=dayN().slice();d[0]++;if(ok)d[1]++;st.day[today()]=d;const k=Object.keys(st.day);if(k.length>90)delete st.day[k[0]]}
+function play(queue,title,from){
+ queue=queue.slice();if(!queue.length)return home();
+ let i=0,first=0,combo=0;const total=from?from.total:queue.length,missed=new Set(),again=new Set();
+ if(from){i=from.i;first=from.first;from.miss.forEach(x=>{const q=queue.find(y=>y.id===x);if(q)missed.add(q)});from.again.forEach(x=>{const q=queue.find(y=>y.id===x);if(q)again.add(q)})}
+ const keep=n=>setSess({title,q:queue.map(q=>q.gen?q:q.id),i:n,total,first,miss:[...missed].map(q=>q.id).filter(Boolean),again:[...again].map(q=>q.id).filter(Boolean)});
+ const next=()=>{
+  if(i>=queue.length)return result();screen='play';const q=queue[i];let ans=false;
+  const t=el('div','top');t.append(btn('','中断',home),el('span','sub',`${title} ${i+1}/${queue.length}`),el('span','sub',combo>1?combo+'連続':''));
+  const s=stt(q);show(t,bar(i/queue.length),q.gen?null:el('span','st '+s,{n:'未解答',a:'⭕ 1回（あと1回で完了）',x:'❌ 前に間違えた問題',d:'完了'}[s]),el('div','sub',`${q.f}・${q.src}・${q.name}`),el('div','card',q.t==='w'?'次の説明に当てはまる用語は？\n\n'+q.q:q.q));
+  const fin=(ok,right)=>{if(ans)return;ans=true;app.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+   if(ok){combo++;if(!again.has(q))first++}else{combo=0;missed.add(q);if(!again.has(q)){again.add(q);queue.splice(Math.min(queue.length,i+4),0,q)}}
+   record(q,ok);keep(i+1);
+   const f=el('div','fb'+(ok?(done(q)&&!q.gen?' win':' one'):' ng'));f.setAttribute('role','status');f.append(el('strong','big',ok?(q.gen?'⭕ 正解':done(q)?'🎉 完了！2回連続⭕':'⭕ 1回目　あと1回で完了'):'❌ 間違い'));if(!ok)f.append(el('strong',null,right));
+   if(q.t==='w'){const x=q.u.terms.find(z=>z.t===q.a);f.append(el('div',null,q.a+'：'+q.q));if(x)f.append(star(x.t))}else if(q.e)f.append(el('div',null,q.e));
+   const tip=q.u?q.u.tip:q.S&&q.S.tip;if(!ok&&tip)f.append(el('div','sub','合言葉：'+tip));app.append(f);
+   const n=btn('main','次へ',()=>{i++;next()});app.append(n);if(q.u&&q.t!=='w'||q.u&&!ok){const w=btn('plain','この単元の解説を見る',()=>{const o=el('div','lg');o.append(btn('main','問題にもどる',()=>o.remove()));const b=el('div');b.append(el('h1',null,q.u.name),lesson(q.u.les));b.style.margin='14px auto';b.style.maxWidth='520px';o.append(b,btn('main','問題にもどる',()=>o.remove()));document.body.append(o)});app.append(w)}
+   app.append(syncLine());n.scrollIntoView({block:'nearest'});n.focus({preventScroll:true})};
+  answer(q,(ok,r)=>fin(ok,r))};
+ const result=()=>{screen='result';setSess(null);const x=[el('h1',null,'結果'),el('div','card',`一発正解 ${first}／${total}`)];
+  if(title.startsWith('共テラン：')){st.ct=[{f:title.slice(5),s:first*3,n:total*3,t:Date.now()},...st.ct].slice(0,40);save();x.push(el('div','card goal',`共テラン得点 ${first*3}／${total*3}点`))}
+  if(missed.size){x.push(el('h2',null,'見直すポイント'));const seen=new Set();missed.forEach(q=>{if(seen.has(q.name))return;seen.add(q.name);const f=el('div','fb ng');f.append(el('strong',null,q.name));const tip=q.u?q.u.tip:q.S&&q.S.tip;if(tip)f.append(tip);if(q.u)f.append(btn('plain','解説を読む',()=>unitPage(q.u)));x.push(f)});x.push(btn('main','間違えた問題をもう一回',()=>play(shuffle([...missed]),'解き直し')))}
+  else x.push(el('div','fb','全問、一発で正解。日にちをあけて、もう一度解くと定着する。'));
+  x.push(btn('plain','ホームへ',home));show(...x)};
+ if(!from)keep(0);next()}
+/* 答える部分。cb(正誤, 正解の文) */
+function answer(q,cb){
+ if(q.t==='o'){const g=el('div','ox');[['○',true],['×',false]].forEach(([l,v])=>{const b=btn('opt',l,()=>{b.classList.add(v===q.a?'ok':'ng');cb(v===q.a,'正しい答えは '+(q.a?'○':'×'))});g.append(b)});app.append(g)}
+ else if(q.t==='s'){let n=0,bad=0;const B=[];app.append(el('div','sub','古い順・正しい順に、1つずつ押す'));shuffle(q.items.map((x,k)=>[x,k])).forEach(([x,k])=>{const b=btn('opt',x,()=>{if(k===n){n++;b.replaceChildren(el('span','num',n),document.createTextNode(x));b.classList.remove('ng');b.classList.add('ok');b.disabled=true;B.forEach(y=>y.classList.remove('ng'));if(n===q.items.length)cb(!bad,'正しい順：'+q.items.join(' → '))}else{bad++;b.classList.add('ng')}});B.push(b);app.append(b)})}
+ else{const B=[];optsOf(q).forEach(x=>{const b=btn('opt',x,()=>{B.forEach(y=>{if(y.textContent===q.a)y.classList.add('ok')});if(x!==q.a)b.classList.add('ng');cb(x===q.a,'正解：'+q.a)});B.push(b);app.append(b)})}}
+
+/* ---------- 共テ模試 ---------- */
+function mockIntro(){screen='mock';const h=st.ct.filter(x=>x.f==='模試');show(back('ホームへ',home),el('h1',null,'共テ模試'),el('div','card','32問・60分・100点'),el('div','fb','本番と同じ配分で、公共が8問（25点）、政治・経済・国際・融合が24問（75点）。答え合わせは最後にまとめて行う。本番の問題ではなく、このアプリの問題と、数字が変わる計算問題から、毎回ちがう組合せで出る。'),btn('main','始める',mock),h.length?el('div','sub','これまで：'+h.map(x=>x.s+'点').join('、')):null)}
+function mock(){
+ const pick=(f,n,src)=>{const l=fieldQ(f).filter(q=>q.t==='m'&&(q.w||[]).length===3&&(src?q.src===src:q.src!=='用語'));return shuffle(l).slice(0,n)};
+ const uniq=l=>[...new Set(l)];
+ const sec=(f,n)=>{const g=genCalc(f,2),a=pick(f,3,'共テ形式'),b=pick(f,20,'新しい問題');return uniq([...g,...a,...b]).slice(0,n)};
+ const Q=[...shuffle(sec('公共',8)),...shuffle(sec('政治',7)),...shuffle(sec('経済',8)),...shuffle(sec('国際',6)),...shuffle(sec('融合',3))];
+ /* 公共 3×7+4=25点、残り24問 3×21+4×3=75点 */
+ const pts=Q.map((_,i)=>i===7||i===14||i===22||i===28?4:3),O=Q.map(optsOf),A=Q.map(()=>null),t0=Date.now(),LIM=3600e3;let i=0,end=false;screen='play';
+ const tk=setInterval(()=>{const e=document.getElementById('mt');const r=LIM-(Date.now()-t0);if(end||!e&&screen!=='play')return clearInterval(tk);if(r<=0){clearInterval(tk);return grade()}if(e)e.textContent=`残り ${Math.floor(r/6e4)}:${String(Math.floor(r%6e4/1000)).padStart(2,'0')}`},500);
+ const draw=()=>{const q=Q[i];const t=el('div','top');let arm=0;const x=btn('','やめる',()=>{if(!arm){arm=1;x.textContent='本当にやめる？';return}end=true;clearInterval(tk);home()});const m=el('span','sub');m.id='mt';t.append(x,m,el('span','sub',`${i+1}/32　${pts[i]}点`));
+  const n=el('div','nums');Q.forEach((_,k)=>{const b=btn((A[k]!=null?'on':'')+(k===i?' cur':''),k+1,()=>{i=k;draw()});b.setAttribute('aria-label',`${k+1}問目${A[k]!=null?'（解答済み）':''}`);n.append(b)});
+  const os=O[i].map(o=>{const b=btn('opt'+(A[i]===o?' pick':''),o,()=>{A[i]=o;draw()});return b});const p=el('div','pair');p.append(btn('plain','← 前',()=>{if(i)i--;draw()}),btn(i<31?'main':'plain','次 →',()=>{if(i<31)i++;draw()}));p.style.alignItems='end';
+  let g=0;const un=()=>A.filter(a=>a==null).length;const e=btn('plain','採点する',()=>{if(un()&&!g){g=1;e.textContent=`まだ${un()}問残っています。もう一度押すと採点`;return}grade()});
+  show(t,el('div','sub',q.f+'・'+q.name),el('div','card',q.q),...os,p,n,e)};
+ const grade=()=>{end=true;clearInterval(tk);screen='result';let s=0;const by={};Q.forEach((q,k)=>{const ok=A[k]===q.a;by[q.f]=by[q.f]||[0,0];by[q.f][1]+=pts[k];if(ok){s+=pts[k];by[q.f][0]+=pts[k]}record(q,ok)});st.ct=[{f:'模試',s,n:100,t:Date.now()},...st.ct].slice(0,40);save();
+  const m=Math.max(1,Math.round((Date.now()-t0)/6e4));const x=[el('h1',null,'共テ模試の結果'),el('div','card goal',`${s}点／100点　（${m}分）`)];FIELDS.forEach(f=>{if(by[f])x.push(el('div','sub',`${f} ${by[f][0]}／${by[f][1]}点`),okBar(by[f][0]/by[f][1]))});
+  const w=Q.map((q,k)=>[q,k]).filter(([q,k])=>A[k]!==q.a);x.push(el('h2',null,w.length?`間違えた${w.length}問`:'全問正解'));
+  w.forEach(([q,k])=>{const c=el('div','word');const t=el('div',null,`問${k+1}　${q.q}`);t.style.whiteSpace='pre-line';c.append(t,el('div','sub','あなたの答え：'+(A[k]||'未解答')),el('b',null,'正解：'+q.a),el('div','sub',q.e||''));if(q.u)c.append(btn('back','解説を読む',()=>unitPage(q.u)));x.push(c)});
+  if(w.length)x.push(btn('main','間違えた問題を解き直す',()=>play(w.map(y=>y[0]),'解き直し')));x.push(btn('plain','ホームへ',home));show(...x)};
+ draw()}
+home();connect();
