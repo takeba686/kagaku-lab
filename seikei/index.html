@@ -109,6 +109,32 @@ summary{border-color:transparent;box-shadow:var(--soft);border-radius:16px;paddi
 .psc{font:700 30px/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}
 .hp{height:6px}input,textarea,select{border-radius:12px;padding:10px 12px}.star{box-shadow:none}
 @media (prefers-color-scheme:dark){.pox .on.ng{color:#2a0a0c}.unit .pair .main{background:color-mix(in srgb,var(--fc) 80%,#000)}}
+/* ---- 解説の動画と、解説まとめ ---- */
+.mv{margin:14px 0 6px;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--soft)}
+.mvs{position:relative;height:424px;display:flex;flex-direction:column;overflow:hidden}.mvi{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.mvp{position:absolute;inset:0;border-radius:0;box-shadow:none;border:0;padding:26px 22px;text-align:left;color:#f6efdc;background:linear-gradient(140deg,#1d3263 0%,#111d3d 55%,#0b1328 100%);display:flex;flex-direction:column;justify-content:flex-end;gap:18px;overflow:hidden}
+.mvp:active{transform:none}.mvp .mq{padding-right:16px}.mvp .mq{position:relative;font:700 27px/1.5 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}.mvp .mg{position:relative;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}.mvp .mg i{width:44px;height:44px;border-radius:50%;background:#f3d27c;color:#111d3d;display:grid;place-items:center}.mvp .mg .mvi{width:20px;height:20px;fill:currentColor;margin-left:5px}
+.mvh{flex:none;padding:16px 18px 8px;font:700 19px/1.45 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}.mvh small{display:block;font:700 11.5px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--fct)}
+.mvb{flex:1;min-height:0;padding:4px 18px;display:flex;flex-direction:column;justify-content:center;gap:0}
+.mvh,.en p,.mvp .mq,.mvt,.mr span{word-break:auto-phrase}.mvh,.en p,.mvp .mq{text-wrap:balance}
+.mvt{flex:none;min-height:86px;padding:12px 18px 14px;font-size:15px;line-height:1.7;font-weight:600;background:var(--fill);animation:mvf .35s both}@keyframes mvf{from{opacity:0;transform:translateY(8px)}}
+.mr{opacity:0;transform:translateY(16px);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.3,1)}.mr.on{opacity:.62;transform:none}.mr.now{opacity:1}
+.yr .mr{display:grid;grid-template-columns:78px 30px 1fr;align-items:center;gap:8px;flex:0 1 46px;min-height:30px;position:relative;font-size:15px;line-height:1.35}.yr .mr b{font:700 15.5px/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:var(--fct);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yr .mr i{width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;z-index:1;transition:background .3s,color .3s}.yr .mr i .mvi{width:17px;height:17px}.yr .mr+.mr::before{content:"";position:absolute;left:100px;bottom:calc(50% + 15px);height:calc(100% - 30px);width:2px;background:var(--line)}
+.mvb .mr.now i{background:var(--fc);color:#fff}.mr.now span{font-weight:700}
+.fl .mr{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;flex:0 1 60px;position:relative;font-size:17px;line-height:1.35}.fl .mr i{width:44px;height:44px;border-radius:14px;background:var(--fill);display:grid;place-items:center;z-index:1;transition:background .3s,color .3s}.fl .mr+.mr::before{content:"";position:absolute;left:16px;top:-6px;width:8px;height:8px;border:solid var(--fc);border-width:0 2.500px 2.500px 0;transform:translateY(-4px) rotate(45deg)}
+.hu .mr{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;flex:0 1 58px;font-size:16px;line-height:1.35}.hu .mr i{width:42px;height:42px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font:700 18px/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;transition:background .3s,color .3s}.hu small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.vh{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:14.5px}.vs .vh b{padding:8px 4px;border-bottom:2.500px solid var(--fc)}.vs .mr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:14.5px;line-height:1.4;text-align:center}.vs .mr span{background:var(--fill);border-radius:10px;padding:9px 6px;display:grid;place-items:center}.vs .mr.now span{background:color-mix(in srgb,var(--fc) 20%,var(--card))}
+.sc svg{width:100%;max-height:118px;color:var(--ink);overflow:visible;flex:none}.sc .st{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sc .pn{fill:var(--fc)}.sc circle{fill:var(--gold)}.sc g{transition:transform .8s cubic-bezier(.3,1.5,.5,1)}.bm{transform-origin:160px 30px;transform:rotate(var(--a,0deg))}.pl{transform:translateY(calc(var(--d,0px)*-1))}.pr2{transform:translateY(var(--d,0px))}
+.sc .vh{margin-top:12px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:8px;min-height:84px;align-content:start}.sg .mr span{display:block;text-align:center;font-size:14.5px;line-height:1.35;padding:6px 6px;border-radius:10px;background:var(--fill)}.sg .l{grid-column:1}.sg .r{grid-column:2}.sg .c{grid-column:1/3}.sg .mr.now span{background:color-mix(in srgb,var(--fc) 20%,var(--card))}
+.mvs.fin{background:linear-gradient(140deg,#1d3263,#111d3d 60%,#0b1328);color:#f6efdc}.en p{font:700 24px/1.6 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;opacity:0;transform:scale(1.08);transition:.6s}.en.on p{opacity:1;transform:none}.fin .mvt{background:rgba(246,239,220,.1)}
+.mvn{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px 14px;background:rgba(246,239,220,.1)}.mvn button{margin:0;padding:11px;font-size:15px;text-align:center}.mvn .main{background:#f3d27c;color:#111d3d}.mvn .plain{background:rgba(246,239,220,.16);color:inherit}
+.mvg{display:flex;gap:4px;padding:10px 16px 0}.mvg button{height:22px;padding:9px 0;background:none;box-shadow:none;border:0;border-radius:0;background:var(--line) content-box}.mvg i{display:block;height:4px;background:var(--fc);transition:width .4s}
+.mvc{display:grid;grid-template-columns:48px 1fr 48px 60px;gap:8px;padding:6px 16px 14px}.mvc button{height:44px;padding:0;text-align:center;font-size:15px;font-weight:700;background:var(--fill);box-shadow:none;display:grid;place-items:center}.mvc .mvi{width:18px;height:18px;fill:currentColor}.mvc [data-a=prev] .mvi{transform:scaleX(-1)}.mvc .pp{background:color-mix(in srgb,var(--fc) 88%,#000);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--fill);border-radius:14px;padding:4px;margin-top:12px}.seg button{text-align:center;padding:9px 0;box-shadow:none;background:none;border-radius:11px}.seg .on{background:var(--card);font-weight:700;box-shadow:var(--soft)}
+.bk{margin-top:8px;scroll-margin-top:8px}.bk summary{border-left:4px solid var(--fc)}.bk summary::before{display:none}.bk summary span:first-of-type{font-size:16px}.bk small{display:block;font-weight:400;font-size:13px;color:var(--sub);line-height:1.5}.bk summary .sub{color:var(--ok);font-weight:700}.bkb{--fct:color-mix(in srgb,var(--fc) 82%,#000);padding:0 2px 18px}.bkm{margin-top:22px}.bkm>b{font-size:16px}.bkm .mv{margin-top:8px}.bkm .mvs:has(.mvp){height:232px}.bkm .mvp .mq{font-size:23px}
+.yw{display:grid;grid-template-columns:74px 1fr;gap:12px;background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px;align-items:baseline}.yw>b{font:700 17px/1.4 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:color-mix(in srgb,var(--fc) 82%,#000);font-variant-numeric:tabular-nums}.yw span{font-weight:700;font-size:15.5px;line-height:1.5}.yw small{display:block;font-weight:400;font-size:13.5px;line-height:1.6}.yw em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--sub);margin-top:2px}
+@media (prefers-color-scheme:dark){.seg .on{background:color-mix(in srgb,var(--sub) 38%,var(--card))}.bkb{--fct:color-mix(in srgb,var(--fc) 62%,#fff)}.yw>b{color:color-mix(in srgb,var(--fc) 60%,#fff)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="100点への道"></head><body><div id="app"></div>
 <script src="../config.js"></script>
@@ -122,10 +148,12 @@ summary{border-color:transparent;box-shadow:var(--soft);border-radius:16px;paddi
 <script src="data/kako.js?v=6"></script>
 <script src="data/old.js?v=2"></script>
 <script src="data/omap.js?v=2"></script>
-<script src="data/past.js?v=7"></script>
+<script src="data/past.js?v=8"></script>
 <script src="data/lost85.js?v=4"></script>
+<script src="data/mov.js?v=1"></script>
 <script src="gens.js?v=1"></script>
 <script src="figs.js?v=1"></script>
-<script src="app.js?v=8"></script>
+<script src="mov.js?v=1"></script>
+<script src="app.js?v=9"></script>
 <script defer src="../apps.js?v=2"></script>
 </body></html>

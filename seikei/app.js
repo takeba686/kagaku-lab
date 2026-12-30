@@ -38,7 +38,7 @@ function termOpts(q){const a=stem(q.a);const c=shuffle(q.u.terms.filter(x=>x.t!=
 
 /* ---------- 記録 ---------- */
 const KEY='seikei-100';
-const blank=()=>({q:{},star:{},ct:[],read:{},day:{},goal:20,imp:0,reset:0,sess:null,sT:0,w:{},px:{},pd:{},pc:{}});
+const blank=()=>({q:{},star:{},ct:[],read:{},day:{},goal:20,imp:0,reset:0,sess:null,sT:0,w:{},px:{},pd:{},pc:{},mv:{}});
 const norm=v=>Object.assign(blank(),v&&typeof v==='object'&&v.q?v:{});
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ldel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 let uid=lget('seikei-uid')||'';const lkey=()=>KEY+(uid?'@'+uid:'');
@@ -55,7 +55,7 @@ const dayN=()=>st.day[today()]||[0,0];
 function merge(a,b){a=norm(a);b=norm(b);const o=blank();o.reset=Math.max(a.reset,b.reset);
  for(const x of[a,b]){if(x.reset<o.reset)x.q={};for(const k in x.q){const c=o.q[k],r=x.q[k];if(!c||r[2]>c[2]||(r[2]===c[2]&&r[1]>c[1]))o.q[k]=r}
   for(const k in x.star){if(!(k in o.star)||Math.abs(x.star[k])>Math.abs(o.star[k]))o.star[k]=x.star[k]}
-  for(const k in x.read)o.read[k]=Math.max(x.read[k],o.read[k]||0);
+  for(const n of['read','mv'])for(const k in x[n])o[n][k]=Math.max(x[n][k],o[n][k]||0);
   for(const k in x.day){const d=o.day[k]||[0,0],e=x.day[k];o.day[k]=[Math.max(d[0],e[0]),Math.max(d[1],e[1])]}o.imp=Math.max(o.imp,x.imp);for(const[n,i] of[['w',2],['px',2],['pd',1],['pc',4]])for(const k in x[n]){const c=o[n][k];if(!c||x[n][k][i]>c[i])o[n][k]=x[n][k]}}
  const seen=new Set();o.ct=[...a.ct,...b.ct].filter(x=>!seen.has(x.t)&&seen.add(x.t)).sort((x,y)=>y.t-x.t).slice(0,40);
  const n=(b.gT||0)>(a.gT||0)?b:a;o.goal=n.goal;o.gT=n.gT||0;const s=b.sT>a.sT?b:a;o.sess=s.sess;o.sT=s.sT;return o}
@@ -213,6 +213,7 @@ function todayPanel(){
  const g=el('div','panel');g.append(el('div','sub','1日の目標。2次試験の勉強時間を残せる量にしよう。'));const ch=el('div','chips');[10,20,40,60,100].forEach(v=>ch.append(btn('chip'+(st.goal===v?' on':''),v+'問',()=>{st.goal=v;st.gT=Date.now();save();home()})));g.append(ch);
  const core=ALL.filter(q=>q.src!=='用語'&&!done(q)).length;g.append(el('div','sub',left&&core?`残りは問題${core}問と用語${ALL.length-n-core}語。本番まで${left}日なので、全部を目指すより、★→次の単元→復習の順に進めるのが効率的。単元は、失点しやすい順に出る。`:''));d.append(g);
  const pm=pAll().filter(x=>!x.c).length;step('過','過去問の間違いを登録',pm?`登録した間違い${pm}問に関係する、アプリの問題を解ける`:'間違えた設問を選ぶと、同じ知識を問う問題が集まる',pastPage,false);
+ step('読',`解説まとめ（${U.length}単元）`,`解説・動画・年表を1か所で。読んだ解説 ${U.filter(u=>st.read[u.id]).length}／${U.length}`,()=>bookPage(),false);
  d.append(el('div','lab','弱点'));
  const miss=ALL.filter(q=>rec(q)[1]>0&&!done(q)).sort((a,b)=>rec(b)[1]-rec(a)[1]);const p=el('div','pair');p.append(btn('plain',`間違いノート（${miss.length}）`,()=>missPage(miss)),btn('plain',`単語帳（${Object.keys(st.star).filter(starOn).length}語）`,starPage));d.append(p);
  const weak=U.filter(u=>u.items.concat(u.words).some(q=>st.q[q.id])).map(u=>{const a=u.items.concat(u.words).filter(q=>st.q[q.id]);return[u,a.filter(q=>rec(q)[0]===0).length/a.length]}).filter(x=>x[1]>=.25).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -256,13 +257,32 @@ function fieldPanel(f){
  return d}
 const order=a=>shuffle(a).sort((x,y)=>done(x)-done(y)||(rec(y)[1]>0&&!done(y))-(rec(x)[1]>0&&!done(x)));
 function ctRun(f){pMark();const q=fieldQ(f),n=l=>shuffle(l).sort((a,b)=>done(a)-done(b));return shuffle([...n(q.filter(x=>x.src==='新しい問題')).slice(0,4),...n(q.filter(x=>x.src==='共テ形式')).slice(0,2),...n(q.filter(x=>x.src==='論点')).sort((a,b)=>PLOST.has(b.id)-PLOST.has(a.id)).slice(0,2),...genCalc(f,2)]).slice(0,10)}
+/* 単元の動画。最後まで見ると記録に残る */
+function movie(u,next){return MOVIE.make(u.id,{seen:()=>{st.mv[u.id]=mins();save()},next:next||[[`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)]]})}
+/* ---------- 解説まとめ：全単元の解説・動画・年表を1か所で ---------- */
+const ERA=[[1788,'近代の始まり'],[1913,'資本主義と帝国主義'],[1945,'二度の大戦'],[1973,'復興と冷戦'],[1991,'石油危機から冷戦の終わり'],[2007,'グローバル化'],[9999,'危機と見直し']];
+let bookTab='解説',bookF='すべて';
+function bookPage(t){if(t)bookTab=t;screen='book';theme(bookF==='すべて'?'':bookF);const us=U.filter(u=>bookF==='すべて'||u.f===bookF),b=el('div'),tabs=el('div','seg'),ch=el('div','chips');
+ ['解説','動画','年表'].forEach(x=>{const k=btn(x===bookTab?'on':'',x,()=>bookPage(x));k.setAttribute('aria-pressed',x===bookTab);tabs.append(k)});
+ ['すべて',...FIELDS].forEach(f=>ch.append(btn('chip'+(f===bookF?' on':''),f,()=>{bookF=f;bookPage()})));
+ if(bookTab==='解説'){const i=el('input'),l=el('div'),info=el('div','sub');i.type='search';i.placeholder='解説の中を探す（例：信託、流動性）';i.setAttribute('aria-label','解説の中を探す');
+  const N=s=>s.normalize('NFKC').toLowerCase().replace(/\*\*/g,'');const D=us.map(u=>{const d=el('details','bk'),s=el('summary'),x=el('span'),m=el('span','sub',st.read[u.id]?'✓':'');x.append(document.createTextNode(u.name),el('small',null,MOVIE.q(u.id)||u.tip));s.append(x,m);s.style.setProperty('--fc',FCOL[u.f]);d.style.setProperty('--fc',FCOL[u.f]);d.append(s);
+   d.ontoggle=()=>{if(!d.open||d.dataset.on)return;d.dataset.on=1;const c=el('div','bkb');c.append(el('div','fb','合言葉：'+u.tip),movie(u),lesson(u.les));const p=el('div','pair');p.append(btn('main',`問題 ${u.items.length}問`,()=>play(order(u.items),u.name)),btn('plain',`用語 ${u.terms.length}語`,()=>cards(u.terms,u.name+'の用語カード',()=>bookPage())));c.append(p,btn('plain sub','閉じる',()=>{d.open=false;d.scrollIntoView({block:'start'})}));d.append(c);if(!st.read[u.id]&&'IntersectionObserver'in window){const o=new IntersectionObserver(e=>{if(e.some(z=>z.isIntersecting)){st.read[u.id]=mins();save();m.textContent='✓';o.disconnect()}});o.observe(p)}};return[u,d]});
+  const run=()=>{const k=N(i.value.trim());let n=0;D.forEach(([u,d])=>{const h=!k||N(u.name+u.tip+u.les).includes(k);d.hidden=!h;n+=h});info.textContent=k?`「${i.value.trim()}」が出てくる解説 ${n}件`:`${us.length}単元。題名を押すと開きます。✓は読んだ解説。`};
+  i.oninput=run;const all=btn('plain','全部ひらく',()=>{const o=D.some(([,d])=>!d.hidden&&!d.open);D.forEach(([,d])=>{if(!d.hidden)d.open=o});all.textContent=o?'全部とじる':'全部ひらく'});
+  let f='';D.forEach(([u,d])=>{if(u.f!==f){f=u.f;l.append(el('div','lab',f))}l.append(d)});run();b.append(i,info,all,l)}
+ else if(bookTab==='動画'){const n=us.filter(u=>st.mv[u.id]).length;b.append(el('div','sub',`音は出ません。図と字幕で、流れと理由を見せます。見終わった動画 ${n}／${us.length}本`));const box={};
+  us.forEach((u,k)=>{const d=el('div','bkm'),x=us[k+1];d.append(el('b',null,(st.mv[u.id]?'✓ ':'')+u.name));box[u.id]=movie(u,[x?['次の動画：'+x.name,()=>{box[x.id].scrollIntoView({block:'center'});box[x.id].start()}]:null,['解説を読む',()=>unitPage(u)],['問題を解く',()=>play(order(u.items),u.name)]]);d.append(box[u.id]);b.append(d)})}
+ else{b.append(el('div','sub','分野のちがう出来事も、同じ時代に並べると理由が見えます。行を押すと、その単元の解説へ。'));const ys=MOVIE.years().filter(y=>bookF==='すべて'||U.find(u=>u.id===y[5]).f===bookF);let g=null;const w=el('div','yrs');
+  ys.forEach(y=>{const e=ERA.find(z=>y[0]<=z[0])[1];if(e!==g){g=e;w.append(el('div','lab',e))}const u=U.find(z=>z.id===y[5]),r=btn('yw',null,()=>unitPage(u));r.style.setProperty('--fc',FCOL[u.f]);r.append(el('b',null,y[1]));const t=el('span',null,y[3]);t.append(el('small',null,y[4]),el('em',null,u.f+'・'+u.name));r.append(t);w.append(r)});b.append(w)}
+ show(back('ホームへ',home),el('h1',null,'解説まとめ'),tabs,ch,b,syncLine())}
 function unitPage(u,anchor){theme(u.f);
  screen='unit';const L=units(u.f),i=L.indexOf(u);
  const h=el('h1',null,u.name);h.style.marginTop='14px';
  const dt=el('details'),s=el('summary');s.append(el('span',null,`用語の一覧（${u.terms.length}語）`));dt.append(s);u.terms.forEach(x=>{const r=el('div','term');r.append(el('b',null,x.t),star(x.t),el('p',null,x.m));dt.append(r)});
  const p=el('div','pair');p.append(btn('plain','用語カード',()=>cards(u.terms,u.name+'の用語カード',()=>unitPage(u))),btn('plain','用語テスト20問',()=>play(order(u.words).slice(0,20),u.name+'の用語')));
  const nx=L[i+1];
- show(back(u.f+'へ',()=>{tab=u.f;home()}),h,el('div','fb','合言葉：'+u.tip),lesson(u.les),dt,p,btn('main',`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)),nx?btn('plain','次の単元：'+nx.name,()=>unitPage(nx)):null,syncLine());
+ show(back(u.f+'へ',()=>{tab=u.f;home()}),h,el('div','fb','合言葉：'+u.tip),movie(u),lesson(u.les),dt,p,btn('main',`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)),nx?btn('plain','次の単元：'+nx.name,()=>unitPage(nx)):null,syncLine());
  if(!st.read[u.id]){const last=app.querySelector('.main');if('IntersectionObserver'in window){const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){st.read[u.id]=mins();save();o.disconnect()}});o.observe(last)}}
 }
 /* ---------- 過去問：間違いを登録すると、関係する問題が集まる ---------- */
