@@ -81,8 +81,9 @@ async function connect(){
   const id=user?user.uid:'';
   if(id!==uid){if(id)adopt(id);uid=id;id?lset('seikei-uid',id):ldel('seikei-uid');st=norm((()=>{try{return JSON.parse(lget(lkey()))}catch(e){return null}})())}
   if(!user){setSync('local');if(screen==='home')home();if(!lget('seikei-skip')&&!Object.keys(st.q).length)login();return}
-  try{await pull();setSync('ok')}catch(e){setSync(e&&e.code==='permission-denied'?'rule':'err')}
-  if(Object.keys(st.q).length){dirty=true;push()}
+  try{await pull()}catch(e){}
+  /* 開いたときに一度書き込み、クラウドに保存できる状態かを確かめる */
+  dirty=true;await push();
   if(screen==='home')home();
  }catch(e){setSync(uid?'err':'local')}
 }
