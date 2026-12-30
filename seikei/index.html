@@ -136,6 +136,12 @@ summary{border-color:transparent;box-shadow:var(--soft);border-radius:16px;paddi
 .bk{margin-top:8px;scroll-margin-top:8px}.bk summary{border-left:4px solid var(--fc)}.bk summary::before{display:none}.bk summary span:first-of-type{font-size:16px}.bk small{display:block;font-weight:400;font-size:13px;color:var(--sub);line-height:1.5}.bk summary .sub{color:var(--ok);font-weight:700}.bkb{--fct:color-mix(in srgb,var(--fc) 82%,#000);padding:0 2px 18px}.bkm{margin-top:22px}.bkm>b{font-size:16px}.bkm .mv{margin-top:8px}.bkm .mvs:has(.mvp){height:232px}.bkm .mvp .mq{font-size:23px}
 .yw{display:grid;grid-template-columns:74px 1fr;gap:12px;background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px;align-items:baseline}.yw>b{font:700 17px/1.4 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:color-mix(in srgb,var(--fc) 82%,#000);font-variant-numeric:tabular-nums}.yw span{font-weight:700;font-size:15.5px;line-height:1.5}.yw small{display:block;font-weight:400;font-size:13.5px;line-height:1.6}.yw em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--sub);margin-top:2px}
 @media (prefers-color-scheme:dark){.seg .on{background:color-mix(in srgb,var(--sub) 38%,var(--card))}.bkb{--fct:color-mix(in srgb,var(--fc) 62%,#fff)}.yw>b{color:color-mix(in srgb,var(--fc) 60%,#fff)}}
+/* ---- 推定点・予想問題 ---- */
+.estc{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px;padding:15px 18px 13px;border-radius:20px;border:0;background:var(--card);box-shadow:var(--soft);text-align:left;color:var(--ink)}.estc:disabled{opacity:1}.estc .el{display:flex;justify-content:space-between;align-items:baseline}.estc small{font-size:14px;font-weight:700}.estc b{font:700 38px/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;font-variant-numeric:tabular-nums}.estc b i{font:700 15px/1 sans-serif;margin-left:3px}.estc .er{display:block;height:8px;border-radius:8px;background:var(--fill);overflow:hidden}.estc .er i{display:block;height:100%;border-radius:8px;background:var(--gold)}.estc .es{font-size:12.5px;color:var(--sub);line-height:1.5}
+.exr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%}.exr b{font:700 21px/1.2 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;white-space:nowrap}.exb{display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--fill);margin:7px 0 4px;width:100%}.exb i{background:var(--acc)}.exb u{background:var(--gold)}.exl{margin:6px 0 2px}
+.gain{font:700 20px/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;white-space:nowrap;color:var(--ok)}.gbox{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-weight:700;font-size:14.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.ystem{font-size:16px;font-weight:500;line-height:1.85;margin:14px 0 4px}.ycap{font-size:13.5px;font-weight:700;margin:14px 2px 0}.ymemo{margin:12px 0;padding:14px 16px;background:var(--card);border-radius:14px;box-shadow:var(--soft);font-size:15px;line-height:1.85;white-space:pre-line}.ymemo b{display:block;margin-bottom:3px}.ytalk{margin:12px 0}.ytalk p{display:grid;grid-template-columns:34px 1fr;gap:10px;margin:0 0 10px;font-size:15px;line-height:1.75}.ytalk b{width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-size:15px}.ytalk span{background:var(--card);border-radius:4px 14px 14px 14px;padding:10px 14px;box-shadow:var(--soft)}
+.yo{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;text-align:left;font-size:15.5px;line-height:1.65;opacity:1}.yo i{font-style:normal;font-weight:700}.nr{text-align:right;font-variant-numeric:tabular-nums}.ylead{margin-top:8px}.yrow{margin-top:7px}.yrow summary span:first-of-type{font-size:15px}.yrow.miss summary{color:var(--red)}.ytb th,.ytb td{padding:7px 6px;white-space:normal;font-size:13px}.ytb th:first-child{min-width:0;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="100点への道"></head><body><div id="app"></div>
 <script src="../config.js"></script>
@@ -149,12 +155,14 @@ summary{border-color:transparent;box-shadow:var(--soft);border-radius:16px;paddi
 <script src="data/kako.js?v=6"></script>
 <script src="data/old.js?v=2"></script>
 <script src="data/omap.js?v=2"></script>
-<script src="data/past.js?v=8"></script>
+<script src="data/past.js?v=9"></script>
 <script src="data/lost85.js?v=4"></script>
 <script src="data/mov.js?v=1"></script>
 <script src="gens.js?v=1"></script>
 <script src="figs.js?v=1"></script>
 <script src="mov.js?v=3"></script>
-<script src="app.js?v=10"></script>
+<script src="data/yoso.js?v=1"></script>
+<script src="plus.js?v=1"></script>
+<script src="app.js?v=11"></script>
 <script defer src="../apps.js?v=2"></script>
 </body></html>
