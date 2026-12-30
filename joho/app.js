@@ -284,7 +284,7 @@ let kindF = '全部';
 let sess = null;
 const app = document.getElementById('app');
 const curF = () => { const h = location.hash.slice(1); if (FB && h === 'rec') return 'rank'; return (h === 'past' || (h === 'rec' && !FB) || (h === 'rank' && FB) || F[h]) ? h : FIELDS[0]; };
-function setField(fid) { document.body.dataset.f = fid; const c = COL[fid] || (fid === 'past' ? '#8a2f2f' : '#2f4858'); document.documentElement.style.setProperty('--fc', c); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; }
+function setField(fid) { document.body.dataset.f = fid; const c = COL[fid] || (fid === 'past' ? '#8a2f2f' : '#2f4858'); document.documentElement.style.setProperty('--fc', c); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = '#ffd02e'; }
 
 function route() {
   const fid = curF();
@@ -862,8 +862,8 @@ const PIC = {
   bug: pic('<path d="M6 14l7 5M34 14l-7 5M4 25h8M36 25h-8M7 36l7-6M33 36l-7-6M15 8l-4-5M25 8l4-5" stroke="var(--mut)" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="20" cy="24" rx="9" ry="12" fill="var(--fc)"/><circle cx="20" cy="11" r="6" fill="var(--yel)"/><path d="M20 15v20" stroke="#fff" stroke-width="2"/>')
 };
 function meter(p, k) {
-  const n = ((F[curF()] || {}).no || 1) - 1, s = n % 3, c = LIQ[(k - 1) % LIQ.length], y = 67 - (p ? 6 + 46 * p : 4), id = 'v' + k;
-  return `<svg viewBox="0 0 76 70" aria-hidden="true"><clipPath id="${id}"><path d="${VFL[s]}"/></clipPath><g clip-path="url(#${id})"><rect width="76" height="70" fill="var(--tint)"/><rect y="${y.toFixed(1)}" width="76" height="70" fill="${c}"/><rect y="${y.toFixed(1)}" width="76" height="3" fill="#fff" opacity=".5"/>${p > .25 ? '<circle cx="34" cy="60" r="2.6" fill="#fff" opacity=".6"/><circle cx="41" cy="52" r="1.8" fill="#fff" opacity=".6"/>' : ''}</g><path d="${VES[s]}" fill="none" stroke="var(--mut)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${p >= 1 ? '<path d="M27 50l8 8 15-17" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>`;
+  const on = p >= 1;
+  return `<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="${on ? 'var(--fc)' : 'var(--bg)'}" stroke="var(--ln)" stroke-width="6"/><circle cx="40" cy="40" r="28" fill="none" stroke="var(--tint2)" stroke-width="7" opacity="${on ? 0 : 1}"/>${p > 0 && !on ? `<circle cx="40" cy="40" r="28" fill="none" stroke="var(--ft)" stroke-width="7" pathLength="100" stroke-dasharray="${(p * 100).toFixed(1)} 100" transform="rotate(-90 40 40)"/>` : ''}<path d="M26 34h14v-8l16 14-16 14v-8H26z" fill="${on ? '#fff' : 'var(--ft)'}"/></svg>`;
 }
 const RANKS = [[0, '実験見習い'], [300, '実験助手'], [1000, '研究員'], [2500, '主任研究員'], [5000, '准教授'], [9000, '情報の教授']];
 const rankI = () => { rollWeek(); return RANKS.findLastIndex(r => S.xp >= r[0]); };
