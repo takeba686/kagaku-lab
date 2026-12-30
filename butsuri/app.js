@@ -277,10 +277,11 @@ function pickFresh(pool, n) {
   const rest = R.shuffle(pool.filter(it => S.solved[it.id] && !(S.wr[it.id] > 0)));
   return [...un, ...wr, ...rest].slice(0, n);
 }
+const QNP = () => (window.QN ? QN() : 10);
 function mixTen(fid) {
-  const its = F[fid].items, by = k => its.filter(i => i.k === k);
-  let sel = [...pickFresh(by('暗記'), 3), ...pickFresh(by('暗算'), 3), ...pickFresh(by('思考'), 4)];
-  if (sel.length < 10) sel = sel.concat(pickFresh(its.filter(i => !sel.includes(i)), 10 - sel.length));
+  const its = F[fid].items, by = k => its.filter(i => i.k === k), N = Math.min(QNP(), its.length);
+  let sel = [...pickFresh(by('暗記'), Math.round(N * .3)), ...pickFresh(by('暗算'), Math.round(N * .3)), ...pickFresh(by('思考'), Math.round(N * .4))];
+  if (sel.length < N) sel = sel.concat(pickFresh(its.filter(i => !sel.includes(i)), N - sel.length));
   return R.shuffle(sel);
 }
 
@@ -347,7 +348,7 @@ function renderHome(fid) {
   app.innerHTML = header(fid, `<h1 class="ttl">${f.title}</h1>
     <div class="rank"><b>${rankName(p)}</b><span>正解済み ${sol} / ${tot}問</span></div>
     <div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div>
-    <button class="cta" data-act="mix">暗記・暗算・思考ミックス10問</button>`) +
+    <button class="cta" data-act="mix">暗記・暗算・思考ミックス</button>`) +
     `<main class="wrap">
     <div class="modes">
       ${md('chains', IC.chain, '京大誘導ラン', `京大型の穴埋め・完走 ${chDone} / ${f.chains.length}`)}
@@ -360,6 +361,7 @@ function renderHome(fid) {
       ${md('notes', IC.note, '暗記ノート', '赤シートで覚える')}
     </div>
     <div class="shead"><h2>単元の棚</h2><div class="chips" role="group" aria-label="問題の種類">${ks.map(k => `<button data-act="kind" data-k="${k}" aria-pressed="${k === kindF}">${k}</button>`).join('')}</div></div>
+    ${window.QN ? QN.ui() : ''}
     <div class="shelf">${units}</div>${window.PDEEP ? PDEEP.fieldBtn(fid) : ''}
     <button class="review" data-act="review" ${wr ? '' : 'disabled'}>${wr ? `間違えた${wr}問を復習する` : '間違えた問題はまだありません'}</button>
     <p class="foot"><span id="sync">${syncText()}</span> <button class="link" data-act="reset">記録を消す</button></p>
@@ -609,7 +611,7 @@ function renderNotes(fid) {
   app.innerHTML = qbar(`<button data-act="home">戻る</button>`, `<b style="flex:1">暗記ノート</b>`, '') +
     `<main class="wrap"><p class="meta">表を見て覚え、赤シートで隠して言えるか確かめます。仕上げに確認テスト。ここでは点も記録もつきません。</p>
     <div class="list">${f.notes.map((n, i) => `<button class="item" data-act="note" data-i="${i}"><b>${M(n.title)}</b><small>${n.rows.length}項目</small></button>`).join('')}</div>
-    <button class="cta" data-act="ntestall" style="margin-bottom:40px">全部からテスト（10問）</button></main>`;
+    <button class="cta" data-act="ntestall" style="margin-bottom:40px">全部からテスト</button></main>`;
   window.scrollTo(0, 0);
 }
 let sheetOn = true;
@@ -779,7 +781,7 @@ function ask(text, yes, onYes) {
 function quit() { if (sess && sess.timer) clearInterval(sess.timer); sess = null; route(); }
 function again() {
   const s = sess; if (!s || s.kind !== 'quiz') return route();
-  if (s.noteIdx) startQuiz(s.title, noteQs(s.back, s.noteIdx, 10), { noRec: true, noteIdx: s.noteIdx });
+  if (s.noteIdx) startQuiz(s.title, noteQs(s.back, s.noteIdx, QNP()), { noRec: true, noteIdx: s.noteIdx });
   else startQuiz(s.title, R.shuffle(s.items), { noRec: s.noRec });
 }
 let pending = null;
@@ -790,14 +792,14 @@ app.addEventListener('click', e => {
   const act = b.dataset.act, fid = curF(), f = F[fid];
   switch (act) {
     case 'kind': kindF = b.dataset.k; renderHome(fid); break;
-    case 'mix': startQuiz('ミックス10問', mixTen(fid)); break;
-    case 'unit': { const u = f.U[b.dataset.u]; const pool = kindF === '全部' ? u.items : u.items.filter(i => i.k === kindF); startQuiz(u.name + (kindF === '全部' ? '' : '・' + kindF), pickFresh(pool, 10)); break; }
-    case 'calcrun': startQuiz('暗算ラン', pickFresh(f.items.filter(i => i.gen), 7).concat(pickFresh(f.items.filter(i => i.k === '暗算' && !i.gen), 3)).sort(() => Math.random() - .5)); break;
-    case 'dim': startQuiz('次元・極限', pickFresh(f.items.filter(i => i.t.includes('dim')), 10)); break;
-    case 'fig': startQuiz('図とグラフ', pickFresh(f.items.filter(i => i.fig), 10)); break;
-    case 'sp': startQuiz(f.special.name, pickFresh(f.items.filter(i => i.t.includes('sp')), 10)); break;
-    case 'review': startQuiz('間違えた問題の復習', wrongIn(fid).slice(0, 10)); break;
-    case 'weak': { const u = F[b.dataset.f].U[b.dataset.u]; pending = () => startQuiz(u.name, pickFresh(u.items, 10)); location.hash = b.dataset.f; break; }
+    case 'mix': startQuiz('ミックス' + (window.QN ? QN.label() : '10問'), mixTen(fid)); break;
+    case 'unit': { const u = f.U[b.dataset.u]; const pool = kindF === '全部' ? u.items : u.items.filter(i => i.k === kindF); startQuiz(u.name + (kindF === '全部' ? '' : '・' + kindF), pickFresh(pool, QNP())); break; }
+    case 'calcrun': { const g = f.items.filter(i => i.gen), h = f.items.filter(i => i.k === '暗算' && !i.gen), N = Math.min(QNP(), g.length + h.length), a = Math.min(g.length, Math.round(N * .7)); startQuiz('暗算ラン', pickFresh(g, a).concat(pickFresh(h, N - a)).sort(() => Math.random() - .5)); break; }
+    case 'dim': startQuiz('次元・極限', pickFresh(f.items.filter(i => i.t.includes('dim')), QNP())); break;
+    case 'fig': startQuiz('図とグラフ', pickFresh(f.items.filter(i => i.fig), QNP())); break;
+    case 'sp': startQuiz(f.special.name, pickFresh(f.items.filter(i => i.t.includes('sp')), QNP())); break;
+    case 'review': startQuiz('間違えた問題の復習', wrongIn(fid).slice(0, QNP())); break;
+    case 'weak': { const u = F[b.dataset.f].U[b.dataset.u]; pending = () => startQuiz(u.name, pickFresh(u.items, QNP())); location.hash = b.dataset.f; break; }
     case 'ans': answer(+b.dataset.j); break;
     case 'hint': { sess.cur.hinted = true; b.parentElement.innerHTML = `<div class="hbox">ヒント：${M(sess.cur.h)}</div>`; break; }
     case 'next': sess.i++; nextQ(); break;
@@ -818,8 +820,8 @@ app.addEventListener('click', e => {
     case 'note': renderNote(fid, +b.dataset.i); break;
     case 'sheet': sheetOn = !sheetOn; renderNote(fid, view.i); break;
     case 'rs': b.classList.toggle('on'); break;
-    case 'ntest': { const i = +b.dataset.i; startQuiz(f.notes[i].title.replace(/\$/g, ''), noteQs(fid, [i], 10), { noRec: true, noteIdx: [i] }); break; }
-    case 'ntestall': { const idx = f.notes.map((_, i) => i); startQuiz('暗記ノート 全部から', noteQs(fid, idx, 10), { noRec: true, noteIdx: idx }); break; }
+    case 'ntest': { const i = +b.dataset.i; startQuiz(f.notes[i].title.replace(/\$/g, ''), noteQs(fid, [i], QNP()), { noRec: true, noteIdx: [i] }); break; }
+    case 'ntestall': { const idx = f.notes.map((_, i) => i); startQuiz('暗記ノート 全部から', noteQs(fid, idx, QNP()), { noRec: true, noteIdx: idx }); break; }
     case 'lmode': { const v = (document.getElementById('lid') || {}).value || ''; loginMode = +b.dataset.m; FBS.err = ''; renderRank(); document.getElementById('lid').value = v; break; }
     case 'reload': location.reload(); break;
     case 'nmed': FBS.editName = true; renderRank(); { const n = document.getElementById('nm'); if (n) n.focus(); } break;
