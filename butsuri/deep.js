@@ -38,7 +38,7 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 
 let box = null, loops = [];
 function stop() { loops.forEach(l => l.dead = true); loops = []; }
-function close() { stop(); if (box) { box.remove(); box = null; document.body.style.overflow = ''; } }
+function close() { stop(); if (window.NARRATE) NARRATE.stop(); if (box) { box.remove(); box = null; document.body.style.overflow = ''; } }
 function colors(el) {
   const pr = document.createElement('i'); pr.style.display = 'none'; el.append(pr);
   const v = k => { pr.style.color = `var(${k})`; const r = getComputedStyle(pr).color; return r && r !== 'rgba(0, 0, 0, 0)' ? r : ''; };
@@ -102,6 +102,7 @@ function open(u, opt = {}) {
   sims.forEach((s, i) => { if (body.includes(`&lt;sim${i}&gt;`) || body.includes(`<sim${i}>`)) body = body.replace(`<sim${i}>`, s).replace(`&lt;sim${i}&gt;`, s); else lead += s; });
   const b = frame(x.t, mine + lead + body, opt.back);
   b.querySelectorAll('[data-sim]').forEach(h => sim(h, x.sims[+h.dataset.sim]));
+  if (window.NARRATE) NARRATE.attach(b.querySelector('.pw'), b);
   b.scrollTop = 0;
 }
 function list(fid) {

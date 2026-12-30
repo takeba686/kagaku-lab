@@ -187,7 +187,7 @@ const MAP={
 '硫酸銅(II)水溶液に入れると、表面に銅が析出する金属は？':'disp','硝酸銀水溶液に銅線を入れると？':'disp'};
 const PAGE={'イオン化列と反応性':['order','water','acid','oxacid','aqua','pass','air','nature','refine','disp']};
 let box=null;
-function close(){if(box){box.remove();box=null;document.body.style.overflow=''}}
+function close(){if(window.NARRATE)NARRATE.stop();if(box){box.remove();box=null;document.body.style.overflow=''}}
 function frame(title,body,back){close();box=document.createElement('div');box.className='dp';box.setAttribute('role','dialog');box.setAttribute('aria-label',title);
 box.innerHTML=`<header><button id="dpx">${back?'一覧へ':'閉じる'}</button><b>${title}</b></header><div class="dw">${body}</div>`;document.body.append(box);document.body.style.overflow='hidden';
 box.querySelector('#dpx').onclick=back||close;return box}
@@ -197,7 +197,7 @@ const b=frame(x.t,fig+`<p class="cap">${x.cap}</p>`+x.b,back);
 if(x.f=='ell'){const draw=()=>{const T0=+b.querySelector('#ellT').value,[svg,heat,ok]=ell(T0);b.querySelector('#ellf').innerHTML=svg;
 b.querySelector('#ellr').innerHTML=`<b>${T0} K（約 ${T0-273} ℃）</b>：加熱だけで分解する ${heat.join('・')||'なし'}／炭素で還元できる ${ok.join('・')||'なし'}／炭素でも無理 ${ELL.map(e=>e[0]).filter(n=>!heat.includes(n)&&!ok.includes(n)).join('・')}`};
 b.querySelector('#ellT').oninput=draw;draw()}
-b.scrollTop=0}
+if(window.NARRATE)NARRATE.attach(b.querySelector('.dw'),b);b.scrollTop=0}
 function list(name){const ids=PAGE[name]||[];const go=()=>list(name);
 const b=frame(name+'：なぜ？',`<p style="margin-top:12px">表の行ごとに、理由を図つきでくわしく説明します。紫の枠は大学範囲の発展内容です。</p><div class="tl">${ids.map(i=>`<button data-t="${i}">${T[i].t}</button>`).join('')}</div>`);
 b.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>open(e.dataset.t,go))}
