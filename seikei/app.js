@@ -301,7 +301,7 @@ function pastPage(){theme('');screen='past';const y=scrollY,all=pAll(),act=all.f
  if(fin.length){const f=el('details'),z=el('summary');z.append(el('span',null,`解き直して正解した問題（${fin.length}問）`));f.append(z);fin.forEach(a=>f.append(pMiss(a,pastPage)));x.push(f)}
  show(...x,syncLine());window.scrollTo(0,Math.min(y,0))}
 function examPage(e){screen='exam';const sc=el('b','psc'),up=()=>{sc.textContent=pScore(e)+'点'};up();const h=el('div','row');h.append(el('h1',null,e.name),sc);
- const x=[back('過去問の一覧へ',pastPage),h,el('div','sub',`間違えた設問の×を押してください。押すたびに保存されます。ページは『${e.pn}』のPDFの番号です。`)];let g=0;
+ const x=[back('過去問の一覧へ',pastPage),h,el('div','sub',`間違えた設問の×を押してください。押すたびに保存されます。ページは${e.g==='t'?'大学入試センターの問題PDF（科目ごと）':'『'+e.pn+'』のPDF'}の番号です。`)];let g=0;
  e.q.forEach(q=>{if(q[0]!==g){g=q[0];x.push(el('div','lab','第'+g+'問'))}const k=pk(e,q),d=el('div','word pr'),b=el('div','row'),l=el('div');l.append(el('b',null,`${q[1]}`),el('div','sub',`解答番号${q[2]}　正解 ${q[3]}　${q[4]}点　p.${q[7]}`));const ox=el('div','pox'),more=el('div');
   const draw=()=>{const v=pst(k),o=btn(v[0]?'':'on','○',()=>{pSet(k,z=>{z[0]=0});draw();up()}),n=btn(v[0]?'on ng':'','×',()=>{pSet(k,z=>{z[0]=1;z[3]=0});draw();up()});o.setAttribute('aria-pressed',!v[0]);n.setAttribute('aria-pressed',!!v[0]);o.setAttribute('aria-label',q[1]+' 正解');n.setAttribute('aria-label',q[1]+' 不正解');ox.replaceChildren(o,n);more.replaceChildren();
    if(!v[0])return;more.append(el('div','fb ng','必要な知識：'+q[6]),pRel(pQs(q,k),`${e.name} 第${q[0]}問 ${q[1]}`));
