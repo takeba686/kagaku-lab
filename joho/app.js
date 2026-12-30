@@ -326,6 +326,7 @@ function renderHome(fid) {
   app.innerHTML = header(fid, `<h1 class="ttl t2">${f.title}</h1>
     <div class="rank"><b>${rankName()}</b><span>正解済み ${sol} / ${tot}問</span></div>
     <div class="bar"><i style="width:${(rankP() * 100).toFixed(1)}%"></i></div>
+    <a class="est" href="#past"><span>いまの推定点</span><b>${(() => { const e = estimate(); est0 = e.t; return Math.round(e.t); })()}点</b></a>
     <button class="cta" data-act="mix">${ks.slice(1).join('・')}ミックス10問</button>`) +
     `<main class="wrap">
     <h2 class="sh1">${f.title === 'プログラミング' ? 'プログラミングの実験' : 'この章の実験'}</h2><div class="modes"><button class="mode wide big1" data-act="xg" data-k="my">${ic()}<span><b>${L.my[0]}</b><small>${L.my[1]}${best('my_' + fid) ? `　最高 ${best('my_' + fid)}点` : ''}</small></span></button>
@@ -400,7 +401,7 @@ function renderResult() {
   const miss = sess.res.filter(r => !r.ok);
   view = { type: 'result' };
   app.innerHTML = qbar(`<button data-act="home">戻る</button>`, `<div class="bar"><i style="width:100%"></i></div>`, `<span class="pt">${sess.score}点</span>`) +
-    `<main class="wrap"><p class="meta">${esc(sess.title)}</p><div class="big">${ok} / ${n}</div><p>${ok === n ? '全問正解です。' : `正解 ${ok}問。間違えた問題は下にまとめています${sess.noRec ? '' : '（復習リストにも入っています）'}。`}</p>
+    `<main class="wrap"><p class="meta">${esc(sess.title)}</p><div class="big">${ok} / ${n}</div><p>${ok === n ? '全問正解です。' : `正解 ${ok}問。間違えた問題は下にまとめています${sess.noRec ? '' : '（復習リストにも入っています）'}。`}</p>${estLine()}
     ${miss.map((r, k) => `<div class="miss"><div class="qq">${M(r.c.q)}</div>${r.c.run ? `<details class="dts"><summary>プログラムを見る</summary>${r.c.fig}<button class="ghost tolab" data-act="tolab" data-i="${sess.res.indexOf(r)}">プログラミング工房で1行ずつ動かす</button></details>` : ''}<p>正解：${M(r.c.c[r.c.ans])}</p>${r.c.e ? `<p style="color:var(--mut)">${M(r.c.e)}</p>` : ''}</div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="home">棚に戻る</button><button class="cta" data-act="again">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
@@ -462,7 +463,7 @@ function gradeKt(timeUp) {
   view = { type: 'result' };
   app.innerHTML = qbar(`<button data-act="${b.mock ? 'home' : 'kts'}">戻る</button>`, `<div class="bar"><i style="width:${score / total * 100}%"></i></div>`, `<span class="pt">${score}点</span>`) +
     `<main class="wrap"><p class="meta">${b.mock ? '' : '共テラン・'}${M(b.title)}</p><div class="big">${score} / ${total}点</div>
-    <p>${timeUp ? '時間切れです。' : ''}かかった時間 ${mmss(used)}。${prev != null && prev >= 0 ? (score > prev ? '自己ベストを更新しました。' : `自己ベストは ${prev}点です。`) : ''}</p>${b.yoso ? yosoSum(b, res) : ''}
+    <p>${timeUp ? '時間切れです。' : ''}かかった時間 ${mmss(used)}。${prev != null && prev >= 0 ? (score > prev ? '自己ベストを更新しました。' : `自己ベストは ${prev}点です。`) : ''}</p>${b.yoso ? yosoSum(b, res) : ''}${estLine()}
     ${b.qs.map((q, j) => `<div class="miss">${q.hd ? `<h2 class="sec">${q.hd}</h2>` : ''}<div class="qq">${q.k || '問' + (j + 1)}　<span class="${res[j] ? 'okc' : 'ngc'}">${res[j] ? '○' : '×'}</span>　<small>（${q.pt}点）</small></div>
       <p>あなた：${s.ans[j] >= 0 ? MARU[s.ans[j]] + ' ' + M(q.c[s.ans[j]]) : '未解答'}<br>正解：${MARU[q.a]} ${M(q.c[q.a])}</p><p style="color:var(--mut)">${M(q.e)}</p></div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="${b.mock ? 'home' : 'kts'}">${b.mock ? '戻る' : 'ほかの大問'}</button><button class="cta" data-act="${b.yoso ? 'ym' : b.mock ? 'mock' : 'kt'}" data-id="${b.id}">${b.yoso ? 'もう一度' : b.mock ? '別の組合せで' : 'もう一度'}</button></div></main>`;
@@ -577,7 +578,7 @@ function endAttack() {
   view = { type: 'result' };
   sess = { ...s, kind: 'attack-end' };
   app.innerHTML = qbar(`<button data-act="home">戻る</button>`, `<div class="bar"><i style="width:0"></i></div>`, `<span class="timer">0</span>`) +
-    `<main class="wrap"><p class="meta">60秒アタック・${F[s.fid].name}</p><div class="big">${s.okN}問</div><p>${best ? '自己ベストを更新しました。' : `自己ベストは ${prev}問です。`}（解答 ${s.n}問）</p>
+    `<main class="wrap"><p class="meta">60秒アタック・${F[s.fid].name}</p><div class="big">${s.okN}問</div><p>${best ? '自己ベストを更新しました。' : `自己ベストは ${prev}問です。`}（解答 ${s.n}問）</p>${estLine()}
     ${s.miss.map(c => `<div class="miss"><div class="qq">${M(c.q)}</div><p>正解：${M(c.c[c.ans])}</p>${c.e ? `<p style="color:var(--mut)">${M(c.e)}</p>` : ''}</div>`).join('')}
     <div class="two-b"><button class="ghost" data-act="home">棚に戻る</button><button class="cta" data-act="attack">もう一度</button></div></main>`;
   window.scrollTo(0, 0);
@@ -1008,7 +1009,7 @@ const kcTag = e => { const c = kcRec(e.id); return !c || c.s == null ? '' : c.s 
 const YO = JOHO.yoso, YE = YO ? [{ id: 'y27', name: '2027年 予想模試', pn: '', q: YO.parts.flatMap(p => p.qs.map(q => [p.sec, q.k, '', q.pt, q.u, q.w, {}])) }] : [];
 const yosoN = YO ? YE[0].q.length : 0, OFF = PAST.filter(e => !/^sd/.test(e.id));
 function yosoMark(b, res) {
-  const t = Date.now();
+  const t = Date.now(); S.pd.y27 = [1, t];
   res.forEach((ok, j) => { const k = pkey(YE[0], YE[0].q[j]), o = S.px[k]; if (!ok || (o && o[0])) S.px[k] = ok ? [0, 0, t, 0, ''] : [2, o ? o[1] : 0, t, 0, o ? o[4] : '']; });
 }
 function yosoSum(b, res) {
@@ -1021,7 +1022,48 @@ function startYoso() {
   sess = { kind: 'kt', b, fid: FIELDS[0], ans: b.qs.map(() => -1), t0: Date.now(), end: Date.now() + 3600e3, timer: 0, back: 'past' };
   sess.timer = setInterval(ktTick, 250); renderKt();
 }
-const yosoBar = () => !YO ? '' : `<h2 class="sec">2027年 本試験のガチ予想</h2><div class="modes"><button class="mode wide big1" data-act="ym"><span class="bi">${IC.kt}</span><span><b>予想模試</b><small>新作${yosoN}問・100点・60分${S.kt.y27 >= 0 ? `　最高 ${S.kt.y27}点` : ''}</small></span></button><button class="mode wide" data-act="yg">${IC.fig || IC.kt}<span><b>何が出るか</b><small>大問ごとの本命・対抗・穴と、その根拠</small></span></button></div>`;
+// ===== いまの推定点 =====
+// 単元ごとの「取れそうな割合」を、過去問の結果（解き直した問題は0.85）とアプリの進み具合から出し、過去5回の配点で合計する
+const FIX = .85, DONE = () => [...PAST, ...YE].filter(e => S.pd[e.id] && S.pd[e.id][0]);
+const pnow = e => pscore(e) + e.q.reduce((x, q) => { const s = pst(pkey(e, q)); return x + (s[3] ? lost(q, s[0]) : 0); }, 0);
+function estimate() {
+  const ev = {}, U = {}, card = {};
+  for (const e of DONE()) for (const q of e.q) { const s = pst(pkey(e, q)), v = 1 - lost(q, s[0]) / q[3], got = s[3] ? Math.max(v, FIX) : v; for (const u of q[4].split(' ')) { const x = ev[u] = ev[u] || [0, 0]; x[0] += q[3]; x[1] += q[3] * got; } }
+  for (const f of FIELDS) { const c = cardsOf(f); card[f] = c.length ? learned(c) / c.length : 0; }
+  for (const u in UN) {
+    const its = UN[u].u.items, m = .85 * (its.length ? its.filter(i => S.solved[i.id] && !(S.wr[i.id] > 0)).length / its.length : 0) + .15 * card[UN[u].fid];
+    // 過去問の材料が多い単元ほど、過去問を重く見る
+    const x = ev[u], k = x ? Math.min(15, x[0]) : 0, ap = 7 * 15 / (15 + k), pr = 3 - k / 15;
+    let w = pr + ap + k, v = .5 * pr + ap * (.47 + .4 * m) + (x ? k * x[1] / x[0] : 0), n = 7 * m + k;
+    for (const b of F[UN[u].fid].kt) if (b.u === u && S.kt[b.id] >= 0) { w += 3; n += 3; v += 3 * S.kt[b.id] / b.qs.reduce((p, q) => p + q.pt, 0); }
+    U[u] = { p: v / w, n, share: 0 };
+  }
+  const MAX = { 1: 20, '2A': 15, '2B': 15, 3: 25, 4: 25 }, sec = {};
+  for (const e of OFF) for (const q of e.q) { const us = q[4].split(' '), s = sec[q[0]] = sec[q[0]] || [0, 0]; s[0] += q[3]; s[1] += q[3] * us.reduce((p, u) => p + U[u].p, 0) / us.length; }
+  for (const e of OFF) for (const q of e.q) { const us = q[4].split(' '); for (const u of us) U[u].share += q[3] / us.length / sec[q[0]][0] * MAX[q[0]]; }
+  const by = ['1', '2A', '2B', '3', '4'].map(k => [k, sec[k] ? sec[k][1] / sec[k][0] * MAX[k] : 0, MAX[k]]), t = by.reduce((p, x) => p + x[1], 0);
+  let c = 0; for (const u in U) c += U[u].share / 100 * U[u].n / (U[u].n + 5);
+  const up = Object.keys(U).map(u => [u, U[u].share * Math.max(0, .95 - U[u].p)]).sort((p, q) => q[1] - p[1]);
+  return { t, by, up, c, lo: Math.max(0, Math.round(t - 5 - 12 * (1 - c))), hi: Math.min(100, Math.round(t + 5 + 12 * (1 - c))) };
+}
+// その日の最後の推定点を残す（S.pd['es!日付'] = [点×10, 時刻]）
+function estKeep(e) { const k = 'es!' + today(), v = Math.round(e.t * 10); if (e.c > 0 && (!S.pd[k] || S.pd[k][0] !== v)) { S.pd[k] = [v, Date.now()]; const o = Object.keys(S.pd).filter(x => x.startsWith('es!')).sort(); while (o.length > 60) delete S.pd[o.shift()]; save(); } }
+let est0 = null;
+const estDiff = (n, o) => { const d = Math.round((n - o) * 10) / 10; return d ? `（${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}）` : ''; };
+const estLine = () => { const e = estimate(), o = est0; est0 = e.t; estKeep(e); return `<p class="estl">いまの推定点　<b>${e.t.toFixed(1)}点</b>${o == null ? '' : `<span class="${e.t >= o ? 'up' : ''}">${estDiff(e.t, o)}</span>`}</p>`; };
+function estChart() {
+  const d = Object.keys(S.pd).filter(k => k.startsWith('es!')).sort().slice(-14).map(k => [k.slice(-5).replace('-', '/').replace(/^0/, '').replace('/0', '/'), S.pd[k][0] / 10]); if (d.length < 2) return '';
+  const v = d.map(x => x[1]), lo = Math.floor((Math.min(...v) - 3) / 5) * 5, hi = Math.ceil((Math.max(...v) + 3) / 5) * 5, X = i => 40 + i * 268 / (d.length - 1), Y = y => 84 - (y - lo) / (hi - lo) * 70;
+  return `<svg viewBox="0 0 320 108" role="img" aria-label="推定点の移り変わり"><g stroke="var(--line)"><path d="M34 ${Y(lo)}H312M34 ${Y(hi)}H312"/></g><g font-size="12" fill="currentColor"><text x="28" y="${Y(lo) + 4}" text-anchor="end">${lo}</text><text x="28" y="${Y(hi) + 4}" text-anchor="end">${hi}</text><text x="40" y="104" text-anchor="middle">${d[0][0]}</text><text x="314" y="104" text-anchor="end">${d[d.length - 1][0]}</text></g><polyline points="${d.map((x, i) => `${X(i)},${Y(x[1])}`).join(' ')}" fill="none" stroke="var(--fc)" stroke-width="4" stroke-linejoin="round"/>${d.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[1])}" r="${i === d.length - 1 ? 6 : 3.5}" fill="var(--fc)"/>`).join('')}</svg>`;
+}
+function estView() {
+  const e = estimate(); est0 = e.t; estKeep(e); const thin = e.c < .15;
+  return `<h2 class="sec">いまの推定点</h2><div class="es"><div class="es1"><b>${Math.round(e.t)}<small>点</small></b><span>${e.lo}〜${e.hi}点のあたり<br>${thin ? 'まだ材料が少ないので、仮の点です' : `過去問・模試${DONE().length}回と、アプリの進み具合から`}</span></div>
+    <ul>${e.by.map(x => `<li><span>${PSEC[x[0]]}</span><i><i style="width:${x[1] / x[2] * 100}%"></i></i><b>${Math.round(x[1])} / ${x[2]}</b></li>`).join('')}</ul>${estChart()}
+    <p class="es2">固めると点が伸びやすい単元</p><div class="yl">${e.up.slice(0, 3).map(x => `<button data-act="weak" data-f="${UN[x[0]].fid}" data-u="${x[0]}">${UN[x[0]].u.name}　<b>最大+${x[1].toFixed(1)}点</b></button>`).join('')}</div>
+    <details class="dt"><summary>推定点の出し方</summary><p class="tag">単元ごとに、過去問で取れた割合と、アプリで正解した問題や覚えたカードの割合を合わせ、過去5回の本番の配点で合計しています。過去問の間違いは「解き直して正解した」を押すと、8割5分取れるものとして数えます。目安なので、本番の点を約束するものではありません。</p></details></div>`;
+}
+const yosoBar = () => !YO ? '' : `<h2 class="sec">2027年 本試験のガチ予想</h2><div class="modes"><button class="mode wide big1" data-act="ym"><span class="bi">${IC.kt}</span><span><b>予想模試</b><small>新作${yosoN}問・100点・60分${S.kt.y27 >= 0 ? `　最高 ${S.kt.y27}点${S.pd.y27 && pnow(YE[0]) > pscore(YE[0]) ? `　いま ${pnow(YE[0])}点` : ''}` : ''}</small></span></button><button class="mode wide" data-act="yg">${IC.fig || IC.kt}<span><b>何が出るか</b><small>大問ごとの本命・対抗・穴と、その根拠</small></span></button></div>`;
 function renderGuess() {
   view = { type: 'list' }; const pts = {}; for (const e of OFF) for (const q of e.q) for (const u of q[4].split(' ')) (pts[u] = pts[u] || {})[e.id] = (pts[u][e.id] || 0) + q[3];
   const us = Object.keys(UN), sum = u => OFF.reduce((a, e) => a + ((pts[u] || {})[e.id] || 0), 0), top = us.filter(u => pts[u]).sort((a, b) => Object.keys(pts[b]).length - Object.keys(pts[a]).length || sum(b) - sum(a)).slice(0, 12), no = us.filter(u => !pts[u] && !/＋α/.test(UN[u].u.name));
@@ -1056,7 +1098,7 @@ function renderPast() {
   const more = !!document.querySelector('#pxmore[open]'), open = new Set([...document.querySelectorAll('details.uw[open]')].map(d => d.dataset.u));
   const fold = a => a.slice(0, 6).join('') + (a.length > 6 ? `<details class="dt" id="pxmore" ${more ? 'open' : ''}><summary>ほかの単元　${a.length - 6}つ</summary>${a.slice(6).join('')}</details>` : '');
   const exams = `<h2 class="sec">採点して登録する</h2><p class="tag">開くと正解が見えます。冊子やPDFで解き終えてから選んでください。</p>${kcBar()}
-    <div class="list" style="margin:8px 0 0">${PAST.map(e => { const m = e.q.filter(q => pst(pkey(e, q))[0]).length, d = S.pd[e.id] && S.pd[e.id][0]; return `<button class="item" data-act="pxo" data-id="${e.id}"><b>${e.name}</b><small>${e.sub}${d ? `　<strong>${pscore(e)}点</strong>　間違い${m}問${kcTag(e)}` : m ? `　採点の途中（間違い${m}問）` : '　まだ登録していません'}</small></button>`; }).join('')}</div>`;
+    <div class="list" style="margin:8px 0 0">${PAST.map(e => { const m = e.q.filter(q => pst(pkey(e, q))[0]).length, d = S.pd[e.id] && S.pd[e.id][0]; return `<button class="item" data-act="pxo" data-id="${e.id}"><b>${e.name}</b><small>${e.sub}${d ? `　${pnow(e) > pscore(e) ? `最初 ${pscore(e)}点 → <strong>いま ${pnow(e)}点</strong>　残り${e.q.filter(q => { const s = pst(pkey(e, q)); return s[0] && !s[3]; }).length}問` : `<strong>${pscore(e)}点</strong>　間違い${m}問`}${kcTag(e)}` : m ? `　採点の途中（間違い${m}問）` : '　まだ登録していません'}</small></button>`; }).join('')}</div>`;
   const map = `<h2 class="sec">間違いと知識の結びつき</h2>${rows.length ? `<p class="tag">失点の多い単元の順です。押すと、どの問題のどの知識でつまずいたかが出ます。複数の知識が必要な問題は、それぞれの単元に数えています。</p>
     ${fold(rows.map(r => { const n = UN[r.u]; let a = 0, c = 0; for (const it of n.u.items) { const v = S.st[it.id]; if (v) { a += v[0]; c += v[1]; } }
       return `<details class="uw" data-u="${r.u}" style="--fc:${COL[n.fid]}" ${open.has(r.u) ? 'open' : ''}><summary><b>${uName(r.u)}</b><span>${r.pt ? `−${r.pt}点　` : ''}${r.l.length}問</span><i class="ub"><i style="width:${r.pt / mx * 100}%"></i></i></summary>
@@ -1064,7 +1106,7 @@ function renderPast() {
       <button class="cta" data-act="weak" data-f="${n.fid}" data-u="${r.u}">この単元を10問解く</button></details>`; }))}
     <h2 class="sec">間違えた理由</h2><ul class="kv">${why.map(w => `<li><span>${w[0]}</span><b>${w[1]}問</b></li>`).join('')}</ul>` : '<p class="tag">間違いを登録すると、単元ごとの失点と、必要だった知識がここに並びます。</p>'}`;
   app.innerHTML = header('past', `<h1 class="ttl">過去問</h1><p class="hp">${pxLeft() || '間違えた問題を登録すると、足りない知識が単元ごとに集まります。'}</p>`) + `<main class="wrap">
-    ${yosoBar()}${rows.length ? map + exams : exams + map}
+    ${estView()}${yosoBar()}${rows.length ? map + exams : exams + map}
     ${done.length ? `<details class="dt"><summary>解き直して正解した問題　${done.length}問</summary><ul class="pl">${done.map(pxMiss).join('')}</ul></details>` : ''}
     <details class="dt" id="pxadd" ${pxF ? 'open' : ''}><summary>一覧にない問題を登録する</summary><p class="tag">ほかの模試や問題集の間違いも、単元に結びつけて残せます。</p>
       <label class="fl">冊子と問題番号<input id="pcn" maxlength="40" placeholder="例：実戦問題 第3回 第2問ア" autocomplete="off"></label>
@@ -1098,7 +1140,7 @@ function pxAct(act, b) {
   else if (act === 'pxf') { const id = pxE; S.pd[id] = [1, Date.now()]; save(); pxE = null; renderPast(); window.scrollTo(0, 0); kcFinish(id); }
   else if (act === 'pxk') { S.pd['kc!off'] = [kcOff() ? 0 : 1, Date.now()]; save(); renderPast(); if (!kcOff()) kcSync(); }
   else if (act === 'pxr') { const e = PAST.find(x => x.id === pxE); ask(`「${e.name}」に登録した間違いとメモを消しますか？`, '消す', () => { const t = Date.now(); for (const q of e.q) { const i = pkey(e, q); if (S.px[i]) S.px[i] = [0, 0, t, 0, '']; } S.pd[e.id] = [0, t]; save(); renderPastE(); }); }
-  else if (act === 'pxc') { if (S.pc[k]) { S.pc[k][5] = S.pc[k][5] ? 0 : 1; S.pc[k][4] = Date.now(); save(); } else pxSet(k, s => { s[3] = s[3] ? 0 : 1; }); renderPast(); }
+  else if (act === 'pxc') { if (S.pc[k]) { S.pc[k][5] = S.pc[k][5] ? 0 : 1; S.pc[k][4] = Date.now(); save(); } else { const e = [...PAST, ...YE].find(x => k.startsWith(x.id + '|')), a0 = pnow(e), t0 = estimate().t; pxSet(k, s => { s[3] = s[3] ? 0 : 1; }); if (pnow(e) !== a0) toast(`${e.name} ${a0}点 → ${pnow(e)}点　推定点 ${estDiff(estimate().t, t0).slice(1, -1) || '±0'}`); } renderPast(); }
   else if (act === 'pxd') ask('この登録を消しますか？', '消す', () => { S.pc[k][5] = 2; S.pc[k][4] = Date.now(); save(); renderPast(); });
   else if (act === 'pxa') { const g = i => document.getElementById(i).value.trim(), n = g('pcn'); if (!n) { toast('冊子と問題番号を書いてください'); document.getElementById('pcn').focus(); return; } S.pc['o' + Date.now().toString(36)] = [n, g('pcu'), g('pcm'), +g('pcw'), Date.now(), 0]; save(); pxF = 1; renderPast(); pxF = 0; toast('登録しました'); }
 }

@@ -209,6 +209,11 @@ body{line-height:1.65}
 .unit{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;padding:7px 22px 7px 0;border:0}.unit::before{display:none}
 .unit svg{width:60px;height:60px}
 .unit b{margin:0;font-size:16.5px;font-weight:700}.unit small{font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+/* 推定点 */
+.hd .est{display:flex;justify-content:space-between;align-items:center;background:#fff;color:var(--yink);border:4px solid var(--road);padding:7px 12px;margin:0 0 14px;text-decoration:none;min-height:48px;font-size:15px}.est b{font:900 24px/1 "Zen Kaku Gothic New",sans-serif;color:var(--fc)}.hd .bar:has(+.est){margin-bottom:0;border-bottom:0}
+.es{border:3px solid var(--ln);padding:14px}.es1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;font-size:14.5px}.es1 b{font:900 62px/1 "Zen Kaku Gothic New",sans-serif;color:var(--ft)}.es1 small{font-size:22px}
+.es ul{list-style:none;margin:14px 0 6px;padding:0}.es li{display:grid;grid-template-columns:4.4em minmax(0,1fr) 4em;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}.es li>i{height:14px;background:var(--tint2);display:block}.es li i i{display:block;height:100%;background:var(--fc)}.es li b{text-align:right;font-variant-numeric:tabular-nums}.es svg{width:100%;height:auto;display:block;margin:8px 0}.es2{font-weight:700;margin:12px 0 8px}.es .dt{margin-top:14px;padding-bottom:0}
+.estl{border:3px solid var(--ln);padding:10px 14px;font-weight:700}.estl b{font-size:22px;color:var(--ft)}.estl .up{color:var(--ok)}
 /* 予想 */
 .sec small{font:400 14px/1.4 "BIZ UDPGothic","Hiragino Sans",sans-serif;color:var(--mut);margin-left:10px}.yh{font-size:19px;margin:22px 0 4px}.yp{margin-top:14px}.yp p,.yp ul{margin:8px 0}.yp ul{padding-left:1.3em}.yp+.ktq{border-top:0;margin-top:4px;padding-top:0}.yp .ktt,.yc .ktt{font-size:14px}.yp .ktt th,.yp .ktt td,.yc .ktt th,.yc .ktt td{padding:6px 3px;white-space:normal}.yp .code ol{width:auto}.yp .code li{white-space:pre-wrap;overflow-wrap:anywhere}.yc{margin-top:40px;border:3px solid var(--ln)}.fcp{margin:6px 0 0;font-size:13px}.ktq strong{text-decoration:underline;text-underline-offset:3px}
 .yr{display:grid;grid-template-columns:58px minmax(0,1fr);border:3px solid var(--ln)}.yr+.yr{border-top:0}.yr>i{font:900 17px/1.2 "Zen Kaku Gothic New",sans-serif;display:flex;align-items:center;justify-content:center;background:var(--tint)}.yr.hon>i{background:var(--yel);color:var(--yink)}.yr>div{padding:11px 12px}.yr b{font-size:16.5px;line-height:1.5}.yr p{margin:4px 0 8px;font-size:14.5px}
@@ -238,8 +243,8 @@ body{line-height:1.65}
 <script defer src="data/lab.js?v=4"></script>
 <script defer src="data/past.js?v=4"></script>
 <script defer src="data/plus.js?v=4"></script>
-<script defer src="data/yoso.js?v=6"></script>
-<script defer src="app.js?v=6"></script>
+<script defer src="data/yoso.js?v=7"></script>
+<script defer src="app.js?v=7"></script>
 <script defer src="../apps.js?v=2"></script>
 </body>
 </html>
