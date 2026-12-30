@@ -189,7 +189,7 @@ const fieldQ=f=>ALL.filter(q=>q.f===f);
 const units=f=>U.filter(u=>u.f===f);
 const daysLeft=()=>Math.max(0,Math.ceil((EXAM-new Date(new Date().setHours(0,0,0,0)))/864e5));
 function setSess(s){st.sess=s;st.sT=Date.now();save()}
-function home(){
+function home(){mig();
  screen='home';theme(tab);const n0=ALL.filter(done).length,pc=n0/ALL.length*100,[c0]=dayN();
  const h=el('header','hero');h.innerHTML=GUI+`<div class="ht"><h1><small>公共政治経済</small>100点への道</h1><div class="hd"><span>共通テストまで</span><b>${daysLeft()}<i>日</i></b></div></div><div class="hs"><div><b>${pc.toFixed(pc<10?1:0)}<i>%</i></b><span>完了 ${n0} / ${ALL.length}</span></div><div><b>${c0}<i>/${st.goal}</i></b><span>今日の問題</span></div><div><b>${pAll().filter(x=>!x.c).length}</b><span>過去問の失点</span></div></div><div class="hb"><i style="width:${Math.max(1,pc)}%"></i></div>`;
  const fl=el('div','flasks');
@@ -282,13 +282,14 @@ function pAll(){const a=[];for(const e of PAST)for(const q of e.q){const k=pk(e,
  for(const k in st.pc){const v=st.pc[k],u=U.find(x=>x.id===v[1]);if(v[5]<2&&u)a.push({k,own:1,n:v[0],us:[u],w:'',pt:v[7]||0,why:v[3],c:v[5],m:v[2],qs:ownQs(v,u)})}return a}
 /* 登録した間違いに関係する問題（まだ完了していないものを先に） */
 const pLostQ=()=>uniq(pAll().filter(x=>!x.c).flatMap(x=>x.qs));
+const mig=()=>{let c=0;for(const k in st.pc){const v=st.pc[k],t=(window.MOVE85||{})[v[0]];if(t&&v[5]<2){if(!st.px[t]||!st.px[t][2])st.px[t]=[1,v[3],v[4],v[5],''];st.pc[k]=[...v];st.pc[k][5]=2;st.pc[k][4]=mins();c=1}}if(c)save()};
 let PLOST=new Set();const pMark=()=>{PLOST=new Set(pLostQ().map(q=>q.id))};
 function pRel(qs,title,exit){const d=el('div');if(!qs.length)return d;const n=qs.filter(done).length;d.append(btn('main',`関係する問題を解く（${qs.length}問${n?`・完了${n}`:''}）`,()=>play(order(qs),title)));
  const t=el('details'),s=el('summary');s.append(el('span',null,'どの問題か見る'));t.append(s);qs.forEach(q=>{const x=(q.t==='w'?q.a+'：':'')+q.q.replace(/\n/g,' ');t.append(el('div','sub',(done(q)?'✓ ':'・')+x.slice(0,80)+(x.length>80?'…':'')+`（${q.name}）`))});d.append(t);return d}
 function pMiss(x,re){const d=el('div','word');d.append(el('b',null,x.n));if(x.w)d.append(el('div',null,x.w));if(x.m)d.append(el('div','sub','メモ：'+x.m));d.append(el('div','sub',[x.pt?`−${x.pt}点`:'',PWHY[x.why],x.pg?`PDF ${x.pg}ページ`:''].filter(Boolean).join('　')));
  if(x.qs.length)d.append(pRel(x.qs,x.n));const c=el('div','chips');x.us.forEach(u=>c.append(btn('chip','解説：'+u.name,()=>unitPage(u))));
  c.append(btn('chip',x.c?'未解決にもどす':'解き直して正解した',()=>{if(x.own){st.pc[x.k][5]=x.c?0:1;st.pc[x.k][4]=mins();save()}else pSet(x.k,v=>{v[3]=x.c?0:1});re()}));if(x.own)c.append(btn('chip','消す',()=>{st.pc[x.k][5]=2;st.pc[x.k][4]=mins();save();re()}));d.append(c);return d}
-function pastPage(){theme('');screen='past';const y=scrollY,all=pAll(),act=all.filter(x=>!x.c),fin=all.filter(x=>x.c),qs=order(pLostQ()),x=[back('ホームへ',home),el('h1',null,'過去問')];
+function pastPage(){mig();theme('');screen='past';const y=scrollY,all=pAll(),act=all.filter(x=>!x.c),fin=all.filter(x=>x.c),qs=order(pLostQ()),x=[back('ホームへ',home),el('h1',null,'過去問')];
  x.push(el('div','sub','間違えた設問の「×」を押すと、同じ知識を問うアプリの問題が集まります。問題文は載せていないので、手元の冊子やPDFで解いてから登録してください。'));
  if(act.length){x.push(btn('main',`間違いの復習を20問（全${qs.length}問）`,()=>play(qs.slice(0,20),'過去問の弱点')));
   const by=new Map();act.forEach(a=>a.us.forEach((u,i)=>{const v=by.get(u)||[0,[]];v[0]+=i?0:a.pt;v[1].push(a);by.set(u,v)}));const l=[...by].sort((a,b)=>b[1][0]-a[1][0]||b[1][1].length-a[1][1].length),mx=Math.max(1,...l.map(v=>v[1][0]));
@@ -302,7 +303,7 @@ function pastPage(){theme('');screen='past';const y=scrollY,all=pAll(),act=all.f
  show(...x,syncLine());window.scrollTo(0,Math.min(y,0))}
 function examPage(e){screen='exam';const sc=el('b','psc'),up=()=>{sc.textContent=pScore(e)+'点'};up();const h=el('div','row');h.append(el('h1',null,e.name),sc);
  const x=[back('過去問の一覧へ',pastPage),h,el('div','sub',`間違えた設問の×を押してください。押すたびに保存されます。ページは${'tu'.includes(e.g)?'大学入試センターの問題PDF（科目ごと）':'『'+e.pn+'』のPDF'}の番号です。`)];let g=0;
- e.q.forEach(q=>{if(q[0]!==g){g=q[0];x.push(el('div','lab','第'+g+'問'))}const k=pk(e,q),d=el('div','word pr'),b=el('div','row'),l=el('div');l.append(el('b',null,`${q[1]}`),el('div','sub',`解答番号${q[2]}　正解 ${q[3]}　${q[4]}点　p.${q[7]}`));const ox=el('div','pox'),more=el('div');
+ e.q.forEach(q=>{if(q[0]!==g){g=q[0];x.push(el('div','lab','第'+g+'問'))}const k=pk(e,q),d=el('div','word pr'),b=el('div','row'),l=el('div');l.append(el('b',null,`${q[1]}`),el('div','sub',`解答番号${q[2]}　正解 ${q[3]}　${q[4]}点　p.${q[7]}${q[9]?`　正答率${q[9]}%`:''}`));const ox=el('div','pox'),more=el('div');
   const draw=()=>{const v=pst(k),o=btn(v[0]?'':'on','○',()=>{pSet(k,z=>{z[0]=0});draw();up()}),n=btn(v[0]?'on ng':'','×',()=>{pSet(k,z=>{z[0]=1;z[3]=0});draw();up()});o.setAttribute('aria-pressed',!v[0]);n.setAttribute('aria-pressed',!!v[0]);o.setAttribute('aria-label',q[1]+' 正解');n.setAttribute('aria-label',q[1]+' 不正解');ox.replaceChildren(o,n);more.replaceChildren();
    if(!v[0])return;more.append(el('div','fb ng','必要な知識：'+q[6]),pRel(pQs(q,k),`${e.name} 第${q[0]}問 ${q[1]}`));
    const u=el('div','chips');pUnits(q).forEach(y=>u.append(btn('chip','解説：'+y.name,()=>unitPage(y))));more.append(u);const w=el('div','chips');PWHY.slice(1).forEach((c,i)=>w.append(btn('chip'+(v[1]===i+1?' on':''),c,()=>{pSet(k,z=>{z[1]=z[1]===i+1?0:i+1});draw()})));
