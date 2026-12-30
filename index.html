@@ -307,5 +307,5 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#m~'))location.r
 }
 {/* 新しい版が出ていたら、古いページのままにせず読み直す（同じ版では1回だけ） */
 const V='25';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():V).then(t=>{t=t.trim();if(!t||t==V)return;try{const k='lab-upd-'+t;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}fetch(location.pathname,{cache:'reload'}).finally(()=>location.reload())}).catch(()=>{})}
-</script><script defer src="apps.js?v=1"></script>
+</script><script defer src="apps.js?v=2"></script>
 </body></html>

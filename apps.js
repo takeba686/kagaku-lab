@@ -1,5 +1,5 @@
-/* アプリ切り替え：右端のつまみから、ほかのアプリへ移動する（政治経済のアプリは入れない）
-   各アプリの index.html に <script defer src="../apps.js?v=1"></script>（ルートは apps.js）を入れるだけで動く */
+/* アプリ切り替え：右端のつまみから、ほかのアプリへ移動する
+   各アプリの index.html に <script defer src="../apps.js?v=2"></script>（ルートは apps.js）を入れるだけで動く */
 (() => {
   if (window.__appsNav) return; window.__appsNav = 1;
   const me = document.currentScript && document.currentScript.src;
@@ -10,6 +10,7 @@
     ['suugaku/', '数の山', '数学の峰を登る', '#e0a000'],
     ['toukei/', '標本の海', '統計の基礎から推測まで', '#16b3ac'],
     ['joho/', '情報への道標', '情報Ⅰ', '#b0305c'],
+    ['seikei/', '100点への道', '公共・政経', '#2f55a8'],
     ['kanbun/', '漢文道場', '句形・重要語・長文', '#3a2e1f'],
     ['eitango/', '英単語パーティー', 'みんなで英単語', '#0c1631'],
     ['kyodai/', '奈良学園京大クラブ', '志望校と順位', '#15357e']
@@ -30,8 +31,8 @@
  font-family:"M PLUS Rounded 1c","Hiragino Sans","Yu Gothic",sans-serif;box-shadow:0 -6px 30px #0005;animation:apxup .22s ease-out}
 @keyframes apxup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 #apx .hd{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
-#apx .hd b{flex:1;font-size:18px;font-weight:800}
-#apx .hd button{border:1px solid #c8d3d8;background:none;color:inherit;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-size:15px}
+#apx .hd b{flex:1;font-size:18px;font-weight:800;line-height:1.4;font-family:inherit;color:inherit;text-align:left}
+#apx .hd button{width:auto;box-shadow:none;border:1px solid #c8d3d8;background:none;color:inherit;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-size:15px}
 #apx .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #apx a{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border:1px solid #d9e2e6;border-radius:16px;padding:10px;min-height:64px;background:#fff}
 #apx a img{width:42px;height:42px;border-radius:11px;flex:none;background:var(--c)}
