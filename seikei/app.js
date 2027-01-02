@@ -205,11 +205,12 @@ function todayPanel(){
  const step=(i,t,s,f,dn)=>{const b=btn('plan'+(dn?' dn':''),null,f);const k=el('i',null,dn?'✓':i),x=el('span',null,t);x.append(el('small',null,s));b.append(k,x);mn.append(b)};
  step(1,`忘れかけを復習（${dueQ.length}問）`,dueQ.length?'間違えた問題と、日にちがたった問題から20問':'今は復習する問題がない',()=>dueQ.length?play(shuffle(dueQ.slice(0,20)),'復習'):0,!dueQ.length);
  step('★',`過去問で抜けていた知識（${PRI.filter(done).length}/${PRI.length}語）`,'過去問と照らして見つけた、落としやすい用語。最初にここから',()=>play(order(PRI).slice(0,20),'抜けていた知識'),PRI.every(done));
+ if(SG.length)step('☆',`直前チェックで見つかった知識（${SG.filter(done).length}/${SG.length}問）`,'宗教・思想・判例・戦後史など、総整理と照らして足した用語と問題',()=>play(order(SG).slice(0,20),'直前チェック'),SG.every(done));
  const nu=nextUnit();
  if(nu)step(2,`次の単元「${nu.name}」`,st.read[nu.id]?'解説は読んだ。問題と用語を解こう':'くわしい解説を読んでから、問題へ',()=>unitPage(nu),false);
  step(3,`新しい問題をまぜて${st.goal}問`,`今日は${cnt}問（正解${ok}問）。目標は${st.goal}問`,()=>play(mix(st.goal),'今日の演習'),cnt>=st.goal);
  step(4,'計算ドリル 5問','数字が毎回変わる。全分野から',()=>play(genMix(5),'計算ドリル'),false);
- {const y=yst(),n=y[0].filter(v=>v!=null).length;step(5,'2027年 予想問題（32問・60分・100点）',y[3]?`前回 ${y[4]}点。答え合わせと解説を見る`:n?`途中まで解いた（${n}／32問）`:'今年の本試に合わせて作った、本番と同じ形の1回分',yosoPage,!!y[3])}
+ {const v=y=>st.yo[y.id]||[[],0,0,0,0],Y=YOS.find(y=>!v(y)[3]&&v(y)[0].some(z=>z!=null))||YOS.find(y=>!v(y)[3])||YOS[1],y=v(Y),n=y[0].filter(z=>z!=null).length,o=YOS.filter(z=>v(z)[3]).map(z=>z.title.slice(-3)+' '+v(z)[4]+'点').join('、');step(5,Y.title+'（32問・60分・100点）',(y[3]?'答え合わせと解説を見る':n?`途中まで解いた（${n}／32問）`:'今年の傾向に合わせて作った、本番と同じ形の1回分')+(o?`　${o}`:''),()=>yosoPage(Y),!!y[3])}
  step(6,'共テ模試（毎回ちがう32問）',st.ct.filter(x=>x.f==='模試')[0]?`最高 ${Math.max(...st.ct.filter(x=>x.f==='模試').map(x=>x.s))}点`:'知識・資料・計算をまぜた本番形式',mockIntro,false);
  const g=el('div','panel');g.append(el('div','sub','1日の目標。2次試験の勉強時間を残せる量にしよう。'));const ch=el('div','chips');[10,20,40,60,100].forEach(v=>ch.append(btn('chip'+(st.goal===v?' on':''),v+'問',()=>{st.goal=v;st.gT=Date.now();save();home()})));g.append(ch);
  const core=ALL.filter(q=>q.src!=='用語'&&!done(q)).length;g.append(el('div','sub',left&&core?`残りは問題${core}問と用語${ALL.length-n-core}語。本番まで${left}日なので、全部を目指すより、★→次の単元→復習の順に進めるのが効率的。単元は、失点しやすい順に出る。`:''));d.append(g);
@@ -234,6 +235,7 @@ function todayPanel(){
 const ORDER='e5 i1 x1 p5 e4 i3 i4 e2 p9 p6 p10 i5 e8 e9 e3 e6 p8 i2 p4 x2 k3 k2 p7 e7 p3 k4 p2 p1 e1 x3 k1 k5'.split(' ');
 const nextUnit=()=>{const o=U.filter(u=>frac(u.items)<1).sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));return o.find(u=>st.read[u.id])||o[0]};
 /* 過去問と照らして見つけた、抜けやすい知識 */
+const SG=(window.SOGO||[]).map(t=>BYID.get(hid(t))).filter(Boolean);
 const PRI='パグウォッシュ会議|ASEAN地域フォーラム|名古屋議定書|累積債務問題|重債務貧困国|資源ナショナリズム|ねじれ国会|株式の持ち合い|損失補償|合区|法定外税|エスノセントリズム|旧優生保護法違憲判決|欧州中央銀行|保護する責任|拘禁刑|相対的貧困率|貸借対照表|GDPデフレーター|実質金利|ISバランス|国内総支出（GDE）|ローレンツ曲線|購買力平価|国籍法違憲判決|婚外子相続分違憲決定|再婚禁止期間違憲判決|成年後見制度|消費性向|労働審判|36協定|M字カーブ|ユニオン・ショップ|高度プロフェッショナル制度|共通だが差異ある責任|ケネディ・ラウンド|東京ラウンド|ウルグアイ・ラウンド|ドーハ・ラウンド|ルワンダ内戦|コソボ紛争|クルド人|カシミール紛争|ロヒンギャ|育成就労制度|フリーランス新法|インボイス制度|カーボン・プライシング|株主代表訴訟|ステークホルダー|パブリックコメント|ゲリマンダー|社会関係資本|関係人口|利回り|マネタリーベース|市中消化の原則|信託統治理事会|ヘッジファンド|PKO参加5原則'.split('|').map(t=>TERM.get(t)).filter(x=>x&&x.q).map(x=>x.q);
 function mix(n){const pool=ALL.filter(q=>!done(q)),out=[],per={};pMark();const sc=q=>(q.src==='用語'?0:3)+(PLOST.has(q.id)?4:0)+(rec(q)[1]&&!done(q)?4:0)+(st.q[q.id]?0:1)+(q.u&&st.read[q.u.id]?3:0)+Math.random()*5;
  for(const [,q] of pool.map(q=>[sc(q),q]).sort((a,b)=>b[0]-a[0])){const k=q.name;if((per[k]||0)>=3)continue;per[k]=(per[k]||0)+1;out.push(q);if(out.length>=n)break}
@@ -317,14 +319,14 @@ function pastPage(){mig();theme('');screen='past';const y=scrollY,all=pAll(),act
   x.push(el('div','lab','足りない知識（失点の多い単元の順）'));l.forEach(([u,[p,m]])=>{const t=el('details'),s=el('summary');s.append(el('span',null,u.name),el('span','sub',(p?`−${p}点　`:'')+m.length+'問'));t.append(s,okBar(p/mx));t.append(btn('plain',`この単元の問題（${u.items.length}問）`,()=>play(order(u.items),u.name)));m.forEach(a=>t.append(pMiss(a,pastPage)));x.push(t)});
   x.push(el('div','lab','間違えた原因'),el('div','sub',PWHY.slice(1).map((w,i)=>`${w} ${act.filter(a=>a.why===i+1).length}問`).join('　')))}
  const sx=Object.values(exNow());if(sx.length){x.push(el('div','lab','過去問の推定点'),el('div','sub','間違いに関係する問題を2回連続で正解していくと、点が戻っていきます。金色が取り返した分。'));sx.forEach(y=>x.push(exRow(y)))}
- x.push(el('div','lab','採点して登録する'));PAST.forEach(e=>{const m=e.q.filter(q=>pst(pk(e,q))[0]).length,d=(st.pd[e.id]||[0])[0];const b=btn('stage',null,()=>e.g==='y'?yosoPage():examPage(e));b.append(el('span',null,(d?'✓ ':'')+e.name),el('div','sub',e.sub+(d?`　${pScore(e)}点　間違い${m}問`:m?`　採点の途中（間違い${m}問）`:'')));x.push(b)});
+ x.push(el('div','lab','採点して登録する'));PAST.forEach(e=>{const m=e.q.filter(q=>pst(pk(e,q))[0]).length,d=(st.pd[e.id]||[0])[0];const b=btn('stage',null,()=>e.g==='y'?yosoPage(yof(e.id)):examPage(e));b.append(el('span',null,(d?'✓ ':'')+e.name),el('div','sub',e.sub+(d?`　${pScore(e)}点　間違い${m}問`:m?`　採点の途中（間違い${m}問）`:'')));x.push(b)});
  const t=el('details'),s=el('summary');s.append(el('span',null,'一覧にない問題を登録する'));const n=el('input'),g=el('select'),w=el('select'),o=el('input');n.maxLength=40;n.placeholder='例：2022年本試 政経 第2問 問3';n.setAttribute('aria-label','冊子と問題');o.maxLength=100;o.placeholder='足りなかった知識など';o.setAttribute('aria-label','メモ');g.setAttribute('aria-label','単元');w.setAttribute('aria-label','原因');
  U.forEach(u=>{const z=el('option',null,u.f+'：'+u.name);z.value=u.id;g.append(z)});PWHY.forEach((c,i)=>{const z=el('option',null,c||'原因を選ばない');z.value=i;w.append(z)});
  t.append(s,el('div','sub','ほかの年度や模試の間違いも、単元に結びつけて残せます。'),el('div','lab','冊子と問題'),n,el('div','lab','単元'),g,el('div','lab','原因'),w,el('div','lab','メモ'),o,btn('main','登録する',()=>{if(!n.value.trim()){n.focus();return}st.pc['o'+Date.now().toString(36)]=[n.value.trim(),g.value,o.value.trim(),+w.value,mins(),0];save();pastPage()}));x.push(t);
  if(fin.length){const f=el('details'),z=el('summary');z.append(el('span',null,`解き直して正解した問題（${fin.length}問）`));f.append(z);fin.forEach(a=>f.append(pMiss(a,pastPage)));x.push(f)}
  show(...x,syncLine());window.scrollTo(0,Math.min(y,0))}
 function examPage(e){screen='exam';const sc=el('b','psc'),ln=el('div','exl'),up=()=>{const w=pScore(e);let g=0;e.q.forEach(q=>{const k=pk(e,q),v=pst(k);if(v[0])g+=q[4]*recov({c:v[3],qs:pQs(q,k)})});sc.textContent=r0(w+g)+'点';ln.replaceChildren(exBar({raw:w,now:w+g}),el('div','sub',g>.04?`採点したとき ${w}点　取り返した分 +${r0(g)}点　＝ 今の推定 ${r0(w+g)}点`:'間違いに関係する問題を解いていくと、ここの点が上がります。'))};up();const h=el('div','row');h.append(el('h1',null,e.name),sc);
- const x=[back('過去問の一覧へ',pastPage),h,ln,el('div','sub',`間違えた設問の×を押してください。押すたびに保存されます。ページは${'tu'.includes(e.g)?'大学入試センターの問題PDF（科目ごと）':'『'+e.pn+'』のPDF'}の番号です。`)];let g=0;
+ const x=[back('過去問の一覧へ',pastPage),h,ln,el('div','sub',`間違えた設問の×を押してください。押すたびに保存されます。ページは${e.g==='m'?'お手元の問題集':'tu'.includes(e.g)?'大学入試センターの問題PDF（科目ごと）':'『'+e.pn+'』のPDF'}の番号です。`)];let g=0;
  e.q.forEach(q=>{if(q[0]!==g){g=q[0];x.push(el('div','lab','第'+g+'問'))}const k=pk(e,q),d=el('div','word pr'),b=el('div','row'),l=el('div');l.append(el('b',null,`${q[1]}`),el('div','sub',`解答番号${q[2]}　正解 ${q[3]}　${q[4]}点　p.${q[7]}${q[9]?`　正答率${q[9]}%`:''}`));const ox=el('div','pox'),more=el('div');
   const draw=()=>{const v=pst(k),o=btn(v[0]?'':'on','○',()=>{pSet(k,z=>{z[0]=0});draw();up()}),n=btn(v[0]?'on ng':'','×',()=>{pSet(k,z=>{z[0]=1;z[3]=0});draw();up()});o.setAttribute('aria-pressed',!v[0]);n.setAttribute('aria-pressed',!!v[0]);o.setAttribute('aria-label',q[1]+' 正解');n.setAttribute('aria-label',q[1]+' 不正解');ox.replaceChildren(o,n);more.replaceChildren();
    if(!v[0])return;more.append(el('div','fb ng','必要な知識：'+q[6]),pRel(pQs(q,k),`${e.name} 第${q[0]}問 ${q[1]}`));
@@ -397,4 +399,4 @@ function mock(){
   w.forEach(([q,k])=>{const c=el('div','word');const t=el('div',null,`問${k+1}　${q.q}`);t.style.whiteSpace='pre-line';c.append(t,el('div','sub','あなたの答え：'+(A[k]||'未解答')),el('b',null,'正解：'+q.a),el('div','sub',q.e||''));if(q.u)c.append(btn('back','解説を読む',()=>unitPage(q.u)));x.push(c)});
   if(w.length)x.push(btn('main','間違えた問題を解き直す',()=>play(w.map(y=>y[0]),'解き直し')));x.push(btn('plain','ホームへ',home));show(...x)};
  draw()}
-home();connect();
+if(!markPage())home();connect();
